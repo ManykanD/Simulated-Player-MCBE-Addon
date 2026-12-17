@@ -1,6 +1,6 @@
 import { EquipmentSlot } from "@minecraft/server";
-import { MeleeAttackStep } from "../Steps/MeleeAttackStep.js";
-import MeleeAttackProcedureData from "../../data/PlayerBrain/Procedures/MeleeAttackProcedureData.js";
+import { MeleeAttackStep } from "../steps/MeleeAttackStep.js";
+import MeleeAttackProcedureData from "../../data/player-brain/procedures/MeleeAttackProcedureData.js";
 import InventoryHelper from "../../inventory/InventoryHelper.js";
 import VirtualEquipmentComponent from "../../inventory/VirtualEquipmentComponent.js";
 import { Procedure } from "../Procedure.js";

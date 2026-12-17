@@ -1,6 +1,6 @@
 import { EquipmentSlot } from "@minecraft/server";
-import { HuntStep } from "../Steps/HuntStep.js";
-import HuntProcedureData from "../../data/PlayerBrain/Procedures/HuntProcedureData.js";
+import { HuntStep } from "../steps/HuntStep.js";
+import HuntProcedureData from "../../data/player-brain/procedures/HuntProcedureData.js";
 import InventoryHelper from "../../inventory/InventoryHelper.js";
 import VirtualEquipmentComponent from "../../inventory/VirtualEquipmentComponent.js";
 import { Procedure } from "../Procedure.js";

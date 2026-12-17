@@ -1,12 +1,12 @@
 import { ItemStack } from "@minecraft/server";
 import { TryPickupItemsProcedure } from "./TryPickupItemsProcedure.js";
-import MineBlockProcedureData from "../../data/PlayerBrain/Procedures/MineBlockProcedureData.js";
+import MineBlockProcedureData from "../../data/player-brain/procedures/MineBlockProcedureData.js";
 import BlockMiningData from "../../data/BlockMiningData.js";
-import V3 from "../../helpers/Vectors/V3.js";
+import V3 from "../../helpers/vectors/V3.js";
 import InventoryHelper from "../../inventory/InventoryHelper.js";
 import { Procedure } from "../Procedure.js";
 import BlockUtils from "../../utils/BlockUtils.js";
-import { BreakBlockStep } from "../Steps/BreakBlockStep.js";
+import { BreakBlockStep } from "../steps/BreakBlockStep.js";
 import { SwapToItemProcedure } from "./SwapToItemProcedure.js";
 
 const registry = [SwapToItemProcedure, BreakBlockStep, TryPickupItemsProcedure];

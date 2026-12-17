@@ -1,7 +1,7 @@
 import { TicksPerSecond } from "@minecraft/server";
-import { NearestHomeVar } from "../Context/NearestHomeVar.js";
-import GoHomeProcedureData from "../../data/PlayerBrain/Procedures/GoHomeProcedureData.js";
-import V3 from "../../helpers/Vectors/V3.js";
+import { NearestHomeVar } from "../context/NearestHomeVar.js";
+import GoHomeProcedureData from "../../data/player-brain/procedures/GoHomeProcedureData.js";
+import V3 from "../../helpers/vectors/V3.js";
 import { Procedure } from "../Procedure.js";
 import { PathToNodeProcedure } from "./PathToNodeProcedure.js";
 const registry = [

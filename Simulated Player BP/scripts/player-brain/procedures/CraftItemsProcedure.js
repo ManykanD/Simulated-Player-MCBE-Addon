@@ -1,8 +1,8 @@
 import { BlockPermutation } from "@minecraft/server";
-import { LocationVar } from "../Context/LocationVar.js";
-import CraftItemsProcedureData from "../../data/PlayerBrain/Procedures/CraftItemsProcedureData.js";
+import { LocationVar } from "../context/LocationVar.js";
+import CraftItemsProcedureData from "../../data/player-brain/procedures/CraftItemsProcedureData.js";
 import CraftingHelper from "../../helpers/CraftingHelper.js";
-import V3 from "../../helpers/Vectors/V3.js";
+import V3 from "../../helpers/vectors/V3.js";
 import RotationHelper from "../../helpers/RotationHelper.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";
 import { Procedure } from "../Procedure.js";

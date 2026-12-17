@@ -1,7 +1,7 @@
-import { LocationVar } from "../Context/LocationVar.js";
+import { LocationVar } from "../context/LocationVar.js";
 import SPBData from "../../data/SPBData.js";
-import GoBuildBlockProcedureData from "../../data/PlayerBrain/Procedures/GoBuildBlockProcedureData.js";
-import V3 from "../../helpers/Vectors/V3.js";
+import GoBuildBlockProcedureData from "../../data/player-brain/procedures/GoBuildBlockProcedureData.js";
+import V3 from "../../helpers/vectors/V3.js";
 import { Procedure } from "../Procedure.js";
 import BlockUtils from "../../utils/BlockUtils.js";
 import { BuildBlockProcedure } from "./BuildBlockProcedure.js";

@@ -1,7 +1,7 @@
 /**
  * Small interaction adapter for chests used by the simulated-player routines.
  * The supplied object is the native @minecraft/server-gametest SimulatedPlayer,
- * not the SPlayer wrapper. Item transfers are performed separately by the
+ * not the ArtificialPlayer wrapper. Item transfers are performed separately by the
  * inventory steps through the chest container API.
  */
 export class ChestOpener {

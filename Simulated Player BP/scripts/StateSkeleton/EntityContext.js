@@ -32,7 +32,7 @@ export class EntityContext {
         this._rawEntity = entity;
         this.entity = ensureMobComponentLookup(entity, this);
         // `entity` is always the raw @minecraft/server-gametest SimulatedPlayer
-        // (or other native Entity). `controller` is the SPlayer convenience
+        // (or other native Entity). `controller` is the ArtificialPlayer convenience
         // wrapper and must never replace the entity in context variables.
         this.controller = options.controller ?? null;
         this.owner = options.owner ?? null;

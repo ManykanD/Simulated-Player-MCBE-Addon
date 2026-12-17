@@ -12,7 +12,7 @@ const registry = [
 /**
  * AI Players PathToRandomPointProcedure, rewritten for Simulated Player.
  * Still paths through PathNode (PathToNodeProcedure -> createPathNode).
- * The body walks with SPlayer.navigateToLocation from PathToTargetProcedure.
+ * The body walks with ArtificialPlayer.navigateToLocation from PathToTargetProcedure.
  */
 export class PathToRandomPointProcedure extends Procedure {
     setSearchVolume(volume) {

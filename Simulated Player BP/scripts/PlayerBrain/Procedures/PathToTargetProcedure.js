@@ -73,7 +73,7 @@ export class PathToTargetProcedure extends Procedure {
 
         // Fallback for entities without the script-side group adapter.
         // The context still contains the raw native entity; only movement calls
-        // are delegated to the SPlayer adapter when one is attached.
+        // are delegated to the ArtificialPlayer adapter when one is attached.
         const controller = this.context.controller?.entity === entity
             ? this.context.controller
             : entity;

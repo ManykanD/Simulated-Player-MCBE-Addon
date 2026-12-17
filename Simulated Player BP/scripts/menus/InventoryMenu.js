@@ -3,7 +3,7 @@
 import UI from '../lib/UI.js';
 import { openBotInventory } from '../lib/BotInventoryViewer.js';
 
-/** @typedef {import('../classes/SPlayer.js').SPlayer} SPlayer */
+/** @typedef {import('../classes/ArtificialPlayer.js').ArtificialPlayer} ArtificialPlayer */
 
 const HOTBAR_END = 8;
 
@@ -64,7 +64,7 @@ function equipmentRead(bot) {
 
 /**
  * @param {import('@minecraft/server').Player} p
- * @param {SPlayer} bot
+ * @param {ArtificialPlayer} bot
  * @param {(p: import('@minecraft/server').Player) => any} back
  */
 export async function showInventory(p, bot, back) {

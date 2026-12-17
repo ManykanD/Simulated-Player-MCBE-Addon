@@ -10,14 +10,14 @@
 // The projector entity, the riding animation and the chest UI JSON come from the InvSee resource/behavior
 // pack files (this script only replaces its main.js).
 //
-// Targets are SPlayer wrappers (they expose .inventory, .equippable, .isValid, .id, .dimension, .location).
+// Targets are ArtificialPlayer wrappers (they expose .inventory, .equippable, .isValid, .id, .dimension, .location).
 
 import {
     world, system, DimensionTypes,
     EntityComponentTypes, EquipmentSlot, ItemComponentTypes,
 } from '@minecraft/server';
 
-/** @typedef {import('classes/SPlayer.js').SPlayer} SPlayer */
+/** @typedef {import('classes/ArtificialPlayer.js').ArtificialPlayer} ArtificialPlayer */
 
 /* ---------------------------------------------------------------------- *
  *  Config: must match the InvSee entity / animation / UI files you copied
@@ -152,7 +152,7 @@ class ProjectorSession {
 
     /**
     * @param {import("@minecraft/server").Player} viewer
-    * @param {SPlayer} bot
+    * @param {ArtificialPlayer} bot
     */
     static create(viewer, bot) {
         try {
@@ -423,7 +423,7 @@ const byProjector = new Map();   // projector entity id -> ProjectorSession
 /**
  * Open the chest-style inventory view of a bot for a player.
  * @param {import('@minecraft/server').Player} viewer
- * @param {import('../classes/SPlayer.js').SPlayer} bot
+ * @param {import('../classes/ArtificialPlayer.js').ArtificialPlayer} bot
  * @returns {boolean} false if it couldn't be opened (check the content log)
  */
 export function openBotInventory(viewer, bot) {

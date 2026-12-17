@@ -1,7 +1,7 @@
 import { TicksPerSecond } from "@minecraft/server";
-import FeatureCache from "../../../FeatureCache/FeatureCache.js";
-import V3 from "../../../helpers/Vectors/V3.js";
-import EntityContextVar from "../../../StateSkeleton/EntityContextVar.js";
+import FeatureCache from "../../../feature-cache/FeatureCache.js";
+import V3 from "../../../helpers/vectors/V3.js";
+import EntityContextVar from "../../../state-skeleton/EntityContextVar.js";
 /**
  * Abstract base class for context variables that find the nearest feature of a given type.
  */ export class AbstractNearestFeatureVar extends EntityContextVar {

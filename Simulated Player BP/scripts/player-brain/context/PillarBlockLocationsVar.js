@@ -1,6 +1,6 @@
 import { TicksPerSecond } from "@minecraft/server";
 import SPBData from "../../data/SPBData.js";
-import EntityContextVar from "../../StateSkeleton/EntityContextVar.js";
+import EntityContextVar from "../../state-skeleton/EntityContextVar.js";
 import { LocationVar } from "./LocationVar.js";
 export class PillarBlockLocationsVar extends EntityContextVar {
     computeValue() {

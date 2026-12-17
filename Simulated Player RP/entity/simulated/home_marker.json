@@ -4,14 +4,14 @@
     "description": {
       "identifier": "simulated:home_marker",
       "materials": { "default": "entity_emissive_alpha" },
-      "textures": { "default": "textures/gm1/sky/entity/marker/home_marker" },
-      "geometry": { "default": "geometry.gm1_sky.home_marker" },
+      "textures": { "default": "textures/simulated/entity/marker/home_marker" },
+      "geometry": { "default": "geometry.simulated.home_marker" },
       "animations": {
-        "look_at_player": "animation.home_marker.look_at_player",
-        "remove_marker": "animation.home_marker.remove_marker",
-        "spawn_marker": "animation.home_marker.spawn_marker",
-        "hidden": "animation.home_marker.hidden",
-        "marker_controller": "controller.animation.home_marker.reveal"
+        "look_at_player": "animation.simulated.home_marker.look_at_player",
+        "remove_marker": "animation.simulated.home_marker.remove_marker",
+        "spawn_marker": "animation.simulated.home_marker.spawn_marker",
+        "hidden": "animation.simulated.home_marker.hidden",
+        "marker_controller": "controller.animation.simulated.home_marker.reveal"
       },
       "scripts": { "animate": ["marker_controller"] },
       "render_controllers": ["controller.render.default"]

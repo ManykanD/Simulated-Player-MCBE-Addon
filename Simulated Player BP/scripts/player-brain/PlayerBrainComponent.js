@@ -3,7 +3,7 @@ import { ExitType } from '../state-skeleton/Types.js';
 import { StateComponent } from '../state-skeleton/StateComponent.js';
 import StateUtils from '../state-skeleton/StateUtils.js';
 import { RootState } from './RootState.js';
-import { BrainContext } from './Context/BrainContext.js';
+import { BrainContext } from './context/BrainContext.js';
 import { ToggleManager } from './ToggleManager.js';
 import FeatureCache from '../feature-cache/FeatureCache.js';
 import FeatureScanner from '../feature-cache/FeatureScanner.js';

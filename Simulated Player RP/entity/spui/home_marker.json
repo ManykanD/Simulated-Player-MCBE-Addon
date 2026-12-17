@@ -4,7 +4,7 @@
     "description": {
       "identifier": "spui:home_marker",
       "materials": { "default": "entity_emissive_alpha" },
-      "textures": { "default": "textures/simulated/entity/marker/home_marker" },
+      "textures": { "default": "textures/spui/entity/marker/home_marker" },
       "geometry": { "default": "geometry.spui.home_marker" },
       "animations": {
         "look_at_player": "animation.spui.home_marker.look_at_player",

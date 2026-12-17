@@ -1,5 +1,5 @@
 import FeatureCacheData from "../../data/FeatureCacheData.js";
-import V3 from "../../helpers/Vectors/V3.js";
+import V3 from "../../helpers/vectors/V3.js";
 import BlockUtils from "../../utils/BlockUtils.js";
 import AbstractLazyFeatureType from "./AbstractLazyFeatureType.js";
 class StoneFeatureType extends AbstractLazyFeatureType {

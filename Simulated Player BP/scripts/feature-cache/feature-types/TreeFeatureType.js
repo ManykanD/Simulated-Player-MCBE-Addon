@@ -1,6 +1,6 @@
 import FeatureCacheData from "../../data/FeatureCacheData.js";
 import FeatureType from "../FeatureType.js";
-import V3 from "../../helpers/Vectors/V3.js";
+import V3 from "../../helpers/vectors/V3.js";
 import BlockUtils from "../../utils/BlockUtils.js";
 class TreeFeatureType extends FeatureType {
     processBlock(block) {

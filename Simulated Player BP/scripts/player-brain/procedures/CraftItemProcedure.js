@@ -1,5 +1,5 @@
-import { CraftStep } from "../Steps/CraftStep.js";
-import CraftItemProcedureData from "../../data/player-brain/Procedures/CraftItemProcedureData.js";
+import { CraftStep } from "../steps/CraftStep.js";
+import CraftItemProcedureData from "../../data/player-brain/procedures/CraftItemProcedureData.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";
 import { Procedure } from "../Procedure.js";
 import { SwapToItemProcedure } from "./SwapToItemProcedure.js";

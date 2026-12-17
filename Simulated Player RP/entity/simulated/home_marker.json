@@ -2,16 +2,16 @@
   "format_version": "1.10.0",
   "minecraft:client_entity": {
     "description": {
-      "identifier": "simulated:home_marker",
+      "identifier": "spui:home_marker",
       "materials": { "default": "entity_emissive_alpha" },
       "textures": { "default": "textures/simulated/entity/marker/home_marker" },
-      "geometry": { "default": "geometry.simulated.home_marker" },
+      "geometry": { "default": "geometry.spui.home_marker" },
       "animations": {
-        "look_at_player": "animation.simulated.home_marker.look_at_player",
-        "remove_marker": "animation.simulated.home_marker.remove_marker",
-        "spawn_marker": "animation.simulated.home_marker.spawn_marker",
-        "hidden": "animation.simulated.home_marker.hidden",
-        "marker_controller": "controller.animation.simulated.home_marker.reveal"
+        "look_at_player": "animation.spui.home_marker.look_at_player",
+        "remove_marker": "animation.spui.home_marker.remove_marker",
+        "spawn_marker": "animation.spui.home_marker.spawn_marker",
+        "hidden": "animation.spui.home_marker.hidden",
+        "marker_controller": "controller.animation.spui.home_marker.reveal"
       },
       "scripts": { "animate": ["marker_controller"] },
       "render_controllers": ["controller.render.default"]

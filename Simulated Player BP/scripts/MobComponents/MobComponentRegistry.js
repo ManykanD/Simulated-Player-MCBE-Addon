@@ -15,7 +15,7 @@ import { GroupComponent } from './Components/GroupComponent.js';
 import BigBrainComponent from '../PlayerBrain/BigBrainComponent.js';
 import HomeMarkerComponent from '../homes/HomeMarkerComponent.js';
 
-// Registry migrated from AI Players, narrowed to systems that can run on simulated:aip.
+// Registry migrated from AI Players, narrowed to systems that can run on spui:aip.
 export const MobComponents = {
   MovementComponent, HealthComponent, CollisionComponent, DejectionComponent,
   BlockBreakerComponent, ChestOpenerComponent, WaypointComponent,

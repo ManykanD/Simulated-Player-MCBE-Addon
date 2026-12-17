@@ -39,7 +39,7 @@ export class StareAtPlayerStep extends Step {
             let nearestDistance = Infinity;
             for (const player of players) {
                 if (!player?.isValid || player.id === this.entity.id) continue;
-                if (player.hasTag?.("simulated:player")) continue;
+                if (player.hasTag?.("spui:player") || player.hasTag?.("simulated:player")) continue;
                 const dx = player.location.x - this.entity.location.x;
                 const dy = player.location.y - this.entity.location.y;
                 const dz = player.location.z - this.entity.location.z;

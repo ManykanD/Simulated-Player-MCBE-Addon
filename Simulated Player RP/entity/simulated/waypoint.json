@@ -2,7 +2,7 @@
   "format_version": "1.10.0",
   "minecraft:client_entity": {
     "description": {
-      "identifier": "simulated:waypoint",
+      "identifier": "spui:waypoint",
       "materials": {
         "default": "entity_alphatest"
       },
@@ -10,10 +10,10 @@
         "default": "textures/simulated/entity/node/primary"
       },
       "geometry": {
-        "default": "geometry.simulated.node"
+        "default": "geometry.spui.node"
       },
       "render_controllers": [
-        "controller.render.simulated.waypoint"
+        "controller.render.spui.waypoint"
       ]
     }
   }

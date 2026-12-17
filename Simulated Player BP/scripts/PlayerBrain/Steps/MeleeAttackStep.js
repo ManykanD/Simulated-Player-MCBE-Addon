@@ -120,9 +120,9 @@ export class MeleeAttackStep extends Step {
             if (!entity?.isValid) return false;
             if (EnemyData.IgnoredTypes.includes(entity.typeId)) return false;
             if (EnemyData.UntaggedTargetSkipTypes.includes(entity.typeId)) return false;
-            if (entity.hasTag?.(EnemyData.ProtectedTag)) return false;
+            if (entity.hasTag?.(EnemyData.ProtectedTag) || entity.hasTag?.(EnemyData.LegacyProtectedTag)) return false;
             if (entity.nameTag !== "" && entity.nameTag != null) return false;
-            return entity.hasTag?.(EnemyData.EnemyTag) === true;
+            return entity.hasTag?.(EnemyData.EnemyTag) === true || entity.hasTag?.(EnemyData.LegacyEnemyTag) === true;
         } catch {
             return false;
         }

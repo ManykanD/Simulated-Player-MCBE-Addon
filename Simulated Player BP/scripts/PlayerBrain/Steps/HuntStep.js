@@ -12,7 +12,7 @@ const ATTACK_RANGE = 3.5;
 const ATTACK_INTERVAL = 12;
 const CHASE_REPATH_INTERVAL = 10;
 /** Types that are never hunted: pickups, projectiles, other bots' bodies, pathing nodes. */
-const IGNORED_TYPES = ["minecraft:item", "minecraft:xp_orb", "minecraft:player", "minecraft:arrow", "minecraft:area_effect_cloud", "minecraft:armor_stand", "minecraft:painting", "minecraft:iron_golem", "minecraft:snow_golem", "minecraft:villager_v2", "minecraft:villager", "minecraft:wandering_trader", "simulated:node"];
+const IGNORED_TYPES = ["minecraft:item", "minecraft:xp_orb", "minecraft:player", "minecraft:arrow", "minecraft:area_effect_cloud", "minecraft:armor_stand", "minecraft:painting", "minecraft:iron_golem", "minecraft:snow_golem", "minecraft:villager_v2", "minecraft:villager", "minecraft:wandering_trader", "spui:node"];
 
 export class HuntStep extends Step {
     onEnter() {
@@ -77,7 +77,7 @@ export class HuntStep extends Step {
             if (candidate.id === entity.id || !candidate.isValid) continue;
             // Like AI Players' hunt filter: adults only, protected/nametagged spared.
             if (this.isBaby(candidate)) continue;
-            if (candidate.hasTag?.(EnemyData.ProtectedTag)) continue;
+            if (candidate.hasTag?.(EnemyData.ProtectedTag) || candidate.hasTag?.(EnemyData.LegacyProtectedTag)) continue;
             if (candidate.nameTag !== "" && candidate.nameTag != null) continue;
             const distance = PlayerActions.distanceTo(this.context, candidate);
             if (distance < nearestDistance) {

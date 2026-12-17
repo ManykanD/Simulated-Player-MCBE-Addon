@@ -2,7 +2,7 @@ import SPBData from "../data/SPBData.js";
 import BedHelper from "../helpers/BedHelper.js";
 
 class HomeHelper {
-    static EntityIdentifier = "simulated:home_marker";
+    static EntityIdentifier = "spui:home_marker";
 
     static getNearestHome(location, radius = 64) {
         if (!location?.dimension) return null;

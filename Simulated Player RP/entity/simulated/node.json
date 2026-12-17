@@ -2,7 +2,7 @@
 	"format_version": "1.10.0",
 	"minecraft:client_entity": {
 		"description": {
-			"identifier": "simulated:node",
+			"identifier": "spui:node",
 			"materials": {
 				"default": "entity_alphatest"
 			},
@@ -12,10 +12,10 @@
 				"staircase": "textures/simulated/entity/node/staircase"
 			},
 			"geometry": {
-				"default": "geometry.simulated.node"
+				"default": "geometry.spui.node"
 			},
 			"render_controllers": [
-				"controller.render.simulated.node"
+				"controller.render.spui.node"
 			]
 		}
 	}

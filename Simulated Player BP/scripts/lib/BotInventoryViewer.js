@@ -23,10 +23,11 @@ import {
  *  Config: must match the InvSee entity / animation / UI files you copied
  * ---------------------------------------------------------------------- */
 
-const PROJECTOR_ENTITY = 'simulated:inventory';
-const PROJECTOR_TAG = 'simulated';
+const PROJECTOR_ENTITY = 'spui:inventory';
+const PROJECTOR_TAG = 'spui';
+const LEGACY_PROJECTOR_TAG = 'simulated';
 
-const RIDING_CANCEL_ANIMATION = 'animation.simulated.player.riding.cancel';
+const RIDING_CANCEL_ANIMATION = 'animation.spui.player.riding.cancel';
 
 const POLL_PERIOD = 4;        // ticks between full re-reads of the bot (equipment has no change event)
 const HEARTBEAT_PERIOD = 20;  // ticks between abandoned-session / orphan checks
@@ -510,7 +511,10 @@ function sweepOrphans() {
     for (const dim of DimensionTypes.getAll()) {
         let entities;
         try {
-            entities = world.getDimension(dim.typeId).getEntities({ type: PROJECTOR_ENTITY, tags: [PROJECTOR_TAG] });
+            entities = world.getDimension(dim.typeId).getEntities({ type: PROJECTOR_ENTITY }).filter((entity) => {
+                try { return entity.hasTag(PROJECTOR_TAG) || entity.hasTag(LEGACY_PROJECTOR_TAG); }
+                catch { return false; }
+            });
         } catch {
             continue;
         }

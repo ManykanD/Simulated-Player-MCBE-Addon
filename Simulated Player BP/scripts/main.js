@@ -18,9 +18,9 @@ import { showBrainMenu } from "./menus/BrainMenu.js";
 import { enableAutoHarvest } from "./library/PersonaAlt.js";
 import { EntityStore } from "./store/EntityStore.js";
 import MobComponentManager from "./mob-components/MobComponentManager.js";
-import { setShowPathNodes } from "./player-brain/Procedures/PathToNodeProcedure.js";
+import { setShowPathNodes } from "./player-brain/procedures/PathToNodeProcedure.js";
 import BedHelper from "./helpers/BedHelper.js";
-import { setHome } from "./player-brain/Support/Simulated/HomeMarker.js";
+import { setHome } from "./player-brain/support/simulated/HomeMarker.js";
 
 enableAutoHarvest();
 EntityStore.init();

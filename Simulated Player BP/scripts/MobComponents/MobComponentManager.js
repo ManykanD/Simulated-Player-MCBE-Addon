@@ -40,16 +40,16 @@ class MobComponentManager {
 
   static isManagedEntity(entity) {
     if (!entity?.isValid) return false;
-    if (entity.typeId === 'simulated:aip' || entity.typeId === 'simulated:home_marker') return true;
+    if (entity.typeId === 'spui:aip' || entity.typeId === 'spui:home_marker') return true;
     try {
-      return entity.typeId === 'minecraft:player' && entity.hasTag('simulated:player');
+      return entity.typeId === 'minecraft:player' && entity.hasTag('spui:player');
     } catch {
       return false;
     }
   }
 
   /**
-   * Register components once. A custom simulated:aip needs its brain before
+   * Register components once. A custom spui:aip needs its brain before
    * MovementComponent is constructed; a native SimulatedPlayer gets its brain
    * later through SPlayer.attachBrain().
    */
@@ -57,7 +57,7 @@ class MobComponentManager {
     if (!this.isManagedEntity(entity)) return null;
     const id = entity.id;
     const bag = this.mobComponents[id] ?? (this.mobComponents[id] = Object.create(null));
-    if (entity.typeId === 'simulated:home_marker') {
+    if (entity.typeId === 'spui:home_marker') {
       const Component = MobComponents.HomeMarkerComponent;
       if (!bag.HomeMarkerComponent && Component) {
         try { bag.HomeMarkerComponent = new Component(entity); }
@@ -67,8 +67,8 @@ class MobComponentManager {
     }
 
     const isSimulatedPlayer = entity.typeId === 'minecraft:player' &&
-      (() => { try { return entity.hasTag('simulated:player'); } catch { return false; } })();
-    const includeBrain = options.includeBrain === true || entity.typeId === 'simulated:aip';
+      (() => { try { return entity.hasTag('spui:player'); } catch { return false; } })();
+    const includeBrain = options.includeBrain === true || entity.typeId === 'spui:aip';
 
     // BigBrainComponent must be constructed first because MovementComponent
     // reads it in its constructor, just as AI Players does.
@@ -86,7 +86,7 @@ class MobComponentManager {
       // These components control custom-entity behavior/events. A
       // minecraft:player SimulatedPlayer uses its own movement API instead.
       if (isSimulatedPlayer && (name === 'CollisionComponent' || name === 'MovementComponent')) continue;
-      if (Array.isArray(types) && !types.includes(entity.typeId) && !(isSimulatedPlayer && types.includes('simulated:aip'))) continue;
+      if (Array.isArray(types) && !types.includes(entity.typeId) && !(isSimulatedPlayer && types.includes('spui:aip'))) continue;
 
       try {
         const component = name === 'BigBrainComponent'

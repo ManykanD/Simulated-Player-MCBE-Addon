@@ -1,6 +1,6 @@
 import { TicksPerSecond } from "@minecraft/server";
-import { PathToTargetProcedure } from "../Procedures/PathToTargetProcedure.js";
-import EntityContextVar from "../../StateSkeleton/EntityContextVar.js";
+import { PathToTargetProcedure } from "../procedures/PathToTargetProcedure.js";
+import EntityContextVar from "../../state-skeleton/EntityContextVar.js";
 export class CurrentTargetVar extends EntityContextVar {
     computeValue() {
         const pathToTarget = this.context.stateComponent.findFirst(PathToTargetProcedure, true);

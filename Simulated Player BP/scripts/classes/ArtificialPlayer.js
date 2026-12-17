@@ -434,9 +434,16 @@ export class ArtificialPlayer {
                 const brainPaused = sp.#brain?.isPaused === true;
                 const autoJumpOn = (sp.#autoJump ?? ArtificialPlayer.features.autoJump) && !brainPaused;
                 if (autoJumpOn && (tick + i) % jumpInterval === 0) sp.#hopObstacle();
-                // The brain ticks itself, the AI Players way. The loop only
-                // counts it so the status line still has a number.
-                if (sp.#brain && (tick + i) % brainInterval === 0) ticked++;
+                // Drive native SimulatedPlayer brains here so the configured
+                // and auto-tuned interval controls actual state-tree processing.
+                if (sp.#brain && !brainPaused && (tick + i) % brainInterval === 0) {
+                    try {
+                        sp.#brain.tick();
+                        ticked++;
+                    } catch (error) {
+                        console.warn(`[ArtificialPlayer] brain tick failed for ${sp.#name}: ${error}`);
+                    }
+                }
             }
 
             if (ticked > 0) {

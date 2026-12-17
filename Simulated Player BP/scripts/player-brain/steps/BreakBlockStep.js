@@ -1,5 +1,5 @@
 import { world } from "@minecraft/server";
-import BreakBlockStepData from "../../data/player-brain/Steps/BreakBlockStepData.js";
+import BreakBlockStepData from "../../data/player-brain/steps/BreakBlockStepData.js";
 import BlockMiningData from "../../data/BlockMiningData.js";
 import InventoryHelper from "../../inventory/InventoryHelper.js";
 import { Step } from "../Step.js";

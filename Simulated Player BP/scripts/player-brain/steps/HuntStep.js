@@ -1,5 +1,5 @@
 import { EntityComponentTypes, system } from "@minecraft/server";
-import HuntStepData from "../../data/player-brain/Steps/HuntStepData.js";
+import HuntStepData from "../../data/player-brain/steps/HuntStepData.js";
 import EnemyData from "../../data/EnemyData.js";
 import { Step } from "../Step.js";
 import { PlayerActions } from "./PlayerActions.js";

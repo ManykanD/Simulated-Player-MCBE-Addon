@@ -35,7 +35,7 @@ import EnemyManager from "./enemy/EnemyManager.js";
 EnemyManager.init();
 
 /** Bumped with every fix so the content log shows which build is running. */
-const BUILD = '1.2.10-bed-tool-interaction';
+const BUILD = '1.2.11-command-block-tool';
 system.run(() => {
     try {
         console.warn(`[Simulated Player] build ${BUILD} loaded`);

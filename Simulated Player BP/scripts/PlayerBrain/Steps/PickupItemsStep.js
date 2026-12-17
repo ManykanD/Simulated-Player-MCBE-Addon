@@ -6,7 +6,7 @@ import { Step } from "../Step.js";
 import { PlayerActions } from "./PlayerActions.js";
 
 const WALK_INTERVAL = 10;
-const IGNORED_TAGS = ["simulated:thrown", "simulated:clutter"];
+const IGNORED_TAGS = ["spui:thrown", "spui:clutter"];
 
 export class PickupItemsStep extends Step {
     setDistanceType(type) {

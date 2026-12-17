@@ -1,4 +1,4 @@
-import PlayerBrainContextData from "../../../data/PlayerBrain/PlayerBrainContextData.js";
+import PlayerBrainContextData from "../../../data/player-brain/PlayerBrainContextData.js";
 import { AbstractNearestFeatureVar } from "./AbstractNearestFeatureVar.js";
 export class NearestDiamondFeatureVar extends AbstractNearestFeatureVar {
     constructor(...args){

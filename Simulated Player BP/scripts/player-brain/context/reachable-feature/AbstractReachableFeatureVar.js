@@ -1,8 +1,8 @@
-import FeatureCache from "../../../FeatureCache/FeatureCache.js";
+import FeatureCache from "../../../feature-cache/FeatureCache.js";
 import HomeHelper from "../../../homes/HomeHelper.js";
-import V3 from "../../../helpers/Vectors/V3.js";
-import PlayerBrainContextData from "../../../data/PlayerBrain/PlayerBrainContextData.js";
-import EntityContextVar from "../../../StateSkeleton/EntityContextVar.js";
+import V3 from "../../../helpers/vectors/V3.js";
+import PlayerBrainContextData from "../../../data/player-brain/PlayerBrainContextData.js";
+import EntityContextVar from "../../../state-skeleton/EntityContextVar.js";
 /**
  * Abstract base class for context variables that track reachable features of a given type.
  * Updated by `FeatureReacherComponent` when a `simulated:feature_reacher` entity reaches a feature.

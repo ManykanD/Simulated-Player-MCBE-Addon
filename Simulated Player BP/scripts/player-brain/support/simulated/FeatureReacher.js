@@ -1,7 +1,7 @@
 /**
- * Script feature reacher for Simulated Player.
+ * Native script feature reacher for Simulated Player.
  * Scans nearby blocks for a feature type instead of spawning a pathfinding entity.
- * Uses dimension.getBlocks — no simulated:feature_reacher.
+ * Uses dimension.getBlocks — no custom feature-reacher entity is spawned.
  */
 import { BlockVolume } from "@minecraft/server";
 
@@ -23,16 +23,20 @@ export class FeatureReacher {
         this.found = [];
     }
 
-    get isValid() { return this._valid; }
+    get isValid() {
+        return this._valid;
+    }
 
     /** Scan a cube around origin and collect matching block locations. */
     scan() {
         if (!this._valid || !this.dimension) return [];
+
         const o = this.origin;
         const r = this.radius;
         const from = { x: o.x - r, y: o.y - r, z: o.z - r };
         const to = { x: o.x + r, y: o.y + r, z: o.z + r };
         this.found = [];
+
         try {
             const volume = new BlockVolume(from, to);
             const list = this.dimension.getBlocks(volume, { includeTypes: this.blockTypes }, true);
@@ -40,8 +44,9 @@ export class FeatureReacher {
                 this.found.push({ x: loc.x, y: loc.y, z: loc.z });
             }
         } catch {
-            // Chunk not loaded — scan is retried later.
+            // An unloaded area can be scanned again on the next emitter pass.
         }
+
         return this.found;
     }
 

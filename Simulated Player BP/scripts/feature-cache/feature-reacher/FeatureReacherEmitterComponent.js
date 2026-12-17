@@ -1,4 +1,3 @@
-import { world } from "@minecraft/server";
 import { system } from "@minecraft/server";
 import { GoMiningProcedure } from "../../player-brain/procedures/GoMiningProcedure.js";
 import FeatureCacheData from "../../data/FeatureCacheData.js";
@@ -86,7 +85,7 @@ class FeatureReacherEmitterComponent extends AbstractMobComponent {
         return features;
     }
     constructor(entity){
-        super(entity, 1);
+        super(entity, 5);
         this.allFeatureReacherTypes = [
             "coal",
             "copper",
@@ -108,7 +107,7 @@ class FeatureReacherEmitterComponent extends AbstractMobComponent {
     }
 }
 FeatureReacherEmitterComponent.EntityTypes = [
-    "simulated:aip"
+    "spui:aip"
 ];
 export { FeatureReacherEmitterComponent as default };
 

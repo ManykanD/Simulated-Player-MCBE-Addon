@@ -14,6 +14,7 @@ import VirtualHotbarComponent from '../inventory/VirtualHotbarComponent.js';
 import { GroupComponent } from './components/GroupComponent.js';
 import BigBrainComponent from '../player-brain/BigBrainComponent.js';
 import HomeMarkerComponent from '../homes/HomeMarkerComponent.js';
+import FeatureReacherEmitterComponent from '../feature-cache/feature-reacher/FeatureReacherEmitterComponent.js';
 
 // Registry migrated from AI Players, narrowed to systems that can run on spui:aip.
 export const MobComponents = {
@@ -24,5 +25,6 @@ export const MobComponents = {
   GroupComponent,
   BigBrainComponent,
   HomeMarkerComponent,
+  FeatureReacherEmitterComponent,
 };
 export default MobComponents;

@@ -1,7 +1,7 @@
 {
 	"format_version": "1.8.0",
 	"animations": {
-		"animation.simulated.player.riding.cancel": {
+		"animation.spui.player.riding.cancel": {
 			"loop": true,
 			"animation_length": 724736,
 			"bones": {

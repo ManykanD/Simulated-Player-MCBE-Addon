@@ -1,7 +1,7 @@
 import { system } from "@minecraft/server";
-import { LightLevelVar } from "../../Context/LightLevelVar.js";
-import { BuildTorchProcedure } from "../../Procedures/BuildTorchProcedure.js";
-import TorchRoutineData from "../../../data/PlayerBrain/Routines/TorchRoutineData.js";
+import { LightLevelVar } from "../../context/LightLevelVar.js";
+import { BuildTorchProcedure } from "../../procedures/BuildTorchProcedure.js";
+import TorchRoutineData from "../../../data/player-brain/routines/TorchRoutineData.js";
 import VirtualInventoryComponent from "../../../inventory/VirtualInventoryComponent.js";
 import { Routine } from "../../Routine.js";
 const registry = [

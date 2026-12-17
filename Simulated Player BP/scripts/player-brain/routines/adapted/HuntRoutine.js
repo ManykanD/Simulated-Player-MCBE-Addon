@@ -1,11 +1,11 @@
 import { system } from "@minecraft/server";
-import { NearbyAnimalsVar } from "../../Context/NearbyAnimalsVar.js";
-import { NearestVisibleAnimalVar } from "../../Context/NearestVisibleAnimalVar.js";
-import { HuntProcedure } from "../../Procedures/HuntProcedure.js";
-import { TryPickupItemsProcedure } from "../../Procedures/TryPickupItemsProcedure.js";
-import HuntRoutineData from "../../../data/PlayerBrain/Routines/HuntRoutineData.js";
+import { NearbyAnimalsVar } from "../../context/NearbyAnimalsVar.js";
+import { NearestVisibleAnimalVar } from "../../context/NearestVisibleAnimalVar.js";
+import { HuntProcedure } from "../../procedures/HuntProcedure.js";
+import { TryPickupItemsProcedure } from "../../procedures/TryPickupItemsProcedure.js";
+import HuntRoutineData from "../../../data/player-brain/routines/HuntRoutineData.js";
 import { Routine } from "../../Routine.js";
-import { ExitType } from "../../../StateSkeleton/Types.js";
+import { ExitType } from "../../../state-skeleton/Types.js";
 const registry = [
     HuntProcedure,
     TryPickupItemsProcedure

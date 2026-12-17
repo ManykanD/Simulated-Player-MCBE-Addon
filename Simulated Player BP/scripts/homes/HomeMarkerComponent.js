@@ -1,5 +1,5 @@
-import V3 from "../helpers/Vectors/V3.js";
-import AbstractMobComponent from "../MobComponents/AbstractMobComponent.js";
+import V3 from "../helpers/vectors/V3.js";
+import AbstractMobComponent from "../mob-components/AbstractMobComponent.js";
 import BlockUtils from "../utils/BlockUtils.js";
 class HomeMarkerComponent extends AbstractMobComponent {
     process() {

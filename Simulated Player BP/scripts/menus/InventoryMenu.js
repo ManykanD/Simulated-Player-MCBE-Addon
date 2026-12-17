@@ -1,7 +1,7 @@
 // InventoryMenu.js — view a Simulated Player's inventory, hotbar and equipment.
 
-import UI from '../lib/UI.js';
-import { openBotInventory } from '../lib/BotInventoryViewer.js';
+import UI from '../library/UI.js';
+import { openBotInventory } from '../library/BotInventoryViewer.js';
 
 /** @typedef {import('../classes/ArtificialPlayer.js').ArtificialPlayer} ArtificialPlayer */
 

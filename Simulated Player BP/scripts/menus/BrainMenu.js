@@ -3,10 +3,10 @@
 // The menu talks to PlayerBrainComponent, which owns RootState.
 // routine list, the utility scores and the status line, so this file never has
 // to know how the state tree is put together.
-import UI from '../lib/UI.js';
+import UI from '../library/UI.js';
 
 /** @typedef {import('../classes/ArtificialPlayer.js').ArtificialPlayer} ArtificialPlayer */
-/** @typedef {import('../PlayerBrain/PlayerBrainComponent.js').PlayerBrainComponent} Brain */
+/** @typedef {import('../player-brain/PlayerBrainComponent.js').PlayerBrainComponent} Brain */
 
 const alive = (p, bot) => {
     if (bot?.isValid) return true;

@@ -1,7 +1,7 @@
 import { BlockPermutation, Direction } from "@minecraft/server";
-import { LocationVar } from "../Context/LocationVar.js";
-import BuildTorchProcedureData from "../../data/PlayerBrain/Procedures/BuildTorchProcedureData.js";
-import V3 from "../../helpers/Vectors/V3.js";
+import { LocationVar } from "../context/LocationVar.js";
+import BuildTorchProcedureData from "../../data/player-brain/procedures/BuildTorchProcedureData.js";
+import V3 from "../../helpers/vectors/V3.js";
 import { Procedure } from "../Procedure.js";
 import BlockUtils from "../../utils/BlockUtils.js";
 import { BuildBlockProcedure } from "./BuildBlockProcedure.js";

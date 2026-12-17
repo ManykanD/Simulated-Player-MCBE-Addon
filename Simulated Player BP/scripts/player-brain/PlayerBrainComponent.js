@@ -1,14 +1,14 @@
 import { system, world } from '@minecraft/server';
-import { ExitType } from '../StateSkeleton/Types.js';
-import { StateComponent } from '../StateSkeleton/StateComponent.js';
-import StateUtils from '../StateSkeleton/StateUtils.js';
+import { ExitType } from '../state-skeleton/Types.js';
+import { StateComponent } from '../state-skeleton/StateComponent.js';
+import StateUtils from '../state-skeleton/StateUtils.js';
 import { RootState } from './RootState.js';
-import { BrainContext } from './Context/BrainContext.js';
+import { BrainContext } from './context/BrainContext.js';
 import { ToggleManager } from './ToggleManager.js';
-import FeatureCache from '../FeatureCache/FeatureCache.js';
-import FeatureScanner from '../FeatureCache/FeatureScanner.js';
-import FeatureReacherEmitterComponent from '../FeatureCache/FeatureReacher/FeatureReacherEmitterComponent.js';
-import { TaskManager } from '../Systems/TaskManager.js';
+import FeatureCache from '../feature-cache/FeatureCache.js';
+import FeatureScanner from '../feature-cache/FeatureScanner.js';
+import FeatureReacherEmitterComponent from '../feature-cache/feature-reacher/FeatureReacherEmitterComponent.js';
+import { TaskManager } from '../systems/TaskManager.js';
 
 /**
  * The brain. Same job as AI Players' BigBrainComponent.

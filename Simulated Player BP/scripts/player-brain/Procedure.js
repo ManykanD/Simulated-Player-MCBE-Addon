@@ -1,4 +1,4 @@
-import Composite from '../StateSkeleton/States/Composite.js';
+import Composite from '../state-skeleton/states/Composite.js';
 
 /**
  * A procedure is a high level goal ("wander", "gather wood", "flee") that owns a
@@ -20,7 +20,7 @@ import Composite from '../StateSkeleton/States/Composite.js';
 export class Procedure extends Composite {
 
     /**
-     * @param {import('../StateSkeleton/EntityContext.js').EntityContext} context
+     * @param {import('../state-skeleton/EntityContext.js').EntityContext} context
      * @param {string} [parentAddress]
      */
     constructor(context, parentAddress) {

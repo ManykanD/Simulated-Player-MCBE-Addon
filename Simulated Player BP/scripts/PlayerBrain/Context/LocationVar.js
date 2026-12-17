@@ -2,7 +2,7 @@ import V3 from "../../helpers/Vectors/V3.js";
 import EntityContextVar from "../../StateSkeleton/EntityContextVar.js";
 export class LocationVar extends EntityContextVar {
     computeValue() {
-        return V3.fromEntity(this.entity, overworld);
+        return V3.fromEntity(this.entity);
     }
     constructor(...args){
         super(...args);

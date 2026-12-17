@@ -92,6 +92,38 @@ export class BedHelper {
         }
         return { x: Math.floor(location.x) + 0.5, y: Math.floor(location.y), z: Math.floor(location.z) + 0.5 };
     }
+
+    /** A clear, supported block next to the marked bed for an AI spawn. */
+    static getHomeSpawnLocation(dimension, bedLocation) {
+        if (!dimension || !bedLocation) return null;
+        const x = Math.floor(bedLocation.x);
+        const y = Math.floor(bedLocation.y);
+        const z = Math.floor(bedLocation.z);
+        let bed;
+        try { bed = dimension.getBlock({ x, y, z }); } catch { return null; }
+        if (!this.isBedType(bed?.typeId)) return null;
+
+        for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const feetLocation = { x: x + dx, y, z: z + dz };
+            let feet, head, ground;
+            try {
+                feet = dimension.getBlock(feetLocation);
+                head = dimension.getBlock({ x: feetLocation.x, y: y + 1, z: feetLocation.z });
+                ground = dimension.getBlock({ x: feetLocation.x, y: y - 1, z: feetLocation.z });
+            } catch {
+                continue;
+            }
+            if (!feet?.isAir || !head?.isAir || !ground) continue;
+            if (BlockUtils.isOverrideable(ground.permutation)) continue;
+            return {
+                dimension,
+                x: feetLocation.x + 0.5,
+                y,
+                z: feetLocation.z + 0.5
+            };
+        }
+        return null;
+    }
 }
 
 export default BedHelper;

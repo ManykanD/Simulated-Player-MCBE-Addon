@@ -8,7 +8,7 @@ export class ChestsInNearestHomeVar extends EntityContextVar {
     computeValue() {
         const nearestHome = this.context.getValue(NearestHomeVar);
         if (!nearestHome) return [];
-        const homeLocation = V3.fromEntity(nearestHome.entity, overworld).floor();
+        const homeLocation = V3.fromEntity(nearestHome.entity, nearestHome.entity.dimension).floor();
         const blocks = BlockUtils.getBlocksInVolume(homeLocation, SPBData.InHomeRadius, ChestsInNearestHomeVar.chestFilter);
         if (blocks.getCapacity() === 0) return [];
         const chests = [];

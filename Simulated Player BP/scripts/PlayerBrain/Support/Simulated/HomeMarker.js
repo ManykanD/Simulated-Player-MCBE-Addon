@@ -1,54 +1,89 @@
+import { world } from "@minecraft/server";
+
+const STORE_KEY = "simulated:home_marker";
+let cachedHome = null;
+let loaded = false;
+
 /**
  * Script home marker for Simulated Player.
- * Stores a home location on the bot — no simulated:home_marker entity.
+ * Stores one world-wide home location — no simulated:home_marker entity.
  */
-const homes = new Map();
-
 export class HomeMarker {
     /**
      * @param {string} ownerId
      * @param {{x:number,y:number,z:number}} location
-     * @param {import('@minecraft/server').Dimension} [dimension]
+     * @param {import('@minecraft/server').Dimension} dimension
      */
     constructor(ownerId, location, dimension) {
-        this.id = `home_${ownerId}`;
+        this.id = "home_global";
         this.ownerId = ownerId;
         this.location = { x: location.x, y: location.y, z: location.z };
-        this.dimension = dimension ?? location?.dimension ?? null;
+        this.dimension = dimension;
         this._valid = true;
     }
 
     get isValid() { return this._valid; }
 
-    updateLocation(location) {
-        if (!this._valid || !location) return false;
-        this.location.x = location.x;
-        this.location.y = location.y;
-        this.location.z = location.z;
-        if (location.dimension) this.dimension = location.dimension;
-        return true;
-    }
-
     remove() {
         this._valid = false;
-        homes.delete(this.ownerId);
+        cachedHome = null;
+        world.setDynamicProperty(STORE_KEY, undefined);
         return true;
     }
+}
+
+function loadHome() {
+    if (loaded) return cachedHome;
+    loaded = true;
+
+    const raw = world.getDynamicProperty(STORE_KEY);
+    if (typeof raw !== "string" || raw.length === 0) return null;
+
+    try {
+        const data = JSON.parse(raw);
+        if (
+            typeof data.ownerId !== "string" ||
+            !Number.isFinite(data.location?.x) ||
+            !Number.isFinite(data.location?.y) ||
+            !Number.isFinite(data.location?.z) ||
+            typeof data.dimensionId !== "string"
+        ) {
+            throw new Error("stored home marker has an invalid shape");
+        }
+        cachedHome = new HomeMarker(
+            data.ownerId,
+            data.location,
+            world.getDimension(data.dimensionId)
+        );
+    } catch (error) {
+        console.warn(`[HomeMarker] Could not load stored home marker: ${error}`);
+    }
+    return cachedHome;
 }
 
 export function setHome(ownerId, location, dimension) {
+    if (!ownerId || !location || !dimension) {
+        throw new Error("A home marker requires an owner, location, and dimension.");
+    }
     const marker = new HomeMarker(ownerId, location, dimension);
-    homes.set(ownerId, marker);
+    world.setDynamicProperty(STORE_KEY, JSON.stringify({
+        ownerId,
+        location: marker.location,
+        dimensionId: dimension.id
+    }));
+    cachedHome = marker;
+    loaded = true;
     return marker;
 }
 
-export function getHome(ownerId) {
-    const marker = homes.get(ownerId);
+export function getHome() {
+    const marker = loadHome();
     return marker?.isValid ? marker : null;
 }
 
 export function clearHome(ownerId) {
-    const marker = homes.get(ownerId);
-    if (marker) marker.remove();
-    homes.delete(ownerId);
+    const marker = getHome();
+    if (!marker || (ownerId && marker.ownerId !== ownerId)) return false;
+    marker.remove();
+    return true;
 }

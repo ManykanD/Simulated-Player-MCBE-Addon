@@ -19,6 +19,8 @@ import { enableAutoHarvest } from "./lib/PersonaAlt.js";
 import { EntityStore } from "./store/EntityStore.js";
 import MobComponentManager from "./MobComponents/MobComponentManager.js";
 import { setShowPathNodes } from "./PlayerBrain/Procedures/PathToNodeProcedure.js";
+import BedHelper from "./helpers/BedHelper.js";
+import { setHome } from "./PlayerBrain/Support/Simulated/HomeMarker.js";
 
 enableAutoHarvest();
 EntityStore.init();
@@ -330,8 +332,35 @@ async function panelFlow(p) {
 
 world.afterEvents.itemUse.subscribe(async (event) => {
     if (event.itemStack.typeId !== 'minecraft:stick') return;
+    try {
+        const target = event.source.getBlockFromViewDirection?.({ maxDistance: 8 })?.block;
+        if (BedHelper.isBedType(target?.typeId)) return;
+    } catch { /* use the stick menu if the view ray is unavailable */ }
 
     await panelFlow(event.source)
+});
+
+world.afterEvents.itemUseOn.subscribe(({ source, itemStack, block }) => {
+    if (itemStack?.typeId !== 'minecraft:stick' || !BedHelper.isBedType(block?.typeId)) return;
+
+    const spawn = BedHelper.getHomeSpawnLocation(block.dimension, block.location);
+    if (!spawn) {
+        source.sendMessage('§cThere is no clear, supported space next to that bed for a home spawn.');
+        return;
+    }
+
+    try {
+        setHome(source.id, block.location, block.dimension);
+        for (const bot of liveBots()) {
+            if (!bot.hasBrain || bot.brain.isPaused) continue;
+            try { bot.setSpawnPoint(spawn); }
+            catch (error) { console.warn(`[HomeMarker] could not set ${bot.name}'s spawn point: ${error}`); }
+        }
+        source.sendMessage('§aShared AI home set. Simulated players with an active brain will spawn beside this bed.');
+    } catch (error) {
+        console.warn(`[HomeMarker] could not save shared home: ${error}`);
+        source.sendMessage('§cCould not save the shared AI home.');
+    }
 });
 
 /**

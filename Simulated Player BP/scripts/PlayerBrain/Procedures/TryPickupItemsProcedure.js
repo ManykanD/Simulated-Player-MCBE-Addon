@@ -30,6 +30,31 @@ export class TryPickupItemsProcedure extends Procedure {
     onActiveTick() {
         if (this.currentSubstate?.is(ThrowItemProcedure)) return;
         this.tryPickupNearbyItems();
+        if (this.activeTicks % TryPickupItemsProcedureData.ItemMagnetInterval === 0) {
+            this.applyItemMagnet();
+        }
+    }
+
+    applyItemMagnet() {
+        const entity = this.context.entity;
+        if (!entity?.isValid || !entity.dimension) return;
+
+        let nearbyItems;
+        try {
+            nearbyItems = entity.dimension.getEntities({
+                location: entity.location,
+                type: "minecraft:item",
+                excludeTags: IGNORED_ITEM_TAGS,
+                maxDistance: TryPickupItemsProcedureData.ItemMagnetDistance
+            });
+        } catch {
+            return;
+        }
+
+        for (const item of nearbyItems) {
+            if (!item?.isValid) continue;
+            try { item.teleport(entity.location); } catch { /* item may have despawned */ }
+        }
     }
 
     tryPickupNearbyItems() {

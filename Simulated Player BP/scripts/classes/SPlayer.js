@@ -11,6 +11,8 @@ import { getCraftable, craft, canCraft } from '../helpers/Recipe.js';
 import EnemyData from '../data/EnemyData.js';
 import { PlayerBrainComponent } from '../PlayerBrain/PlayerBrainComponent.js';
 import { sortInventory as sortContainer } from '../PlayerBrain/Steps/helpers.js';
+import BedHelper from '../helpers/BedHelper.js';
+import { getHome } from '../PlayerBrain/Support/Simulated/HomeMarker.js';
 
 // NOTE: only runtime values are imported above. Interfaces (Vector3, RGB, DimensionLocation,
 // PlayerSkinData, PlayerPersonaPiece...) have no runtime export, so they are referenced as JSDoc types only.
@@ -58,6 +60,11 @@ const DEFAULT_PREFIX = ' (';
 const DEFAULT_SUFFIX = ')';
 const DEFAULT_LOCATION = VectorN.zero(3);
 const MAX_SKIN_RETRIES = 40;
+
+function getMarkedHomeSpawnLocation() {
+    const home = getHome();
+    return home ? BedHelper.getHomeSpawnLocation(home.dimension, home.location) : null;
+}
 
 // const currentDimensions = new Map(
 //     DimensionTypes.getAll().map(type => [type.typeId, world.getDimension(type.typeId)])
@@ -113,6 +120,8 @@ export class SPlayer {
     #lastSafe = null;
     /** Tick the bot died, or null while it is alive */
     #deadSince = null;
+    /** Whether an attached brain was autonomous before death; null means none was attached. */
+    #brainAutonomousBeforeDeath = null;
     #respawnAttempts = 0;
     #deaths = 0;
     /** Where the bot was last told to walk (drives auto-jump direction) */
@@ -258,9 +267,11 @@ export class SPlayer {
         this.#name = registerName(options.name, 'Simulated Player');
         this.#tag = `SPlayer:${this.#name}`;
 
-        const spawn = options.location
-            ? options.location
-            : { dimension: world.getDimension('overworld'), ...DEFAULT_LOCATION };
+        const homeSpawn = options.autonomy !== false ? getMarkedHomeSpawnLocation() : null;
+        const spawn = homeSpawn ?? options.location ?? {
+            dimension: world.getDimension('overworld'),
+            ...DEFAULT_LOCATION
+        };
         const mode = options.mode ?? GameMode.Survival;
 
         this.#owner = options.owner ?? null;
@@ -270,6 +281,10 @@ export class SPlayer {
         this.#rememberSafeSpot();
         this.#body.addTag(this.#tag);
         this.#body.addTag('simulated:player');
+        if (homeSpawn) {
+            try { this.#body.setSpawnPoint(homeSpawn); }
+            catch (error) { console.warn(`[SPlayer] could not set home spawn for ${this.#name}: ${error}`); }
+        }
         try { MobComponentManager.attach(this.#body, { bot: this, owner: this.#owner }); } catch {}
 
         active.push(this);
@@ -475,6 +490,7 @@ export class SPlayer {
         this.#deadSince = system.currentTick;
         this.#respawnAttempts = 0;
         this.#walkGoal = null;
+        this.#brainAutonomousBeforeDeath = this.#brain ? this.#brain.isAutonomous : null;
         try { this.#brain?.pause?.(); } catch { /* brain may already be torn down */ }
     }
 
@@ -531,7 +547,7 @@ export class SPlayer {
         return false;
     }
 
-    /** Adopt a live body, re-tag it, and start thinking again. */
+    /** Adopt a live body, re-tag it, and restore its previous brain setting. */
     #afterRespawn(body) {
         this.#body = body;
         this.#bodyId = body.id ?? this.#bodyId;
@@ -540,10 +556,34 @@ export class SPlayer {
         try { body.addTag(this.#tag); body.addTag('simulated:player'); } catch { /* already tagged */ }
         if (!active.includes(this)) active.push(this);
         SPlayer.#startLoop();
-        // The tree caches the old entity, so a fresh brain is attached to the new
-        // body instead of nudging a stale context.
-        try { this.attachBrain(); } catch (e) { console.warn(`[SPlayer] brain after respawn: ${e}\n${e?.stack ?? ""}`); }
+        // The tree caches the old entity, so attach a fresh brain only if this
+        // bot had one before death, preserving an intentional autonomy pause.
+        const autonomous = this.#brainAutonomousBeforeDeath;
+        this.#brainAutonomousBeforeDeath = null;
+        if (autonomous !== null) {
+            try { this.attachBrain().setAutonomous(autonomous); }
+            catch (e) { console.warn(`[SPlayer] brain after respawn: ${e}\n${e?.stack ?? ""}`); }
+            if (autonomous) this.#spawnAtMarkedHome(body);
+        }
         return true;
+    }
+
+    #spawnAtMarkedHome(body) {
+        const homeSpawn = getMarkedHomeSpawnLocation();
+        if (!homeSpawn || !body?.isValid) return false;
+        const location = { x: homeSpawn.x, y: homeSpawn.y, z: homeSpawn.z };
+        try {
+            body.teleport(location, { dimension: homeSpawn.dimension, keepVelocity: false });
+            body.setSpawnPoint(homeSpawn);
+            this.#lastSafe = {
+                ...location,
+                dimensionId: homeSpawn.dimension.id ?? 'overworld'
+            };
+            return true;
+        } catch (error) {
+            console.warn(`[SPlayer] could not respawn ${this.#name} at its marked home: ${error}`);
+            return false;
+        }
     }
 
     /** Hop over one-block obstructions in the direction the bot is moving. */

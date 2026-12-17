@@ -8,7 +8,7 @@ export class NearestHomeVar extends EntityContextVar {
         const location = this.context.getValue(LocationVar);
         const home = HomeHelper.getNearestHome(location);
         if (!home) return null;
-        const distance = location.distance(V3.fromEntity(home, overworld));
+        const distance = location.distance(V3.fromEntity(home, home.dimension));
         return {
             entity: home,
             distance

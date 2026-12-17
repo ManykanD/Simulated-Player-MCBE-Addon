@@ -1,7 +1,7 @@
 {
 	"format_version": "1.26.0",
 	"render_controllers": {
-		"controller.render.simulated.node": {
+		"controller.render.spui.node": {
 			"geometry": "geometry.default",
 			"materials": [
 				{
@@ -18,7 +18,7 @@
 				}
 			},
 			"textures": [
-				"array.t[q.property('simulated:type')]"
+				"array.t[q.property('spui:type')]"
 			],
 			"ignore_lighting": true
 		}

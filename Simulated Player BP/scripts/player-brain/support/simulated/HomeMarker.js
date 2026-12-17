@@ -42,7 +42,7 @@ export function clearHome(ownerId) {
         for (const marker of markers) {
             if (ownerId) {
                 try {
-                    if (!marker.hasTag("spui:home_owner:" + ownerId) && !marker.hasTag("simulated:home_owner:" + ownerId)) continue;
+                    if (!marker.hasTag("spui:home_owner:" + ownerId) && !marker.hasTag("spui:home_owner:" + ownerId)) continue;
                 } catch { continue; }
             }
             try { marker.remove(); removed = true; } catch {}

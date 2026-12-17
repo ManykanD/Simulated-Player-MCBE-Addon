@@ -12,6 +12,7 @@ export class BedHelper {
     /** Every bed block the game has, including the straw bed this pack can craft. */
     static get bedTypes() {
         return [
+            "minecraft:bed",
             "minecraft:white_bed", "minecraft:orange_bed", "minecraft:magenta_bed", "minecraft:light_blue_bed",
             "minecraft:yellow_bed", "minecraft:lime_bed", "minecraft:pink_bed", "minecraft:gray_bed",
             "minecraft:light_gray_bed", "minecraft:cyan_bed", "minecraft:purple_bed", "minecraft:blue_bed",

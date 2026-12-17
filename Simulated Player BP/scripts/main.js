@@ -355,23 +355,28 @@ function findHomeMarkerAtBed(dimension, headBlock) {
 world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
     const player = event.player;
     const block = event.block;
-    if (!player?.isValid || !BedHelper.isBedType(block?.typeId)) return;
+    if (!player?.isValid || event.itemStack?.typeId !== ADMIN_TOOL || !BedHelper.isBedType(block?.typeId)) return;
 
-    const isHoldingAdminTool = event.itemStack?.typeId === ADMIN_TOOL;
+    // Only the admin tool should suppress normal bed interaction. In particular,
+    // a marked home bed must remain usable for sleeping with an empty hand.
+    event.cancel = true;
+    lastAdminToolInteraction.set(player.id, system.currentTick);
+
     const headBlock = BedHelper.getBedHeadBlock(block);
-    if (!headBlock) return;
+    if (!headBlock) {
+        system.run(() => {
+            if (player.isValid) player.sendMessage("§cCould not find the head half of that bed.");
+        });
+        return;
+    }
 
     const existingMarker = findHomeMarkerAtBed(block.dimension, headBlock);
-    if (existingMarker?.isValid || isHoldingAdminTool) event.cancel = true;
-
-    if (isHoldingAdminTool) lastAdminToolInteraction.set(player.id, system.currentTick);
-
     if (existingMarker?.isValid) {
         player.sendMessage("§eThat bed is already marked as the shared home.");
         return;
     }
-    if (!isHoldingAdminTool) return;
 
+    // Before-events cannot spawn entities; defer marker creation and spawn checks.
     system.run(() => {
         if (!player.isValid) return;
         const currentHead = BedHelper.getBedHeadBlock(block);
@@ -413,6 +418,8 @@ world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
     const bot = SPlayer.from(event.target);
     if (!bot?.isValid) return;
 
+    // Prevent the tool's normal item-use handler and default entity interaction.
+    event.cancel = true;
     lastAdminToolInteraction.set(player.id, system.currentTick);
     system.run(() => {
         if (player.isValid && bot.isValid) void manageBotOptions(player, bot);
@@ -422,9 +429,9 @@ world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
 world.afterEvents.itemUse.subscribe(async (event) => {
     if (event.itemStack?.typeId !== ADMIN_TOOL) return;
     const lastInteraction = lastAdminToolInteraction.get(event.source.id);
-    if (lastInteraction !== undefined && system.currentTick - lastInteraction <= 1) {
+    if (lastInteraction !== undefined) {
         lastAdminToolInteraction.delete(event.source.id);
-        return;
+        if (system.currentTick - lastInteraction <= 1) return;
     }
     await panelFlow(event.source);
 });

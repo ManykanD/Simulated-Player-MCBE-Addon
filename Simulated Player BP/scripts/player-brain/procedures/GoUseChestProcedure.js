@@ -1,20 +1,20 @@
 import { ItemStack, system } from "@minecraft/server";
-import { NearestHomeVar } from "../Context/NearestHomeVar.js";
+import { NearestHomeVar } from "../context/NearestHomeVar.js";
 import { PathToNodeProcedure } from "./PathToNodeProcedure.js";
 import { SwapToItemProcedure } from "./SwapToItemProcedure.js";
-import { DepositItemStep } from "../Steps/DepositItemStep.js";
-import { WithdrawItemStep } from "../Steps/WithdrawItemStep.js";
+import { DepositItemStep } from "../steps/DepositItemStep.js";
+import { WithdrawItemStep } from "../steps/WithdrawItemStep.js";
 import SPBData from "../../data/SPBData.js";
-import GoUseChestProcedureData from "../../data/PlayerBrain/Procedures/GoUseChestProcedureData.js";
+import GoUseChestProcedureData from "../../data/player-brain/procedures/GoUseChestProcedureData.js";
 import { InventoryData } from "../../data/InventoryData.js";
 import CraftingHelper from "../../helpers/CraftingHelper.js";
-import V3 from "../../helpers/Vectors/V3.js";
+import V3 from "../../helpers/vectors/V3.js";
 import RotationHelper from "../../helpers/RotationHelper.js";
 import InventoryHelper from "../../inventory/InventoryHelper.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";
 import { Procedure } from "../Procedure.js";
-import { createChestOpener } from "../Support/Simulated/ChestOpener.js";
-import { ExitType } from "../../StateSkeleton/Types.js";
+import { createChestOpener } from "../support/simulated/ChestOpener.js";
+import { ExitType } from "../../state-skeleton/Types.js";
 import BlockUtils from "../../utils/BlockUtils.js";
 import { InventoryUtil } from "../../utils/InventoryUtil.js";
 const registry = [

@@ -1,6 +1,6 @@
-import { ChestsInNearestHomeVar } from "../Context/ChestsInNearestHomeVar.js";
+import { ChestsInNearestHomeVar } from "../context/ChestsInNearestHomeVar.js";
 import { GoUseChestProcedure } from "./GoUseChestProcedure.js";
-import GoUseChestsProcedureData from "../../data/PlayerBrain/Procedures/GoUseChestsProcedureData.js";
+import GoUseChestsProcedureData from "../../data/player-brain/procedures/GoUseChestsProcedureData.js";
 import { Procedure } from "../Procedure.js";
 const registry = [
     GoUseChestProcedure

@@ -1,6 +1,6 @@
 import { system } from "@minecraft/server";
-import GoMineVeinProcedureData from "../../data/PlayerBrain/Procedures/GoMineVeinProcedureData.js";
-import FeatureCache from "../../FeatureCache/FeatureCache.js";
+import GoMineVeinProcedureData from "../../data/player-brain/procedures/GoMineVeinProcedureData.js";
+import FeatureCache from "../../feature-cache/FeatureCache.js";
 import { createCachedProxy } from "../../helpers/CachedProxy.js";
 import { Procedure } from "../Procedure.js";
 import BlockUtils from "../../utils/BlockUtils.js";

@@ -1,9 +1,9 @@
 import { system } from "@minecraft/server";
-import { NearestPlayerVar } from "../Context/NearestPlayerVar.js";
-import { JumpStep } from "../Steps/JumpStep.js";
-import { LookAroundStep } from "../Steps/LookAroundStep.js";
-import { WanderStep } from "../Steps/WanderStep.js";
-import BoredProcedureData from "../../data/player-brain/Procedures/BoredProcedureData.js";
+import { NearestPlayerVar } from "../context/NearestPlayerVar.js";
+import { JumpStep } from "../steps/JumpStep.js";
+import { LookAroundStep } from "../steps/LookAroundStep.js";
+import { WanderStep } from "../steps/WanderStep.js";
+import BoredProcedureData from "../../data/player-brain/procedures/BoredProcedureData.js";
 import { Procedure } from "../Procedure.js";
 import { PathToPlayerProcedure } from "./PathToPlayerProcedure.js";
 import { MathUtil } from "../../utils/MathUtil.js";

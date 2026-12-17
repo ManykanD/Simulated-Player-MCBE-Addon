@@ -1,10 +1,10 @@
 import { ItemStack } from "@minecraft/server";
-import { LocationVar } from "../Context/LocationVar.js";
-import BuildBlockProcedureData from "../../data/player-brain/Procedures/BuildBlockProcedureData.js";
+import { LocationVar } from "../context/LocationVar.js";
+import BuildBlockProcedureData from "../../data/player-brain/procedures/BuildBlockProcedureData.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";
 import { Procedure } from "../Procedure.js";
 import BlockUtils from "../../utils/BlockUtils.js";
-import { PlaceBlockStep } from "../Steps/PlaceBlockStep.js";
+import { PlaceBlockStep } from "../steps/PlaceBlockStep.js";
 import { SwapToItemProcedure } from "./SwapToItemProcedure.js";
 const registry = [
     SwapToItemProcedure,

@@ -1,11 +1,11 @@
 import { ItemStack } from "@minecraft/server";
-import { NearestHomeVar } from "../Context/NearestHomeVar.js";
+import { NearestHomeVar } from "../context/NearestHomeVar.js";
 import { CraftItemsProcedure } from "./CraftItemsProcedure.js";
 import { GoUseChestsProcedure } from "./GoUseChestsProcedure.js";
 import { GoUseFurnaceProcedure } from "./GoUseFurnaceProcedure.js";
 import SPBData from "../../data/SPBData.js";
-import GoUseFurnaceProcedureData from "../../data/player-brain/Procedures/GoUseFurnaceProcedureData.js";
-import UseTablesProcedureData from "../../data/player-brain/Procedures/UseTablesProcedureData.js";
+import GoUseFurnaceProcedureData from "../../data/player-brain/procedures/GoUseFurnaceProcedureData.js";
+import UseTablesProcedureData from "../../data/player-brain/procedures/UseTablesProcedureData.js";
 import CraftingHelper from "../../helpers/CraftingHelper.js";
 import InventoryHelper from "../../inventory/InventoryHelper.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";

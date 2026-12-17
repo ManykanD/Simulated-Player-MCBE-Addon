@@ -1,7 +1,7 @@
 import { TicksPerSecond } from "@minecraft/server";
-import V3 from "../../helpers/Vectors/V3.js";
+import V3 from "../../helpers/vectors/V3.js";
 import HomeHelper from "../../homes/HomeHelper.js";
-import EntityContextVar from "../../StateSkeleton/EntityContextVar.js";
+import EntityContextVar from "../../state-skeleton/EntityContextVar.js";
 import { LocationVar } from "./LocationVar.js";
 export class NearestHomeVar extends EntityContextVar {
     computeValue() {

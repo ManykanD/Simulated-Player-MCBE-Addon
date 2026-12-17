@@ -1,7 +1,7 @@
 import { TicksPerSecond } from "@minecraft/server";
-import HuntRoutineData from "../../data/PlayerBrain/Routines/HuntRoutineData.js";
+import HuntRoutineData from "../../data/player-brain/routines/HuntRoutineData.js";
 import EnemyData from "../../data/EnemyData.js";
-import EntityContextVar from "../../StateSkeleton/EntityContextVar.js";
+import EntityContextVar from "../../state-skeleton/EntityContextVar.js";
 export class NearbyAnimalsVar extends EntityContextVar {
     computeValue() {
         const nearbyEntities = this.entity.dimension.getEntities({

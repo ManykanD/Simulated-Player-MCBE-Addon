@@ -1,8 +1,8 @@
 import { EntityStore } from "../../store/EntityStore.js";
 /* eslint-disable max-lines */ import { BlockPermutation, ItemStack } from "@minecraft/server";
-import { LocationVar } from "../Context/LocationVar.js";
-import { SmeltStep } from "../Steps/SmeltStep.js";
-import GoUseFurnaceProcedureData from "../../data/player-brain/Procedures/GoUseFurnaceProcedureData.js";
+import { LocationVar } from "../context/LocationVar.js";
+import { SmeltStep } from "../steps/SmeltStep.js";
+import GoUseFurnaceProcedureData from "../../data/player-brain/procedures/GoUseFurnaceProcedureData.js";
 import CraftingTreeData from "../../data/CraftingTreeData.js";
 import V3 from "../../helpers/vectors/V3.js";
 import RotationHelper from "../../helpers/RotationHelper.js";

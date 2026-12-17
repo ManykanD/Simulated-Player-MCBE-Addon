@@ -1,9 +1,9 @@
 import { system } from "@minecraft/server";
-import { LocationVar } from "../Context/LocationVar.js";
-import { NearestTreeFeatureVar } from "../Context/nearest-feature/NearestTreeFeatureVar.js";
-import { NearestPlayerVar } from "../Context/NearestPlayerVar.js";
-import { PillarBlockLocationsVar } from "../Context/PillarBlockLocationsVar.js";
-import GoLoggingProcedureData from "../../data/player-brain/Procedures/GoLoggingProcedureData.js";
+import { LocationVar } from "../context/LocationVar.js";
+import { NearestTreeFeatureVar } from "../context/nearest-feature/NearestTreeFeatureVar.js";
+import { NearestPlayerVar } from "../context/NearestPlayerVar.js";
+import { PillarBlockLocationsVar } from "../context/PillarBlockLocationsVar.js";
+import GoLoggingProcedureData from "../../data/player-brain/procedures/GoLoggingProcedureData.js";
 import FeatureCacheData from "../../data/FeatureCacheData.js";
 import FeatureCache from "../../feature-cache/FeatureCache.js";
 import { createCachedProxy } from "../../helpers/CachedProxy.js";

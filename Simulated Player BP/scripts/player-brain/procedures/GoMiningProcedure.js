@@ -1,7 +1,7 @@
 import { system } from "@minecraft/server";
-import { LocationVar } from "../Context/LocationVar.js";
-import { NearestPlayerVar } from "../Context/NearestPlayerVar.js";
-import GoMiningProcedureData from "../../data/player-brain/Procedures/GoMiningProcedureData.js";
+import { LocationVar } from "../context/LocationVar.js";
+import { NearestPlayerVar } from "../context/NearestPlayerVar.js";
+import GoMiningProcedureData from "../../data/player-brain/procedures/GoMiningProcedureData.js";
 import FeatureCache from "../../feature-cache/FeatureCache.js";
 import V3 from "../../helpers/vectors/V3.js";
 import InventoryHelper from "../../inventory/InventoryHelper.js";

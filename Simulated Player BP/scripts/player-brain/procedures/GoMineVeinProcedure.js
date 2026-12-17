@@ -1,5 +1,5 @@
 import { system } from "@minecraft/server";
-import GoMineVeinProcedureData from "../../data/player-brain/Procedures/GoMineVeinProcedureData.js";
+import GoMineVeinProcedureData from "../../data/player-brain/procedures/GoMineVeinProcedureData.js";
 import FeatureCache from "../../feature-cache/FeatureCache.js";
 import { createCachedProxy } from "../../helpers/CachedProxy.js";
 import { Procedure } from "../Procedure.js";

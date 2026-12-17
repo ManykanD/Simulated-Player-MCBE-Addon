@@ -16,7 +16,7 @@ export let showPathNodes = true;
 export function setShowPathNodes(value) { showPathNodes = value; }
 function applyNodeVisibility(node) {
     if (!node?.isValid) return;
-    try { node.triggerEvent(showPathNodes ? "simulated:show" : "simulated:hide"); } catch {}
+    try { node.triggerEvent(showPathNodes ? "spui:show" : "spui:hide"); } catch {}
 }
 const registry = [
     PathToTargetProcedure
@@ -120,22 +120,22 @@ export class PathToNodeProcedure extends Procedure {
         PathToNodeProcedure.globalNodeIndex %= PathToNodeProcedureData.MaxNodeIndex + 1;
         this.nodeIndex = PathToNodeProcedure.globalNodeIndex;
         if (!location.isLoaded()) return;
-        const node = EntityUtil.spawnEntity("simulated:node", this.getMarkerSpawnLocation(location), location.dimension);
+        const node = EntityUtil.spawnEntity("spui:node", this.getMarkerSpawnLocation(location), location.dimension);
         EntityStore.setOwner(node, this.context.entity);
-        node.setProperty("simulated:node", this.nodeIndex);
+        node.setProperty("spui:node", this.nodeIndex);
         node.addTag("disabled");
         applyNodeVisibility(node);
-        // Simulated Player is a real player — it has no simulated:node property.
+        // Simulated Player is a real player — it has no spui:node property.
         // The index stays on the node entity and on this.nodeIndex.
         this.primaryNode = node;
     }
     addSecondaryNode(location) {
         if (!location.dimension) throw new Error("Invalid location dimension");
         if (!location.isLoaded()) return;
-        const node = EntityUtil.spawnEntity("simulated:node", this.getMarkerSpawnLocation(location), location.dimension);
+        const node = EntityUtil.spawnEntity("spui:node", this.getMarkerSpawnLocation(location), location.dimension);
         EntityStore.setOwner(node, this.context.entity);
-        node.setProperty("simulated:node", this.nodeIndex);
-        node.setProperty("simulated:type", 1);
+        node.setProperty("spui:node", this.nodeIndex);
+        node.setProperty("spui:type", 1);
         node.addTag("disabled");
         applyNodeVisibility(node);
         this.secondaryNodes.push(node);
@@ -334,10 +334,10 @@ export class PathToNodeProcedure extends Procedure {
         if (!location.dimension) throw new Error("Invalid location dimension");
         if (this.currentStaircaseNode?.isValid) this.currentStaircaseNode.remove();
         if (!location.isLoaded()) return;
-        const node = EntityUtil.spawnEntity("simulated:node", location.grid(), location.dimension);
+        const node = EntityUtil.spawnEntity("spui:node", location.grid(), location.dimension);
         EntityStore.setOwner(node, this.context.entity);
-        node.setProperty("simulated:node", this.nodeIndex);
-        node.setProperty("simulated:type", 2);
+        node.setProperty("spui:node", this.nodeIndex);
+        node.setProperty("spui:type", 2);
         node.addTag("disabled");
         applyNodeVisibility(node);
         this.currentStaircaseNode = node;

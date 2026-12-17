@@ -2,17 +2,17 @@
 // The underlying SimulatedPlayer is a true private field (#body): nothing outside this class can touch it.
 
 import { spawnSimulatedPlayer, getPlayerSkin } from '@minecraft/server-gametest';
-import MobComponentManager from '../MobComponents/MobComponentManager.js';
+import MobComponentManager from '../mob-components/MobComponentManager.js';
 import { world, system, DimensionTypes, GameMode } from '@minecraft/server';
 
 import { VectorN } from '../lib/VectorN.js';
 import { harvest as harvestPersonaPieces, randomSkinData, randomHairAndEyeSkinData, seed as seedPersonaPieces } from '../lib/PersonaAlt.js';
 import { getCraftable, craft, canCraft } from '../helpers/Recipe.js';
 import EnemyData from '../data/EnemyData.js';
-import { PlayerBrainComponent } from '../PlayerBrain/PlayerBrainComponent.js';
-import { sortInventory as sortContainer } from '../PlayerBrain/Steps/helpers.js';
+import { PlayerBrainComponent } from '../player-brain/PlayerBrainComponent.js';
+import { sortInventory as sortContainer } from '../player-brain/steps/helpers.js';
 import BedHelper from '../helpers/BedHelper.js';
-import { getHome } from '../PlayerBrain/Support/Simulated/HomeMarker.js';
+import { getHome } from '../player-brain/support/simulated/HomeMarker.js';
 
 // NOTE: only runtime values are imported above. Interfaces (Vector3, RGB, DimensionLocation,
 // PlayerSkinData, PlayerPersonaPiece...) have no runtime export, so they are referenced as JSDoc types only.
@@ -281,6 +281,7 @@ export class SPlayer {
         this.#rememberSafeSpot();
         this.#body.addTag(this.#tag);
         this.#body.addTag('spui:player');
+        try { this.#body.removeTag('simulated:player'); } catch {}
         if (homeSpawn) {
             try { this.#body.setSpawnPoint(homeSpawn); }
             catch (error) { console.warn(`[SPlayer] could not set home spawn for ${this.#name}: ${error}`); }
@@ -356,7 +357,7 @@ export class SPlayer {
             if (entity.typeId === 'minecraft:player') return false;
             if (EnemyData.IgnoredTypes.includes(entity.typeId)) return false;
             if (EnemyData.ProtectedTypes.includes(entity.typeId)) return false;
-            if (typeof entity.hasTag === 'function' && entity.hasTag(EnemyData.ProtectedTag)) return false;
+            if (typeof entity.hasTag === 'function' && (entity.hasTag(EnemyData.ProtectedTag) || entity.hasTag(EnemyData.LegacyProtectedTag))) return false;
             if (entity.nameTag !== '' && entity.nameTag != null) return false;
             return true;
         } catch {
@@ -553,7 +554,7 @@ export class SPlayer {
         this.#bodyId = body.id ?? this.#bodyId;
         this.#connected = true;
         this.#walkGoal = null;
-        try { body.addTag(this.#tag); body.addTag('spui:player'); } catch { /* already tagged */ }
+        try { body.addTag(this.#tag); body.addTag('spui:player'); body.removeTag('simulated:player'); } catch { /* already tagged */ }
         if (!active.includes(this)) active.push(this);
         SPlayer.#startLoop();
         // The tree caches the old entity, so attach a fresh brain only if this

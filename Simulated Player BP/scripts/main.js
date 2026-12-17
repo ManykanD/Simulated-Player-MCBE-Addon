@@ -17,10 +17,10 @@ import { showInventory } from './menus/InventoryMenu.js';
 import { showBrainMenu } from "./menus/BrainMenu.js";
 import { enableAutoHarvest } from "./lib/PersonaAlt.js";
 import { EntityStore } from "./store/EntityStore.js";
-import MobComponentManager from "./MobComponents/MobComponentManager.js";
-import { setShowPathNodes } from "./PlayerBrain/Procedures/PathToNodeProcedure.js";
+import MobComponentManager from "./mob-components/MobComponentManager.js";
+import { setShowPathNodes } from "./player-brain/procedures/PathToNodeProcedure.js";
 import BedHelper from "./helpers/BedHelper.js";
-import { setHome } from "./PlayerBrain/Support/Simulated/HomeMarker.js";
+import { setHome } from "./player-brain/support/simulated/HomeMarker.js";
 
 enableAutoHarvest();
 EntityStore.init();
@@ -31,7 +31,7 @@ let showPathNodes = true;
 
 // Port of AI Players' EnemyManager: tag hostile-family entities so the brain's
 // combat targeting can use the tag system instead of guessing by exclusion.
-import EnemyManager from "./Enemy/EnemyManager.js";
+import EnemyManager from "./enemy/EnemyManager.js";
 EnemyManager.init();
 
 /** Bumped with every fix so the content log shows which build is running. */

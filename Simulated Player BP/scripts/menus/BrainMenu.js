@@ -6,7 +6,7 @@
 import UI from '../lib/UI.js';
 
 /** @typedef {import('../classes/SPlayer.js').SPlayer} SPlayer */
-/** @typedef {import('../PlayerBrain/PlayerBrainComponent.js').PlayerBrainComponent} Brain */
+/** @typedef {import('../player-brain/PlayerBrainComponent.js').PlayerBrainComponent} Brain */
 
 const alive = (p, bot) => {
     if (bot?.isValid) return true;

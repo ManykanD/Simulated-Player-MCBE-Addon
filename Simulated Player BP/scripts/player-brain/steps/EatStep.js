@@ -1,12 +1,12 @@
 import { EntityComponentTypes, ItemStack, system } from "@minecraft/server";
-import { HealthVar } from "../Context/HealthVar.js";
-import { HungerVar } from "../Context/HungerVar.js";
-import { LocationVar } from "../Context/LocationVar.js";
-import EatStepData from "../../data/PlayerBrain/Steps/EatStepData.js";
+import { HealthVar } from "../context/HealthVar.js";
+import { HungerVar } from "../context/HungerVar.js";
+import { LocationVar } from "../context/LocationVar.js";
+import EatStepData from "../../data/player-brain/steps/EatStepData.js";
 import { InventoryData } from "../../data/InventoryData.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";
 import { Step } from "../Step.js";
-import { ExitType } from "../../StateSkeleton/Types.js";
+import { ExitType } from "../../state-skeleton/Types.js";
 export class EatStep extends Step {
     setFoodItem(item) {
         this.currentFoodItem = item;

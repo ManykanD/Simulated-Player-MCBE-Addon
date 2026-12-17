@@ -1,6 +1,6 @@
 import { system } from "@minecraft/server";
-import { LocationVar } from "../Context/LocationVar.js";
-import NavigateToTargetStepData from "../../data/player-brain/Steps/NavigateToTargetStepData.js";
+import { LocationVar } from "../context/LocationVar.js";
+import NavigateToTargetStepData from "../../data/player-brain/steps/NavigateToTargetStepData.js";
 import { Step } from "../Step.js";
 
 export class NavigateToTargetStep extends Step {

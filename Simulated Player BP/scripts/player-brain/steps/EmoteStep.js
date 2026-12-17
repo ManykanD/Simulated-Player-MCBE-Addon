@@ -1,7 +1,7 @@
 import { TicksPerSecond } from "@minecraft/server";
-import EmoteStepData from "../../data/PlayerBrain/Steps/EmoteStepData.js";
+import EmoteStepData from "../../data/player-brain/steps/EmoteStepData.js";
 import { Step } from "../Step.js";
-import { ExitType } from "../../StateSkeleton/Types.js";
+import { ExitType } from "../../state-skeleton/Types.js";
 import { BroadcastUtil } from "../../utils/BroadcastUtil.js";
 export class EmoteStep extends Step {
     setEmoteIndex(emoteIndex) {

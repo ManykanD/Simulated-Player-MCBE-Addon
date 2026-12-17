@@ -24,6 +24,21 @@ export class BedHelper {
         return typeof typeId === "string" && this.bedTypes.includes(typeId);
     }
 
+    /** Resolve either clicked bed half to the head half used by the home marker. */
+    static getBedHeadBlock(block) {
+        if (!this.isBedType(block?.typeId)) return null;
+        try {
+            if (block.permutation.getState("head_piece_bit") === true) return block;
+            const { x, y, z } = block.location;
+            for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                const candidate = block.dimension.getBlock({ x: x + dx, y, z: z + dz });
+                if (candidate?.typeId === block.typeId &&
+                    candidate.permutation.getState("head_piece_bit") === true) return candidate;
+            }
+        } catch {}
+        return null;
+    }
+
     /** Night is when a bed is worth walking to. */
     static isNight() {
         let time = 0;

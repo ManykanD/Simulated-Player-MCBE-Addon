@@ -13,6 +13,7 @@ import VirtualEquipmentComponent from '../inventory/VirtualEquipmentComponent.js
 import VirtualHotbarComponent from '../inventory/VirtualHotbarComponent.js';
 import { GroupComponent } from './Components/GroupComponent.js';
 import BigBrainComponent from '../PlayerBrain/BigBrainComponent.js';
+import HomeMarkerComponent from '../homes/HomeMarkerComponent.js';
 
 // Registry migrated from AI Players, narrowed to systems that can run on simulated:aip.
 export const MobComponents = {
@@ -22,5 +23,6 @@ export const MobComponents = {
   VirtualInventoryComponent, VirtualEquipmentComponent, VirtualHotbarComponent,
   GroupComponent,
   BigBrainComponent,
+  HomeMarkerComponent,
 };
 export default MobComponents;

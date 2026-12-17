@@ -350,7 +350,12 @@ world.afterEvents.itemUseOn.subscribe(({ source, itemStack, block }) => {
     }
 
     try {
-        setHome(source.id, block.location, block.dimension);
+        const markerBlock = BedHelper.getBedHeadBlock(block);
+        if (!markerBlock) {
+            source.sendMessage('§cCould not locate the head half of that bed.');
+            return;
+        }
+        setHome(source.id, markerBlock.location, markerBlock.dimension);
         for (const bot of liveBots()) {
             if (!bot.hasBrain || bot.brain.isPaused) continue;
             try { bot.setSpawnPoint(spawn); }

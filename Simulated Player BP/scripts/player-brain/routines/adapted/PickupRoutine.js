@@ -1,8 +1,8 @@
 import { system } from "@minecraft/server";
-import { NearbyOwnedItemsVar } from "../../Context/NearbyOwnedItemsVar.js";
-import { MineBlocksProcedure } from "../../Procedures/MineBlocksProcedure.js";
-import { TryPickupItemsProcedure } from "../../Procedures/TryPickupItemsProcedure.js";
-import PickupRoutineData from "../../../data/PlayerBrain/Routines/PickupRoutineData.js";
+import { NearbyOwnedItemsVar } from "../../context/NearbyOwnedItemsVar.js";
+import { MineBlocksProcedure } from "../../procedures/MineBlocksProcedure.js";
+import { TryPickupItemsProcedure } from "../../procedures/TryPickupItemsProcedure.js";
+import PickupRoutineData from "../../../data/player-brain/routines/PickupRoutineData.js";
 import { Routine } from "../../Routine.js";
 const registry = [
     TryPickupItemsProcedure

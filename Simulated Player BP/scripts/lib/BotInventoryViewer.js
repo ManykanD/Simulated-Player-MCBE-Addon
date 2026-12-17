@@ -24,7 +24,7 @@ import {
  * ---------------------------------------------------------------------- */
 
 const PROJECTOR_ENTITY = 'spui:inventory';
-const PROJECTOR_TAG = 'simulated';
+const PROJECTOR_TAG = 'spui';
 
 const RIDING_CANCEL_ANIMATION = 'animation.spui.player.riding.cancel';
 

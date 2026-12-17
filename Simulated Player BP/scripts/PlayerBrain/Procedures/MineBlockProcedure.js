@@ -136,7 +136,7 @@ export class MineBlockProcedure extends Procedure {
     }
 
     tagDroppedItemsAsOwned(block) {
-        const ownerTag = `simulated:owner.${this.context.entity.nameTag}`;
+        const ownerTag = `spui:owner.${this.context.entity.nameTag}`;
         let items = [];
         try {
             items = block.dimension.getEntities({

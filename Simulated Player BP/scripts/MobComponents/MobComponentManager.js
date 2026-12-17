@@ -40,7 +40,7 @@ class MobComponentManager {
 
   static isManagedEntity(entity) {
     if (!entity?.isValid) return false;
-    if (entity.typeId === 'simulated:aip') return true;
+    if (entity.typeId === 'simulated:aip' || entity.typeId === 'simulated:home_marker') return true;
     try {
       return entity.typeId === 'minecraft:player' && entity.hasTag('simulated:player');
     } catch {
@@ -57,6 +57,15 @@ class MobComponentManager {
     if (!this.isManagedEntity(entity)) return null;
     const id = entity.id;
     const bag = this.mobComponents[id] ?? (this.mobComponents[id] = Object.create(null));
+    if (entity.typeId === 'simulated:home_marker') {
+      const Component = MobComponents.HomeMarkerComponent;
+      if (!bag.HomeMarkerComponent && Component) {
+        try { bag.HomeMarkerComponent = new Component(entity); }
+        catch (error) { console.warn(`[MobComponentManager] Could not attach HomeMarkerComponent to ${id}: ${error}`); }
+      }
+      return bag;
+    }
+
     const isSimulatedPlayer = entity.typeId === 'minecraft:player' &&
       (() => { try { return entity.hasTag('simulated:player'); } catch { return false; } })();
     const includeBrain = options.includeBrain === true || entity.typeId === 'simulated:aip';

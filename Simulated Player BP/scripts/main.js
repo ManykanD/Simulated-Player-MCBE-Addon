@@ -330,42 +330,72 @@ async function panelFlow(p) {
     );
 }
 
-world.afterEvents.itemUse.subscribe(async (event) => {
-    if (event.itemStack.typeId !== 'minecraft:stick') return;
-    try {
-        const target = event.source.getBlockFromViewDirection?.({ maxDistance: 8 })?.block;
-        if (BedHelper.isBedType(target?.typeId)) return;
-    } catch { /* use the stick menu if the view ray is unavailable */ }
+// Match AI Players' AdminTool interaction flow: the tool opens the panel in air,
+// while using it on a bed marks that bed and suppresses normal bed interaction.
+const lastHomeToolUse = new Map();
+const HOME_TOOL = "minecraft:stick";
 
-    await panelFlow(event.source)
-});
+world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+    const player = event.player;
+    const block = event.block;
+    if (!player?.isValid || event.itemStack?.typeId !== HOME_TOOL || !BedHelper.isBedType(block?.typeId)) return;
 
-world.afterEvents.itemUseOn.subscribe(({ source, itemStack, block }) => {
-    if (itemStack?.typeId !== 'minecraft:stick' || !BedHelper.isBedType(block?.typeId)) return;
+    // Prevent the stick's general itemUse handler from opening the panel for a bed click.
+    event.cancel = true;
+    lastHomeToolUse.set(player.id, system.currentTick);
 
-    const spawn = BedHelper.getHomeSpawnLocation(block.dimension, block.location);
-    if (!spawn) {
-        source.sendMessage('§cThere is no clear, supported space next to that bed for a home spawn.');
-        return;
-    }
-
-    try {
-        const markerBlock = BedHelper.getBedHeadBlock(block);
-        if (!markerBlock) {
-            source.sendMessage('§cCould not locate the head half of that bed.');
+    // Before-events cannot safely spawn entities; defer the actual marker creation.
+    system.run(() => {
+        if (!player.isValid) return;
+        const headBlock = BedHelper.getBedHeadBlock(block);
+        if (!headBlock) {
+            player.sendMessage("§cCould not find the head half of that bed.");
             return;
         }
-        setHome(source.id, markerBlock.location, markerBlock.dimension);
-        for (const bot of liveBots()) {
-            if (!bot.hasBrain || bot.brain.isPaused) continue;
-            try { bot.setSpawnPoint(spawn); }
-            catch (error) { console.warn(`[HomeMarker] could not set ${bot.name}'s spawn point: ${error}`); }
+        const markerLocation = {
+            x: headBlock.location.x + 0.5,
+            y: headBlock.location.y + 0.5,
+            z: headBlock.location.z + 0.5
+        };
+        const existing = headBlock.dimension.getEntities({
+            type: "simulated:home_marker",
+            location: markerLocation,
+            maxDistance: 0.5
+        })[0];
+        if (existing?.isValid) {
+            player.sendMessage("§eThat bed is already marked as the shared home.");
+            return;
         }
-        source.sendMessage('§aShared AI home set. Simulated players with an active brain will spawn beside this bed.');
-    } catch (error) {
-        console.warn(`[HomeMarker] could not save shared home: ${error}`);
-        source.sendMessage('§cCould not save the shared AI home.');
+
+        const spawn = BedHelper.getHomeSpawnLocation(headBlock.dimension, headBlock.location);
+        if (!spawn) {
+            player.sendMessage("§cThere is no clear, supported space next to that bed for a home spawn.");
+            return;
+        }
+
+        try {
+            setHome(player.id, headBlock.location, headBlock.dimension);
+            for (const bot of liveBots()) {
+                if (!bot.hasBrain || bot.brain.isPaused) continue;
+                try { bot.setSpawnPoint(spawn); }
+                catch (error) { console.warn(`[HomeMarker] could not set ${bot.name}'s spawn point: ${error}`); }
+            }
+            player.sendMessage("§aShared AI home set.");
+        } catch (error) {
+            console.warn(`[HomeMarker] could not spawn the shared home marker: ${error}`);
+            player.sendMessage("§cCould not create the shared home marker.");
+        }
+    });
+});
+
+world.afterEvents.itemUse.subscribe(async (event) => {
+    if (event.itemStack?.typeId !== HOME_TOOL) return;
+    const lastBedUse = lastHomeToolUse.get(event.source.id);
+    if (lastBedUse !== undefined && system.currentTick - lastBedUse <= 1) {
+        lastHomeToolUse.delete(event.source.id);
+        return;
     }
+    await panelFlow(event.source);
 });
 
 /**

@@ -17,7 +17,7 @@ const ATTACK_INTERVAL = 12;
  * AI Players' JS MeleeAttackStep only detects being stuck. Its entity JSON
  * component group supplies native nearest-target, chase and attack behavior.
  * SimulatedPlayer is minecraft:player, so that native mob group cannot be
- * attached to it; this step performs the equivalent using the SPlayer API.
+ * attached to it; this step performs the equivalent using the ArtificialPlayer API.
  */
 export class MeleeAttackStep extends Step {
     onEnter() {
@@ -48,7 +48,7 @@ export class MeleeAttackStep extends Step {
                 this.lastChaseTargetId = this.target.id;
                 try {
                     if (typeof bot?.navigateToEntity !== "function") {
-                        throw new Error("SPlayer navigateToEntity API is unavailable");
+                        throw new Error("ArtificialPlayer navigateToEntity API is unavailable");
                     }
                     const result = bot.navigateToEntity(this.target, 1);
                     if (result === false) {

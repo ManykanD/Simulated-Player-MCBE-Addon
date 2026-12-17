@@ -7,7 +7,7 @@ import StateUtils from './StateUtils.js';
  *
  * Responsibilities:
  *  - own the state registry (address -> instance) so signals can be targeted
- *  - process the root state when the owning SPlayer scheduler requests a cycle
+ *  - process the root state when the owning ArtificialPlayer scheduler requests a cycle
  *  - hand out the `isEnterBlocked` guard that stops onEnter -> enter -> onEnter recursion
  *  - queue re-entrant `enter()` calls instead of silently dropping them (see Abstract.enter)
  */
@@ -118,7 +118,7 @@ export class StateComponent {
         this.root.enter();
     }
 
-    /** Tick the brain when the SPlayer scheduler requests a processing cycle. */
+    /** Tick the brain when the ArtificialPlayer scheduler requests a processing cycle. */
     tick() {
         if (!this.isRunning || !this.root) return;
         this.isEnterBlocked = false;

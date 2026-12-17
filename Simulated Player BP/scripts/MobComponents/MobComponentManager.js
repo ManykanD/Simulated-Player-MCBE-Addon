@@ -51,7 +51,7 @@ class MobComponentManager {
   /**
    * Register components once. A custom spui:aip needs its brain before
    * MovementComponent is constructed; a native SimulatedPlayer gets its brain
-   * later through SPlayer.attachBrain().
+   * later through ArtificialPlayer.attachBrain().
    */
   static attach(entity, options = {}) {
     if (!this.isManagedEntity(entity)) return null;

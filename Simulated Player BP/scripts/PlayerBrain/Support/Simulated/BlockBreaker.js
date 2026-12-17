@@ -1,10 +1,10 @@
 /**
  * Script block breaker for Simulated Player.
- * Calls SPlayer.breakBlock / stopBreakingBlock instead of a block_breaker entity.
+ * Calls ArtificialPlayer.breakBlock / stopBreakingBlock instead of a block_breaker entity.
  */
 export class BlockBreaker {
     /**
-     * @param {import('../../../classes/SPlayer.js').SPlayer} bot
+     * @param {import('../../../classes/ArtificialPlayer.js').ArtificialPlayer} bot
      * @param {{x:number,y:number,z:number}} blockLocation
      * @param {import('@minecraft/server').Direction} [direction]
      */

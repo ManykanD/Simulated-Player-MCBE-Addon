@@ -1,4 +1,4 @@
-// SPlayer.js — wrapper around GameTest's SimulatedPlayer.
+// ArtificialPlayer.js — wrapper around GameTest's SimulatedPlayer.
 // The underlying SimulatedPlayer is a true private field (#body): nothing outside this class can touch it.
 
 import { spawnSimulatedPlayer, getPlayerSkin } from '@minecraft/server-gametest';
@@ -43,7 +43,7 @@ import { getHome } from '../PlayerBrain/Support/Simulated/HomeMarker.js';
 /**
  * @typedef {Object} TeleportOptions
  * @property {("Player" | "Location")} [type="Location"] Target type for the teleport destination.
- * @property {Player | SPlayer} [player] Target player (required if type is "Player").
+ * @property {Player | ArtificialPlayer} [player] Target player (required if type is "Player").
  * @property {DimensionLocation | Vector3} [location] Target coordinates (required if type is "Location").
  * @property {Vector3} [facingLocation] A location the player should look at after teleporting.
  * @property {boolean} [keepVelocity=false] Whether the player keeps its velocity.
@@ -71,8 +71,8 @@ function getMarkedHomeSpawnLocation() {
 // );
 
 /** 
- * Every live wrapper. Module-private; use SPlayer.getAll() from outside. 
- * @type {SPlayer[]}
+ * Every live wrapper. Module-private; use ArtificialPlayer.getAll() from outside. 
+ * @type {ArtificialPlayer[]}
  */
 const active = [];
 
@@ -101,9 +101,9 @@ function registerName(requested, fallback = 'Simulated Player', idPrefix = DEFAU
 /** @param {number} val */
 const clamp = (val) => Math.min(Math.max(typeof val === 'number' ? val : 0, 0), 1);
 
-const isSPlayerSymbol = Symbol('isSPlayer');
+const isArtificialPlayerSymbol = Symbol('isArtificialPlayer');
 
-export class SPlayer {
+export class ArtificialPlayer {
     #body;
     #name;
     #tag;
@@ -112,7 +112,7 @@ export class SPlayer {
     #brain = null;
     /** @type {import('@minecraft/server').Player | null} */
     #owner = null;
-    /** Per-bot auto-jump override (null = follow SPlayer.features.autoJump) */
+    /** Per-bot auto-jump override (null = follow ArtificialPlayer.features.autoJump) */
     #autoJump = null;
     /** Entity id, kept so a dead body can be found again after respawning */
     #bodyId = null;
@@ -170,20 +170,20 @@ export class SPlayer {
      * @param {number} msPerBot measured ms per bot tick
      */
     static tuneBrainInterval(count, msPerBot) {
-        if (!SPlayer.features.autoTuneBrain) {
-            SPlayer.#tuning.interval = Math.max(1, Math.min(10, SPlayer.features.brainInterval | 0));
+        if (!ArtificialPlayer.features.autoTuneBrain) {
+            ArtificialPlayer.#tuning.interval = Math.max(1, Math.min(10, ArtificialPlayer.features.brainInterval | 0));
             return;
         }
 
-        const tuning = SPlayer.#tuning;
+        const tuning = ArtificialPlayer.#tuning;
         if (Number.isFinite(msPerBot) && msPerBot >= 0) {
             tuning.avgMs = tuning.avgMs * 0.85 + msPerBot * 0.15;
         }
 
         // Keep the configured two-tick default; larger groups may be throttled.
-        const baseInterval = Math.max(1, Math.min(10, SPlayer.features.brainInterval | 0));
+        const baseInterval = Math.max(1, Math.min(10, ArtificialPlayer.features.brainInterval | 0));
         const floor = Math.min(10, baseInterval + Math.floor(Math.max(0, count - 2) / 6));
-        const budget = Math.max(4, Number(SPlayer.features.brainBudgetMs) || 8);
+        const budget = Math.max(4, Number(ArtificialPlayer.features.brainBudgetMs) || 8);
 
         let interval = tuning.interval;
         if (tuning.avgMs > budget) interval += 1;
@@ -231,7 +231,7 @@ export class SPlayer {
      * @returns {boolean}
      */
     get autoJump() {
-        return this.#autoJump ?? SPlayer.features.autoJump;
+        return this.#autoJump ?? ArtificialPlayer.features.autoJump;
     }
 
     /** @param {boolean|null} value */
@@ -246,15 +246,15 @@ export class SPlayer {
 
     /** Turn auto-jump on/off for every simulated player (existing and future). */
     static setAutoJumpAll(enabled) {
-        SPlayer.features.autoJump = Boolean(enabled);
+        ArtificialPlayer.features.autoJump = Boolean(enabled);
         for (const sp of active) sp.#autoJump = null; // drop per-bot overrides
     }
 
     /** Auto-tune stats for menus / debugging. */
     static getBrainStats() {
         return {
-            interval: SPlayer.#tuning.interval,
-            avgMs: SPlayer.#tuning.avgMs,
+            interval: ArtificialPlayer.#tuning.interval,
+            avgMs: ArtificialPlayer.#tuning.avgMs,
             bots: active.length,
         };
     }
@@ -265,7 +265,7 @@ export class SPlayer {
      */
     constructor(options = {}) {
         this.#name = registerName(options.name, 'Simulated Player');
-        this.#tag = `SPlayer:${this.#name}`;
+        this.#tag = `ArtificialPlayer:${this.#name}`;
 
         const homeSpawn = options.autonomy !== false ? getMarkedHomeSpawnLocation() : null;
         const spawn = homeSpawn ?? options.location ?? {
@@ -283,12 +283,12 @@ export class SPlayer {
         this.#body.addTag('spui:player');
         if (homeSpawn) {
             try { this.#body.setSpawnPoint(homeSpawn); }
-            catch (error) { console.warn(`[SPlayer] could not set home spawn for ${this.#name}: ${error}`); }
+            catch (error) { console.warn(`[ArtificialPlayer] could not set home spawn for ${this.#name}: ${error}`); }
         }
         try { MobComponentManager.attach(this.#body, { bot: this, owner: this.#owner }); } catch {}
 
         active.push(this);
-        SPlayer.#startLoop();
+        ArtificialPlayer.#startLoop();
 
         if (options.randomSkin) this.randomizeSkin();
 
@@ -313,7 +313,7 @@ export class SPlayer {
                 }
                 if (!this.#brain) this.attachBrain();
             } catch (e) {
-                console.warn(`[SPlayer] could not start the brain for ${this.#name}: ${e}`);
+                console.warn(`[ArtificialPlayer] could not start the brain for ${this.#name}: ${e}`);
             }
         };
 
@@ -334,14 +334,14 @@ export class SPlayer {
     /** Find the wrapper that owns a given entity/player object, if any. */
     static from(entity) { return active.find(p => p.#body === entity); }
 
-    /** True if the value is an SPlayer. */
-    static isSPlayer(value) { return Boolean(value && value[isSPlayerSymbol]); }
+    /** True if the value is an ArtificialPlayer. */
+    static isArtificialPlayer(value) { return Boolean(value && value[isArtificialPlayerSymbol]); }
 
     /** Disconnect every simulated player. */
-    static disconnectAll() { for (const p of SPlayer.getAll()) p.disconnect(); }
+    static disconnectAll() { for (const p of ArtificialPlayer.getAll()) p.disconnect(); }
 
-    /** Unwrap an SPlayer into its raw entity; pass anything else through untouched. */
-    static #raw(x) { return x && x[isSPlayerSymbol] ? x.#body : x; }
+    /** Unwrap an ArtificialPlayer into its raw entity; pass anything else through untouched. */
+    static #raw(x) { return x && x[isArtificialPlayerSymbol] ? x.#body : x; }
 
     /**
      * Port of AI Players' EntityHitComponent.isValidHitSource: decides whether an
@@ -365,23 +365,23 @@ export class SPlayer {
     }
 
     static #startLoop() {
-        if (SPlayer.#loop !== undefined) return;
+        if (ArtificialPlayer.#loop !== undefined) return;
 
         // Retaliation: whoever damages a bot becomes its target for a while,
         // even if it is not in the monster family. Mirrors AI Players'
         // EntityHitComponent.isValidHitSource: players, protected entities and
         // named entities (pets, renamed mobs) are never treated as enemies.
-        if (!SPlayer.#hurtSubscribed) {
-            SPlayer.#hurtSubscribed = true;
+        if (!ArtificialPlayer.#hurtSubscribed) {
+            ArtificialPlayer.#hurtSubscribed = true;
             try {
                 world.afterEvents.entityHurt.subscribe((event) => {
                     const victim = event.hurtEntity;
                     const attacker = event.damageSource?.damagingEntity;
                     if (!victim || !attacker) return;
-                    const sp = SPlayer.from(victim);
+                    const sp = ArtificialPlayer.from(victim);
                     if (!sp) return;
                     try {
-                        if (SPlayer.isValidHitSource(attacker)) {
+                        if (ArtificialPlayer.isValidHitSource(attacker)) {
                             // Register the hit source as an enemy, like AI Players.
                             try { attacker.addTag(EnemyData.EnemyTag); } catch { /* gone */ }
                             sp.#brain?.context?.remember('attacker', attacker);
@@ -390,27 +390,27 @@ export class SPlayer {
                     } catch { /* brain not ready */ }
                 });
             } catch (e) {
-                console.warn(`[SPlayer] entityHurt subscription unavailable: ${e}`);
+                console.warn(`[ArtificialPlayer] entityHurt subscription unavailable: ${e}`);
             }
         }
         // Auto respawn: every simulated player comes back after dying, at its bed
         // if it slept in one, otherwise where it last stood.
-        if (!SPlayer.#deathSubscribed) {
-            SPlayer.#deathSubscribed = true;
+        if (!ArtificialPlayer.#deathSubscribed) {
+            ArtificialPlayer.#deathSubscribed = true;
             try {
                 world.afterEvents.entityDie.subscribe((event) => {
-                    const sp = SPlayer.from(event.deadEntity);
+                    const sp = ArtificialPlayer.from(event.deadEntity);
                     if (!sp) return;
                     sp.#onDeath();
                 });
             } catch (e) {
-                console.warn(`[SPlayer] entityDie subscription unavailable: ${e}`);
+                console.warn(`[ArtificialPlayer] entityDie subscription unavailable: ${e}`);
             }
         }
-        SPlayer.#loop = system.runInterval(() => {
+        ArtificialPlayer.#loop = system.runInterval(() => {
             const tick = system.currentTick;
-            const brainInterval = Math.max(1, SPlayer.#tuning.interval | 0);
-            const jumpInterval = Math.max(1, SPlayer.features.autoJumpInterval | 0);
+            const brainInterval = Math.max(1, ArtificialPlayer.#tuning.interval | 0);
+            const jumpInterval = Math.max(1, ArtificialPlayer.features.autoJumpInterval | 0);
 
             const started = Date.now();
             let ticked = 0;
@@ -432,7 +432,7 @@ export class SPlayer {
 
                 // Stagger bots across ticks so N bots never all think in the same tick.
                 const brainPaused = sp.#brain?.isPaused === true;
-                const autoJumpOn = (sp.#autoJump ?? SPlayer.features.autoJump) && !brainPaused;
+                const autoJumpOn = (sp.#autoJump ?? ArtificialPlayer.features.autoJump) && !brainPaused;
                 if (autoJumpOn && (tick + i) % jumpInterval === 0) sp.#hopObstacle();
                 // The brain ticks itself, the AI Players way. The loop only
                 // counts it so the status line still has a number.
@@ -441,7 +441,7 @@ export class SPlayer {
 
             if (ticked > 0) {
                 const msPerBot = (Date.now() - started) / ticked;
-                SPlayer.tuneBrainInterval(active.length, msPerBot);
+                ArtificialPlayer.tuneBrainInterval(active.length, msPerBot);
             }
         }, 1);
     }
@@ -496,15 +496,15 @@ export class SPlayer {
 
     /** Retry the respawn on a countdown, backing off with each failure. */
     #tickRespawn(tick) {
-        if (!SPlayer.features.autoRespawn) return;
-        const delay = Math.max(1, SPlayer.features.autoRespawnDelay | 0);
+        if (!ArtificialPlayer.features.autoRespawn) return;
+        const delay = Math.max(1, ArtificialPlayer.features.autoRespawnDelay | 0);
         const wait = delay * Math.min(this.#respawnAttempts + 1, 3);
         if (tick - this.#deadSince < wait) return;
         this.#respawnAttempts++;
         if (this.#respawnAttempts > 6) {
             // Give up quietly: a body that cannot come back would otherwise be
             // retried forever and cost a run per attempt.
-            console.warn(`[SPlayer] ${this.#name} could not respawn; giving up.`);
+            console.warn(`[ArtificialPlayer] ${this.#name} could not respawn; giving up.`);
             this.#deadSince = null;
             return;
         }
@@ -542,7 +542,7 @@ export class SPlayer {
             );
             if (body) return this.#afterRespawn(body);
         } catch (e) {
-            console.warn(`[SPlayer] respawn for ${this.#name} failed: ${e}`);
+            console.warn(`[ArtificialPlayer] respawn for ${this.#name} failed: ${e}`);
         }
         return false;
     }
@@ -555,14 +555,14 @@ export class SPlayer {
         this.#walkGoal = null;
         try { body.addTag(this.#tag); body.addTag('spui:player'); } catch { /* already tagged */ }
         if (!active.includes(this)) active.push(this);
-        SPlayer.#startLoop();
+        ArtificialPlayer.#startLoop();
         // The tree caches the old entity, so attach a fresh brain only if this
         // bot had one before death, preserving an intentional autonomy pause.
         const autonomous = this.#brainAutonomousBeforeDeath;
         this.#brainAutonomousBeforeDeath = null;
         if (autonomous !== null) {
             try { this.attachBrain().setAutonomous(autonomous); }
-            catch (e) { console.warn(`[SPlayer] brain after respawn: ${e}\n${e?.stack ?? ""}`); }
+            catch (e) { console.warn(`[ArtificialPlayer] brain after respawn: ${e}\n${e?.stack ?? ""}`); }
             if (autonomous) this.#spawnAtMarkedHome(body);
         }
         return true;
@@ -581,7 +581,7 @@ export class SPlayer {
             };
             return true;
         } catch (error) {
-            console.warn(`[SPlayer] could not respawn ${this.#name} at its marked home: ${error}`);
+            console.warn(`[ArtificialPlayer] could not respawn ${this.#name} at its marked home: ${error}`);
             return false;
         }
     }
@@ -663,8 +663,8 @@ export class SPlayer {
     /** Aim at an entity, block or Vector3 location. */
     lookAt(target, duration) {
         const body = this.#b();
-        const lookDuration = SPlayer.lookDurationOf(duration);
-        const rawTarget = SPlayer.#raw(target);
+        const lookDuration = ArtificialPlayer.lookDurationOf(duration);
+        const rawTarget = ArtificialPlayer.#raw(target);
 
         // Keep entity targeting on the dedicated SimulatedPlayer API.
         if (rawTarget && rawTarget !== body && typeof rawTarget.id === 'string') {
@@ -674,7 +674,7 @@ export class SPlayer {
             } catch { /* try the resolved point below */ }
         }
 
-        const location = SPlayer.lookTargetOf(target);
+        const location = ArtificialPlayer.lookTargetOf(target);
         if (!location) return false;
 
         // Entity.lookAt() is unsupported for SimulatedPlayer in this runtime.
@@ -994,7 +994,7 @@ export class SPlayer {
 
     /**
      * Register the brain through MobComponentManager rather than constructing
-     * an unregistered brain instance on the SPlayer wrapper.
+     * an unregistered brain instance on the ArtificialPlayer wrapper.
      * @param {{owner?: import('@minecraft/server').Player}} [options]
      */
     attachBrain(options = {}) {
@@ -1008,7 +1008,7 @@ export class SPlayer {
         if (!this.#brain) throw new Error(`BigBrainComponent was not registered for ${this.#name}.`);
 
         // The brain/context must keep the exact native SimulatedPlayer object.
-        // The SPlayer wrapper is attached separately as a controller adapter.
+        // The ArtificialPlayer wrapper is attached separately as a controller adapter.
         if (this.#brain.entity !== this.#body || this.#brain.context?.entity !== this.#body) {
             throw new Error(`Brain context for ${this.#name} is not bound to its native SimulatedPlayer.`);
         }
@@ -1095,7 +1095,7 @@ export class SPlayer {
             this.#reapplySkin(updated, 0);
             return true;
         } catch (error) {
-            console.warn(`[SPlayer] randomizeHairAndEyes failed for ${this.#name}: ${error}`);
+            console.warn(`[ArtificialPlayer] randomizeHairAndEyes failed for ${this.#name}: ${error}`);
             return false;
         }
     }
@@ -1126,7 +1126,7 @@ export class SPlayer {
             return true;
         } catch (e) {
             if (this.#queueSkinRetry(attempt)) return true;
-            console.warn(`[SPlayer] randomizeSkin failed for ${this.#name}: ${e}`);
+            console.warn(`[ArtificialPlayer] randomizeSkin failed for ${this.#name}: ${e}`);
             return false;
         }
     }
@@ -1216,7 +1216,7 @@ export class SPlayer {
 
         switch (type) {
             case 'Player': {
-                const target = SPlayer.#raw(options.player);
+                const target = ArtificialPlayer.#raw(options.player);
                 if (!target) throw new Error("TeleportOptions.player is required when type is 'Player'.");
                 try {
                     body.teleport(target.location, { dimension: target.dimension, ...nativeOptions });
@@ -1263,8 +1263,8 @@ export class SPlayer {
     /** Pathfind to a block. @param {Vector3} blockLocation @param {number} [speed=1] @returns {NavigationResult} */
     navigateToBlock(blockLocation, speed = 1) { return this.#b().navigateToBlock(blockLocation, speed); }
 
-    /** Pathfind to (follow) an entity or SPlayer. @param {Entity | SPlayer} entity @param {number} [speed=1] @returns {NavigationResult} */
-    navigateToEntity(entity, speed = 1) { return this.#b().navigateToEntity(SPlayer.#raw(entity), speed); }
+    /** Pathfind to (follow) an entity or ArtificialPlayer. @param {Entity | ArtificialPlayer} entity @param {number} [speed=1] @returns {NavigationResult} */
+    navigateToEntity(entity, speed = 1) { return this.#b().navigateToEntity(ArtificialPlayer.#raw(entity), speed); }
 
     /** Pathfind to a location. @param {Vector3} location @param {number} [speed=1] @returns {NavigationResult} */
     navigateToLocation(location, speed = 1) {
@@ -1279,12 +1279,12 @@ export class SPlayer {
     navigateToLocations(locations, speed = 1) { this.#b().navigateToLocations(locations, speed); }
 
     /**
-     * Convenience: pathfind to an entity, SPlayer, location, or a route (array of locations).
-     * @param {Entity | SPlayer | Vector3 | Vector3[]} target @param {number} [speed=1]
+     * Convenience: pathfind to an entity, ArtificialPlayer, location, or a route (array of locations).
+     * @param {Entity | ArtificialPlayer | Vector3 | Vector3[]} target @param {number} [speed=1]
      */
     navigateTo(target, speed = 1) {
         if (Array.isArray(target)) return this.navigateToLocations(target, speed);
-        const raw = SPlayer.#raw(target);
+        const raw = ArtificialPlayer.#raw(target);
         if (raw && typeof raw.typeId === 'string') return this.navigateToEntity(raw, speed);
         return this.navigateToLocation(raw, speed);
     }
@@ -1304,22 +1304,22 @@ export class SPlayer {
 
     /** Coerce anything into a real LookDuration (defaults to Continuous). */
     static normalizeLookDuration(duration) {
-        return SPlayer.LOOK_DURATIONS.has(duration) ? duration : 'Continuous';
+        return ArtificialPlayer.LOOK_DURATIONS.has(duration) ? duration : 'Continuous';
     }
 
     /** @param {Vector3} blockLocation @param {LookDuration} [duration] */
     lookAtBlock(blockLocation, duration) {
-        return this.#b().lookAtBlock(blockLocation, SPlayer.normalizeLookDuration(duration));
+        return this.#b().lookAtBlock(blockLocation, ArtificialPlayer.normalizeLookDuration(duration));
     }
 
-    /** @param {Entity | SPlayer} entity @param {LookDuration} [duration] */
+    /** @param {Entity | ArtificialPlayer} entity @param {LookDuration} [duration] */
     lookAtEntity(entity, duration) {
-        return this.#b().lookAtEntity(SPlayer.#raw(entity), SPlayer.normalizeLookDuration(duration));
+        return this.#b().lookAtEntity(ArtificialPlayer.#raw(entity), ArtificialPlayer.normalizeLookDuration(duration));
     }
 
     /** @param {Vector3} location @param {LookDuration} [duration] */
     lookAtLocation(location, duration) {
-        return this.#b().lookAtLocation(location, SPlayer.normalizeLookDuration(duration));
+        return this.#b().lookAtLocation(location, ArtificialPlayer.normalizeLookDuration(duration));
     }
 
     /** @returns {boolean} true if a jump was performed */
@@ -1351,8 +1351,8 @@ export class SPlayer {
     /** Attack swipe at whatever the head raycast hits. @returns {boolean} */
     attack() { return this.#b().attack(); }
 
-    /** Attack a specific entity or SPlayer at any distance. @param {Entity | SPlayer} entity @returns {boolean} */
-    attackEntity(entity) { return this.#b().attackEntity(SPlayer.#raw(entity)); }
+    /** Attack a specific entity or ArtificialPlayer at any distance. @param {Entity | ArtificialPlayer} entity @returns {boolean} */
+    attackEntity(entity) { return this.#b().attackEntity(ArtificialPlayer.#raw(entity)); }
 
     /** Break a block (respects game mode). @param {Vector3} blockLocation @param {Direction} [direction] @returns {boolean} */
     breakBlock(blockLocation, direction) { return this.#b().breakBlock(blockLocation, direction); }
@@ -1417,8 +1417,8 @@ export class SPlayer {
     /** @param {Vector3} blockLocation @param {Direction} [direction] @returns {boolean} */
     interactWithBlock(blockLocation, direction) { return this.#b().interactWithBlock(blockLocation, direction); }
 
-    /** @param {Entity | SPlayer} entity @returns {boolean} */
-    interactWithEntity(entity) { return this.#b().interactWithEntity(SPlayer.#raw(entity)); }
+    /** @param {Entity | ArtificialPlayer} entity @returns {boolean} */
+    interactWithEntity(entity) { return this.#b().interactWithEntity(ArtificialPlayer.#raw(entity)); }
 
     stopInteracting() { this.#b().stopInteracting(); }
 
@@ -1487,4 +1487,4 @@ export class SPlayer {
     }
 }
 
-SPlayer.prototype[isSPlayerSymbol] = true;
+ArtificialPlayer.prototype[isArtificialPlayerSymbol] = true;

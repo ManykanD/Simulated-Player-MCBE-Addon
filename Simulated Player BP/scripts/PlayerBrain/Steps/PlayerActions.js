@@ -10,7 +10,7 @@ import { Direction, EntityComponentTypes } from "@minecraft/server";
  */
 export class PlayerActions {
     static bot(context) {
-        // The SPlayer wrapper is a controller adapter for methods that need
+        // The ArtificialPlayer wrapper is a controller adapter for methods that need
         // wrapper-managed bookkeeping (for example the path goal used by its
         // obstacle hop routine). The actual EntityContext.entity stays native.
         return context?.controller ?? context?.entity;

@@ -29,7 +29,7 @@ export class PlayerBrainComponent extends StateComponent {
 
     constructor(entity, options = {}) {
         // `entity` is the native engine object supplied by MobComponentManager.
-        // The application-level SPlayer wrapper is a separate controller.
+        // The application-level ArtificialPlayer wrapper is a separate controller.
         const controller = options.controller ?? null;
         if (!entity?.isValid) throw new Error('PlayerBrainComponent: native entity is not valid.');
         if (controller?.entity && controller.entity !== entity) {

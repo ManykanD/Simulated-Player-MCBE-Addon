@@ -1,6 +1,6 @@
 /**
  * Script-only path node for Simulated Player.
- * No entity is spawned — pathing uses SPlayer.navigateToLocation on this.location.
+ * No entity is spawned — pathing uses ArtificialPlayer.navigateToLocation on this.location.
  */
 let nextId = 1;
 

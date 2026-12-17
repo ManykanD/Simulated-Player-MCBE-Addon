@@ -5,7 +5,7 @@
 // to know how the state tree is put together.
 import UI from '../lib/UI.js';
 
-/** @typedef {import('../classes/SPlayer.js').SPlayer} SPlayer */
+/** @typedef {import('../classes/ArtificialPlayer.js').ArtificialPlayer} ArtificialPlayer */
 /** @typedef {import('../PlayerBrain/PlayerBrainComponent.js').PlayerBrainComponent} Brain */
 
 const alive = (p, bot) => {
@@ -25,7 +25,7 @@ const percent = (value) => (typeof value === 'number' ? `${Math.round(value * 10
 /**
  * Main brain screen: one row per routine, plus status and housekeeping.
  * @param {import('@minecraft/server').Player} p
- * @param {SPlayer} bot
+ * @param {ArtificialPlayer} bot
  * @param {(p: any) => void} back
  */
 export async function showBrainMenu(p, bot, back) {

@@ -11,7 +11,7 @@ if (typeof globalThis !== "undefined" && !("overworld" in globalThis)) {
     });
 }
 import UI from "./lib/UI.js";
-import { SPlayer } from "./classes/SPlayer.js";
+import { ArtificialPlayer } from "./classes/ArtificialPlayer.js";
 import { showBooleans, showFunctions } from "./menus/BotMenus.js";
 import { showInventory } from './menus/InventoryMenu.js';
 import { showBrainMenu } from "./menus/BrainMenu.js";
@@ -49,7 +49,7 @@ system.run(() => {
     } catch { /* dimensions may not be ready yet */ }
 });
 
-// NOTE: brains are ticked by SPlayer's own game loop (SPlayer.#startLoop), one
+// NOTE: brains are ticked by ArtificialPlayer's own game loop (ArtificialPlayer.#startLoop), one
 // brain per bot. There is deliberately no second driver here: two loops ticking
 // the same brain would double every action.
 
@@ -62,7 +62,7 @@ const MODES = [
 ];
 
 /** Bots that are still connected and valid. */
-const liveBots = () => SPlayer.getAll().filter((bot) => bot && bot.isValid);
+const liveBots = () => ArtificialPlayer.getAll().filter((bot) => bot && bot.isValid);
 
 /**
 * @param {import('@minecraft/server').Player} player
@@ -79,7 +79,7 @@ async function createPlayerFlow(player) {
     const [name, modeIndex, randomSkin, autonomy] = values;
 
     try {
-        const bot = new SPlayer({
+        const bot = new ArtificialPlayer({
             name,
             mode: MODES[modeIndex][1],
             location: { dimension: player.dimension, ...player.location },
@@ -99,7 +99,7 @@ async function createPlayerFlow(player) {
 
 /**
 * @param {import('@minecraft/server').Player} p
-* @param {SPlayer} bot
+* @param {ArtificialPlayer} bot
 */
 async function showExtraOptions(p, bot) {
     await UI.action(
@@ -166,7 +166,7 @@ async function showExtraOptions(p, bot) {
 
 /**
 * @param {import('@minecraft/server').Player} p
-* @param {SPlayer} bot
+* @param {ArtificialPlayer} bot
 */
 async function manageBotOptions(p, bot) {
     // Validate that the wrapper is still valid (isValid is a getter, not a method)
@@ -199,26 +199,26 @@ async function publicFeaturesFlow(p) {
         "Shared settings for simulated players:",
         [
             {
-                text: `Auto respawn: ${SPlayer.features.autoRespawn ? '§aON' : '§cOFF'}`,
+                text: `Auto respawn: ${ArtificialPlayer.features.autoRespawn ? '§aON' : '§cOFF'}`,
                 callback: async (player) => {
-                    SPlayer.features.autoRespawn = !SPlayer.features.autoRespawn;
+                    ArtificialPlayer.features.autoRespawn = !ArtificialPlayer.features.autoRespawn;
                     await show(player);
                 },
             },
             {
-                text: `Respawn delay: ${SPlayer.features.autoRespawnDelay} ticks`,
+                text: `Respawn delay: ${ArtificialPlayer.features.autoRespawnDelay} ticks`,
                 callback: async (player) => {
                     const values = await UI.modal(player, "Respawn Delay", [
-                        { type: "slider", label: "Delay (ticks)", min: 1, max: 200, step: 1, defaultValue: SPlayer.features.autoRespawnDelay },
+                        { type: "slider", label: "Delay (ticks)", min: 1, max: 200, step: 1, defaultValue: ArtificialPlayer.features.autoRespawnDelay },
                     ]);
-                    if (values) SPlayer.features.autoRespawnDelay = values[0];
+                    if (values) ArtificialPlayer.features.autoRespawnDelay = values[0];
                     await show(player);
                 },
             },
             {
-                text: `Auto jump (all): ${SPlayer.features.autoJump ? '§aON' : '§cOFF'}`,
+                text: `Auto jump (all): ${ArtificialPlayer.features.autoJump ? '§aON' : '§cOFF'}`,
                 callback: async (player) => {
-                    SPlayer.setAutoJumpAll(!SPlayer.features.autoJump);
+                    ArtificialPlayer.setAutoJumpAll(!ArtificialPlayer.features.autoJump);
                     await show(player);
                 },
             },
@@ -322,7 +322,7 @@ async function panelFlow(p) {
             { text: 'Brains', callback: brainOverviewFlow },
             { text: 'Public Features', callback: publicFeaturesFlow },
             { text: 'Disconnect', callback: disconnectBotFlow },
-            { text: 'Disconnect All', callback: (p) => SPlayer.disconnectAll() }
+            { text: 'Disconnect All', callback: (p) => ArtificialPlayer.disconnectAll() }
         ]
     );
 }
@@ -407,7 +407,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
 world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
     const player = event.player;
     if (!player?.isValid || event.itemStack?.typeId !== ADMIN_TOOL) return;
-    const bot = SPlayer.from(event.target);
+    const bot = ArtificialPlayer.from(event.target);
     if (!bot?.isValid) return;
 
     lastAdminToolInteraction.set(player.id, system.currentTick);
@@ -437,7 +437,7 @@ async function brainOverviewFlow(p) {
         return;
     }
 
-    const stats = SPlayer.getBrainStats();
+    const stats = ArtificialPlayer.getBrainStats();
     const header = `§7Brain tick: §f${stats.interval} tick(s) per bot §7· ~${stats.avgMs.toFixed(1)}ms/bot · §f${stats.bots}§7 bot(s)\n`;
 
     const lines = bots.map((bot) => {

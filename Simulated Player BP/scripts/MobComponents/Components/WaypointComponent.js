@@ -29,7 +29,7 @@ class WaypointComponent extends AbstractMobComponent {
     }
 }
 WaypointComponent.EntityTypes = [
-    "simulated:aip"
+    "spui:aip"
 ];
 export { WaypointComponent as default };
 

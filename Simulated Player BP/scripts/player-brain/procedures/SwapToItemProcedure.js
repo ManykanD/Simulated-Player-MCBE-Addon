@@ -1,7 +1,7 @@
 import { EquipmentSlot } from "@minecraft/server";
-import { EquipItemStep } from "../Steps/EquipItemStep.js";
-import { PlayerActions } from "../Steps/PlayerActions.js";
-import SwapToItemProcedureData from "../../data/player-brain/Procedures/SwapToItemProcedureData.js";
+import { EquipItemStep } from "../steps/EquipItemStep.js";
+import { PlayerActions } from "../steps/PlayerActions.js";
+import SwapToItemProcedureData from "../../data/player-brain/procedures/SwapToItemProcedureData.js";
 import { InventoryData } from "../../data/InventoryData.js";
 import { Procedure } from "../Procedure.js";
 import { ExitType } from "../../state-skeleton/Types.js";

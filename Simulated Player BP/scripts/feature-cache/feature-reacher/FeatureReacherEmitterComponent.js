@@ -1,10 +1,10 @@
 import { world } from "@minecraft/server";
 import { system } from "@minecraft/server";
-import { GoMiningProcedure } from "../../PlayerBrain/Procedures/GoMiningProcedure.js";
+import { GoMiningProcedure } from "../../player-brain/procedures/GoMiningProcedure.js";
 import FeatureCacheData from "../../data/FeatureCacheData.js";
-import V3 from "../../helpers/Vectors/V3.js";
-import AbstractMobComponent from "../../MobComponents/AbstractMobComponent.js";
-import { createFeatureReacher } from "../../PlayerBrain/Support/Simulated/FeatureReacher.js";
+import V3 from "../../helpers/vectors/V3.js";
+import AbstractMobComponent from "../../mob-components/AbstractMobComponent.js";
+import { createFeatureReacher } from "../../player-brain/support/simulated/FeatureReacher.js";
 import FeatureCache from "../FeatureCache.js";
 class FeatureReacherEmitterComponent extends AbstractMobComponent {
     getCurrentFeatureTypes() {

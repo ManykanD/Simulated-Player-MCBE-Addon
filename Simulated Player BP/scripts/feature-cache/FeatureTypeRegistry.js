@@ -1,13 +1,13 @@
-import CoalFeatureType from "./FeatureTypes/CoalFeatureType.js";
-import CopperFeatureType from "./FeatureTypes/CopperFeatureType.js";
-import DiamondFeatureType from "./FeatureTypes/DiamondFeatureType.js";
-import EmeraldFeatureType from "./FeatureTypes/EmeraldFeatureType.js";
-import GoldFeatureType from "./FeatureTypes/GoldFeatureType.js";
-import IronFeatureType from "./FeatureTypes/IronFeatureType.js";
-import LapisFeatureType from "./FeatureTypes/LapisFeatureType.js";
-import RedstoneFeatureType from "./FeatureTypes/RedstoneFeatureType.js";
-import StoneFeatureType from "./FeatureTypes/StoneFeatureType.js";
-import TreeFeatureType from "./FeatureTypes/TreeFeatureType.js";
+import CoalFeatureType from "./feature-types/CoalFeatureType.js";
+import CopperFeatureType from "./feature-types/CopperFeatureType.js";
+import DiamondFeatureType from "./feature-types/DiamondFeatureType.js";
+import EmeraldFeatureType from "./feature-types/EmeraldFeatureType.js";
+import GoldFeatureType from "./feature-types/GoldFeatureType.js";
+import IronFeatureType from "./feature-types/IronFeatureType.js";
+import LapisFeatureType from "./feature-types/LapisFeatureType.js";
+import RedstoneFeatureType from "./feature-types/RedstoneFeatureType.js";
+import StoneFeatureType from "./feature-types/StoneFeatureType.js";
+import TreeFeatureType from "./feature-types/TreeFeatureType.js";
 const FeatureTypeRegistry = [
     CoalFeatureType,
     CopperFeatureType,

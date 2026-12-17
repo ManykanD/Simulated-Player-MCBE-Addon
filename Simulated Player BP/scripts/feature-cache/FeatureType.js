@@ -1,6 +1,6 @@
 import CylinderHelper from "./CylinderHelper.js";
 import FeatureCache from "./FeatureCache.js";
-import V3 from "../helpers/Vectors/V3.js";
+import V3 from "../helpers/vectors/V3.js";
 import HomeHelper from "../homes/HomeHelper.js";
 class FeatureType {
     get identifier() {

@@ -1,9 +1,9 @@
 import { world } from "@minecraft/server";
 import FeatureCacheData from "../../data/FeatureCacheData.js";
 import FeatureCache from "../FeatureCache.js";
-import V3 from "../../helpers/Vectors/V3.js";
+import V3 from "../../helpers/vectors/V3.js";
 import BlockUtils from "../../utils/BlockUtils.js";
-import AbstractMobComponent from "../../MobComponents/AbstractMobComponent.js";
+import AbstractMobComponent from "../../mob-components/AbstractMobComponent.js";
 import { EntityStore } from "../../store/EntityStore.js";
 class FeatureReacherComponent extends AbstractMobComponent {
     onReach(event) {

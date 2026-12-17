@@ -1,14 +1,14 @@
 import { system } from "@minecraft/server";
-import { HealthVar } from "../../Context/HealthVar.js";
+import { HealthVar } from "../../context/HealthVar.js";
 import { EntityStore } from "../../../store/EntityStore.js";
-import { LastHitByEntityVar } from "../../Context/LastHitByEntityVar.js";
-import { NearbyEnemiesVar } from "../../Context/NearbyEnemiesVar.js";
-import { NearestPlayerLastHitByEntity } from "../../Context/NearestPlayerLastHitByEntity.js";
-import { NearestVisibleEnemyVar } from "../../Context/NearestVisibleEnemyVar.js";
-import { MeleeAttackProcedure } from "../../Procedures/MeleeAttackProcedure.js";
-import { FleeStep } from "../../Steps/FleeStep.js";
-import CombatRoutineData from "../../../data/PlayerBrain/Routines/CombatRoutineData.js";
-import DejectionComponent from "../../../MobComponents/Components/DejectionComponent.js";
+import { LastHitByEntityVar } from "../../context/LastHitByEntityVar.js";
+import { NearbyEnemiesVar } from "../../context/NearbyEnemiesVar.js";
+import { NearestPlayerLastHitByEntity } from "../../context/NearestPlayerLastHitByEntity.js";
+import { NearestVisibleEnemyVar } from "../../context/NearestVisibleEnemyVar.js";
+import { MeleeAttackProcedure } from "../../procedures/MeleeAttackProcedure.js";
+import { FleeStep } from "../../steps/FleeStep.js";
+import CombatRoutineData from "../../../data/player-brain/routines/CombatRoutineData.js";
+import DejectionComponent from "../../../mob-components/components/DejectionComponent.js";
 import { Routine } from "../../Routine.js";
 import { MathUtil } from "../../../utils/MathUtil.js";
 const registry = [

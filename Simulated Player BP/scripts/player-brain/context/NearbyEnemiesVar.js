@@ -1,6 +1,6 @@
 import { TicksPerSecond } from "@minecraft/server";
 import EnemyData from "../../data/EnemyData.js";
-import EntityContextVar from "../../StateSkeleton/EntityContextVar.js";
+import EntityContextVar from "../../state-skeleton/EntityContextVar.js";
 import { LocationVar } from "./LocationVar.js";
 import { EntityUtil } from "../../utils/EntityUtil.js";
 export class NearbyEnemiesVar extends EntityContextVar {

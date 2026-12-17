@@ -1,6 +1,6 @@
-import SmeltStepData from "../../data/PlayerBrain/Steps/SmeltStepData.js";
+import SmeltStepData from "../../data/player-brain/steps/SmeltStepData.js";
 import { Step } from "../Step.js";
-import { ExitType } from "../../StateSkeleton/Types.js";
+import { ExitType } from "../../state-skeleton/Types.js";
 export class SmeltStep extends Step {
     onEnter() {
     }

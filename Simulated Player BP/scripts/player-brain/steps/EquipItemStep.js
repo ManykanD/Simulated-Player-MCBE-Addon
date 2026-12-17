@@ -1,5 +1,5 @@
 import { EquipmentSlot, ItemStack } from "@minecraft/server";
-import EquipItemStepData from "../../data/PlayerBrain/Steps/EquipItemStepData.js";
+import EquipItemStepData from "../../data/player-brain/steps/EquipItemStepData.js";
 import { Step } from "../Step.js";
 import { PlayerActions } from "./PlayerActions.js";
 export class EquipItemStep extends Step {

@@ -1,5 +1,5 @@
 import { system } from "@minecraft/server";
-import CrouchStepData from "../../data/player-brain/Steps/CrouchStepData.js";
+import CrouchStepData from "../../data/player-brain/steps/CrouchStepData.js";
 import { Step } from "../Step.js";
 import { ExitType } from "../../state-skeleton/Types.js";
 import { PlayerActions } from "./PlayerActions.js";

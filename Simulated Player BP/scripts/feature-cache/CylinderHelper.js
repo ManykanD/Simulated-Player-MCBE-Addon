@@ -1,7 +1,7 @@
 import { world } from "@minecraft/server";
 import FeatureCacheData from "../data/FeatureCacheData.js";
-import V3 from "../helpers/Vectors/V3.js";
-import Volume from "../helpers/Vectors/Volume.js";
+import V3 from "../helpers/vectors/V3.js";
+import Volume from "../helpers/vectors/Volume.js";
 class CylinderHelper {
     /** Offsets where `max(|dx|, |dy|, |dz|) === shell` — the surface of a hollow cube, computed once and reused. */ static getShellOffsets(shell) {
         const cached = CylinderHelper.shellOffsetCache[shell];

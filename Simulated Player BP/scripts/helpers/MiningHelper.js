@@ -1,5 +1,5 @@
 import { ItemStack } from "@minecraft/server";
-import MineBlockProcedureData from "../data/PlayerBrain/Procedures/MineBlockProcedureData.js";
+import MineBlockProcedureData from "../data/player-brain/procedures/MineBlockProcedureData.js";
 import BlockMiningData from "../data/BlockMiningData.js";
 import InventoryHelper from "../inventory/InventoryHelper.js";
 import BlockUtils from "../utils/BlockUtils.js";

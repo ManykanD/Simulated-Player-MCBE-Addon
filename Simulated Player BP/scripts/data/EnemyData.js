@@ -8,8 +8,10 @@ class EnemyData {
 /** Types which are protected and should not be considered valid hit sources */ EnemyData.ProtectedTypes = [
     "minecraft:wolf"
 ];
-/** The tag used to identify enemies in the world */ EnemyData.EnemyTag = "simulated:enemy";
-/** The tag used to identify protected entities in the world */ EnemyData.ProtectedTag = "simulated:protected";
+/** The tag used to identify enemies in the world */ EnemyData.EnemyTag = "spui:enemy";
+EnemyData.LegacyEnemyTag = "simulated:enemy";
+/** The tag used to identify protected entities in the world */ EnemyData.ProtectedTag = "spui:protected";
+EnemyData.LegacyProtectedTag = "simulated:protected";
 /** The radius within which to search for nearby enemies */ EnemyData.EnemySearchRadius = 20;
 /**
  * Types that are never valid combat targets: pickups, projectiles, effects,
@@ -32,8 +34,8 @@ class EnemyData {
     "minecraft:ender_dragon",
     "minecraft:wither",
     "minecraft:lightning_bolt",
-    "simulated:node",
-    "simulated:inventory",
+    "spui:node",
+    "spui:inventory",
 ];
 /**
  * Types that should never be TARGETED by a bot but ARE valid sources of damage

@@ -2,7 +2,7 @@
   "format_version": "1.21.0",
   "minecraft:entity": {
     "description": {
-      "identifier": "simulated:waypoint",
+      "identifier": "spui:waypoint",
       "is_spawnable": false,
       "is_summonable": true
     },

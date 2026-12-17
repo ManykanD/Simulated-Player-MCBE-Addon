@@ -17,10 +17,10 @@ import { showInventory } from './menus/InventoryMenu.js';
 import { showBrainMenu } from "./menus/BrainMenu.js";
 import { enableAutoHarvest } from "./lib/PersonaAlt.js";
 import { EntityStore } from "./store/EntityStore.js";
-import MobComponentManager from "./MobComponents/MobComponentManager.js";
-import { setShowPathNodes } from "./PlayerBrain/Procedures/PathToNodeProcedure.js";
+import MobComponentManager from "./mob-components/MobComponentManager.js";
+import { setShowPathNodes } from "./player-brain/procedures/PathToNodeProcedure.js";
 import BedHelper from "./helpers/BedHelper.js";
-import { setHome } from "./PlayerBrain/Support/Simulated/HomeMarker.js";
+import { setHome } from "./player-brain/support/simulated/HomeMarker.js";
 
 enableAutoHarvest();
 EntityStore.init();
@@ -31,23 +31,23 @@ let showPathNodes = true;
 
 // Port of AI Players' EnemyManager: tag hostile-family entities so the brain's
 // combat targeting can use the tag system instead of guessing by exclusion.
-import EnemyManager from "./Enemy/EnemyManager.js";
+import EnemyManager from "./enemy/EnemyManager.js";
 EnemyManager.init();
 
 /** Bumped with every fix so the content log shows which build is running. */
-const BUILD = '1.2.7-spui-admin-tool';
+const BUILD = '1.2.9-lowercase-folders';
 system.run(() => {
     try {
         console.warn(`[Simulated Player] build ${BUILD} loaded`);
     } catch { /* logging is optional */ }
-    // Like AI Players' NodeComponent (simulated:initialized), despawn path node
+    // Like AI Players' NodeComponent (spui:initialized), despawn path node
     // entities left behind by a previous script run — they have no owner anymore.
     try {
         for (const dim of [world.getDimension("overworld"), world.getDimension("nether"), world.getDimension("the_end")]) {
-            for (const node of dim.getEntities({ type: "simulated:node" })) node.remove();
+            for (const node of dim.getEntities({ type: "spui:node" })) node.remove();
             // Cosmetic companions are runtime-owned by live SPlayer wrappers.
             // Remove leftovers from a previous script session before new bots spawn.
-            for (const overlay of dim.getEntities({ type: "simulated:cosmetic_overlay" })) overlay.remove();
+            for (const overlay of dim.getEntities({ type: "spui:cosmetic_overlay" })) overlay.remove();
         }
     } catch { /* dimensions may not be ready yet */ }
 });
@@ -233,9 +233,9 @@ async function publicFeaturesFlow(p) {
                     let changed = 0;
                     for (const dim of [world.getDimension("overworld"), world.getDimension("nether"), world.getDimension("the_end")]) {
                         try {
-                            for (const node of dim.getEntities({ type: "simulated:node" })) {
+                            for (const node of dim.getEntities({ type: "spui:node" })) {
                                 if (!node.isValid) continue;
-                                node.triggerEvent(showPathNodes ? "simulated:show" : "simulated:hide");
+                                node.triggerEvent(showPathNodes ? "spui:show" : "spui:hide");
                                 changed++;
                             }
                         } catch {}
@@ -343,7 +343,7 @@ function findHomeMarkerAtBed(dimension, headBlock) {
     };
     try {
         return dimension.getEntities({
-            type: "simulated:home_marker",
+            type: "spui:home_marker",
             location,
             maxDistance: 0.75
         })[0] ?? null;

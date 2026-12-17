@@ -2,11 +2,11 @@
   "format_version": "1.26.0",
   "minecraft:entity": {
     "description": {
-      "identifier": "simulated:player",
+      "identifier": "spui:player",
       "is_spawnable": false,
       "is_summonable": false,
       "properties": {
-        "simulated:node": {
+        "spui:node": {
           "type": "int",
           "default": -1,
           "range": [

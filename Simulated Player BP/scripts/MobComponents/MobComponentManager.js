@@ -42,7 +42,7 @@ class MobComponentManager {
     if (!entity?.isValid) return false;
     if (entity.typeId === 'spui:aip' || entity.typeId === 'spui:home_marker') return true;
     try {
-      return entity.typeId === 'minecraft:player' && entity.hasTag('spui:player');
+      return entity.typeId === 'minecraft:player' && (entity.hasTag('spui:player') || entity.hasTag('simulated:player'));
     } catch {
       return false;
     }
@@ -67,7 +67,7 @@ class MobComponentManager {
     }
 
     const isSimulatedPlayer = entity.typeId === 'minecraft:player' &&
-      (() => { try { return entity.hasTag('spui:player'); } catch { return false; } })();
+      (() => { try { return entity.hasTag('spui:player') || entity.hasTag('simulated:player'); } catch { return false; } })();
     const includeBrain = options.includeBrain === true || entity.typeId === 'spui:aip';
 
     // BigBrainComponent must be constructed first because MovementComponent

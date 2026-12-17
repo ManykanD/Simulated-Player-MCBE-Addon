@@ -281,6 +281,7 @@ export class SPlayer {
         this.#rememberSafeSpot();
         this.#body.addTag(this.#tag);
         this.#body.addTag('spui:player');
+        try { this.#body.removeTag('simulated:player'); } catch {}
         if (homeSpawn) {
             try { this.#body.setSpawnPoint(homeSpawn); }
             catch (error) { console.warn(`[SPlayer] could not set home spawn for ${this.#name}: ${error}`); }
@@ -356,7 +357,7 @@ export class SPlayer {
             if (entity.typeId === 'minecraft:player') return false;
             if (EnemyData.IgnoredTypes.includes(entity.typeId)) return false;
             if (EnemyData.ProtectedTypes.includes(entity.typeId)) return false;
-            if (typeof entity.hasTag === 'function' && entity.hasTag(EnemyData.ProtectedTag)) return false;
+            if (typeof entity.hasTag === 'function' && (entity.hasTag(EnemyData.ProtectedTag) || entity.hasTag(EnemyData.LegacyProtectedTag))) return false;
             if (entity.nameTag !== '' && entity.nameTag != null) return false;
             return true;
         } catch {
@@ -553,7 +554,7 @@ export class SPlayer {
         this.#bodyId = body.id ?? this.#bodyId;
         this.#connected = true;
         this.#walkGoal = null;
-        try { body.addTag(this.#tag); body.addTag('spui:player'); } catch { /* already tagged */ }
+        try { body.addTag(this.#tag); body.addTag('spui:player'); body.removeTag('simulated:player'); } catch { /* already tagged */ }
         if (!active.includes(this)) active.push(this);
         SPlayer.#startLoop();
         // The tree caches the old entity, so attach a fresh brain only if this

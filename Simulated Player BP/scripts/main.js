@@ -40,14 +40,11 @@ system.run(() => {
     try {
         console.warn(`[Simulated Player] build ${BUILD} loaded`);
     } catch { /* logging is optional */ }
-    // Like AI Players' NodeComponent (simulated:initialized), despawn path node
+    // Like AI Players' NodeComponent (spui:initialized), despawn path node
     // entities left behind by a previous script run — they have no owner anymore.
     try {
         for (const dim of [world.getDimension("overworld"), world.getDimension("nether"), world.getDimension("the_end")]) {
-            for (const node of dim.getEntities({ type: "simulated:node" })) node.remove();
-            // Cosmetic companions are runtime-owned by live SPlayer wrappers.
-            // Remove leftovers from a previous script session before new bots spawn.
-            for (const overlay of dim.getEntities({ type: "simulated:cosmetic_overlay" })) overlay.remove();
+            for (const node of dim.getEntities({ type: "spui:node" })) node.remove();
         }
     } catch { /* dimensions may not be ready yet */ }
 });
@@ -233,9 +230,9 @@ async function publicFeaturesFlow(p) {
                     let changed = 0;
                     for (const dim of [world.getDimension("overworld"), world.getDimension("nether"), world.getDimension("the_end")]) {
                         try {
-                            for (const node of dim.getEntities({ type: "simulated:node" })) {
+                            for (const node of dim.getEntities({ type: "spui:node" })) {
                                 if (!node.isValid) continue;
-                                node.triggerEvent(showPathNodes ? "simulated:show" : "simulated:hide");
+                                node.triggerEvent(showPathNodes ? "spui:show" : "spui:hide");
                                 changed++;
                             }
                         } catch {}
@@ -343,7 +340,7 @@ function findHomeMarkerAtBed(dimension, headBlock) {
     };
     try {
         return dimension.getEntities({
-            type: "simulated:home_marker",
+            type: "spui:home_marker",
             location,
             maxDistance: 0.75
         })[0] ?? null;

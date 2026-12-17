@@ -1,6 +1,6 @@
 import { world } from "@minecraft/server";
 
-export const HOME_MARKER_TYPE = "simulated:home_marker";
+export const HOME_MARKER_TYPE = "spui:home_marker";
 
 /** Entity-backed shared home marker, matching the AI Players home system. */
 export function getHome(dimensionId) {
@@ -27,8 +27,8 @@ export function setHome(ownerId, location, dimension) {
         z: Math.floor(location.z) + 0.5
     };
     const marker = dimension.spawnEntity(HOME_MARKER_TYPE, markerLocation);
-    try { marker.addTag("simulated:home"); } catch {}
-    try { marker.addTag("simulated:home_owner:" + ownerId); } catch {}
+    try { marker.addTag("spui:home"); } catch {}
+    try { marker.addTag("spui:home_owner:" + ownerId); } catch {}
     return marker;
 }
 
@@ -42,7 +42,7 @@ export function clearHome(ownerId) {
         for (const marker of markers) {
             if (ownerId) {
                 try {
-                    if (!marker.hasTag("simulated:home_owner:" + ownerId)) continue;
+                    if (!marker.hasTag("spui:home_owner:" + ownerId)) continue;
                 } catch { continue; }
             }
             try { marker.remove(); removed = true; } catch {}

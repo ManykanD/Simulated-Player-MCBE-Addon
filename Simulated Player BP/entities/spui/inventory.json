@@ -2,11 +2,11 @@
 	"format_version": "1.26.0",
 	"minecraft:entity": {
 		"description": {
-			"identifier": "simulated:inventory",
+			"identifier": "spui:inventory",
 			"is_summonable": true
 		},
 		"component_groups": {
-			"simulated:instant_despawn": {
+			"spui:instant_despawn": {
 				"minecraft:instant_despawn": {}
 			}
 		},
@@ -62,10 +62,10 @@
 			"minecraft:is_hidden_when_invisible": {}
 		},
 		"events": {
-			"simulated:instant_despawn": {
+			"spui:instant_despawn": {
 				"add": {
 					"component_groups": [
-						"simulated:instant_despawn"
+						"spui:instant_despawn"
 					]
 				}
 			}

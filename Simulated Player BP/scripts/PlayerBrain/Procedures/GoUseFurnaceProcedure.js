@@ -97,7 +97,7 @@ export class GoUseFurnaceProcedure extends Procedure {
     }
     onExit(_exitType) {
         if (_exitType !== ExitType.Standard) return;
-        /* SimulatedPlayer has no simulated:is_using_item */
+        /* SimulatedPlayer has no spui:is_using_item */
     }
     onActiveTick() {
         if (this.currentSubstate?.is(PathToNodeProcedure)) this.whilePathing();
@@ -107,12 +107,12 @@ export class GoUseFurnaceProcedure extends Procedure {
         }
         if (this.insertionPhase !== null) this.tickInsertionPhase();
         if (this.isInteractAnimationPlaying && this.activeTicks - this.interactAnimationStartTick > GoUseFurnaceProcedureData.InteractAnimationDuration) {
-            /* SimulatedPlayer has no simulated:is_using_item */
+            /* SimulatedPlayer has no spui:is_using_item */
             this.isInteractAnimationPlaying = false;
         }
     }
     playInteractAnimation() {
-        /* SimulatedPlayer has no simulated:is_using_item */
+        /* SimulatedPlayer has no spui:is_using_item */
         this.isInteractAnimationPlaying = true;
         this.interactAnimationStartTick = this.activeTicks;
     }

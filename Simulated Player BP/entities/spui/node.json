@@ -2,10 +2,10 @@
 	"format_version": "1.26.0",
 	"minecraft:entity": {
 		"description": {
-			"identifier": "simulated:node",
+			"identifier": "spui:node",
 			"is_summonable": true,
 			"properties": {
-				"simulated:node": {
+				"spui:node": {
 					"default": 0,
 					"range": [
 						-1,
@@ -13,7 +13,7 @@
 					],
 					"type": "int"
 				},
-				"simulated:type": {
+				"spui:type": {
 					"default": 0,
 					"type": "int",
 					"range": [
@@ -22,19 +22,19 @@
 					],
 					"client_sync": true
 				},
-				"simulated:initialized": {
+				"spui:initialized": {
 					"default": false,
 					"type": "bool"
 				}
 			}
 		},
 		"component_groups": {
-			"simulated:hide": {
+			"spui:hide": {
 				"minecraft:scale": {
 					"value": 0
 				}
 			},
-			"simulated:show": {
+			"spui:show": {
 				"minecraft:scale": {
 					"value": 1
 				}
@@ -82,17 +82,17 @@
 			}
 		},
 		"events": {
-			"simulated:hide": {
+			"spui:hide": {
 				"add": {
 					"component_groups": [
-						"simulated:hide"
+						"spui:hide"
 					]
 				}
 			},
-			"simulated:show": {
+			"spui:show": {
 				"add": {
 					"component_groups": [
-						"simulated:show"
+						"spui:show"
 					]
 				}
 			}

@@ -1,6 +1,6 @@
 {
     /* created by r4isen1920 | MIT License */
-    "namespace": "simulated_inventory",
+    "namespace": "spui_inventory",
     "label": {
         "type": "label",
         "size": [
@@ -156,25 +156,25 @@
                     "collection_name": "container_items",
                     "controls": [
                         {
-                            "item_0@simulated_inventory.chest_grid_item_with_armor_icon": {
+                            "item_0@spui_inventory.chest_grid_item_with_armor_icon": {
                                 "collection_index": 45,
                                 "$texture": "helmet"
                             }
                         },
                         {
-                            "item_1@simulated_inventory.chest_grid_item_with_armor_icon": {
+                            "item_1@spui_inventory.chest_grid_item_with_armor_icon": {
                                 "collection_index": 46,
                                 "$texture": "chestplate"
                             }
                         },
                         {
-                            "item_2@simulated_inventory.chest_grid_item_with_armor_icon": {
+                            "item_2@spui_inventory.chest_grid_item_with_armor_icon": {
                                 "collection_index": 47,
                                 "$texture": "leggings"
                             }
                         },
                         {
-                            "item_3@simulated_inventory.chest_grid_item_with_armor_icon": {
+                            "item_3@spui_inventory.chest_grid_item_with_armor_icon": {
                                 "collection_index": 48,
                                 "$texture": "boots"
                             }
@@ -188,7 +188,7 @@
                             }
                         },
                         {
-                            "item_4@simulated_inventory.chest_grid_item_with_armor_icon": {
+                            "item_4@spui_inventory.chest_grid_item_with_armor_icon": {
                                 "collection_index": 49,
                                 "$texture": "shield"
                             }

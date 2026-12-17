@@ -1,7 +1,7 @@
 /**
  * Script feature reacher for Simulated Player.
  * Scans nearby blocks for a feature type instead of spawning a pathfinding entity.
- * Uses dimension.getBlocks — no simulated:feature_reacher.
+ * Uses dimension.getBlocks — no spui:feature_reacher.
  */
 import { BlockVolume } from "@minecraft/server";
 

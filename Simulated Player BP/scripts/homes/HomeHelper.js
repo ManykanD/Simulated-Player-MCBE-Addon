@@ -5,11 +5,9 @@ class HomeHelper {
     static EntityIdentifier = "simulated:home_marker";
 
     static getNearestHome(location, radius = 64) {
-        if (!location) return null;
-        const dimension = location.dimension;
-        if (!dimension) return null;
+        if (!location?.dimension) return null;
         try {
-            const markers = dimension.getEntities({
+            const markers = location.dimension.getEntities({
                 location,
                 maxDistance: radius,
                 type: this.EntityIdentifier
@@ -25,10 +23,13 @@ class HomeHelper {
     static isFeatureInNearestHome(feature) {
         const nearestHome = this.getNearestHome(feature?.root);
         if (!nearestHome || !Array.isArray(feature?.blocks)) return false;
-        return feature.blocks.some(block =>
-            block?.isValid !== false &&
-            distanceSquared(block.location, nearestHome.location) <= SPBData.InHomeRadius ** 2
-        );
+        return feature.blocks.some(block => {
+            try {
+                return block.distance(nearestHome.location) <= SPBData.InHomeRadius;
+            } catch {
+                return false;
+            }
+        });
     }
 
     static getValidHomeSpawnLocation(location) {

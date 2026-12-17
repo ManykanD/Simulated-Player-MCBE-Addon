@@ -1,4 +1,4 @@
-import StareStepData from "../../data/PlayerBrain/Steps/StareStepData.js";
+import StareStepData from "../../data/player-brain/steps/StareStepData.js";
 import { Step } from "../Step.js";
 import { PlayerActions } from "./PlayerActions.js";
 

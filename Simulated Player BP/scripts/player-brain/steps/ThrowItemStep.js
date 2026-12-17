@@ -1,4 +1,4 @@
-import ThrowItemStepData from "../../data/PlayerBrain/Steps/ThrowItemStepData.js";
+import ThrowItemStepData from "../../data/player-brain/steps/ThrowItemStepData.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";
 import { Step } from "../Step.js";
 

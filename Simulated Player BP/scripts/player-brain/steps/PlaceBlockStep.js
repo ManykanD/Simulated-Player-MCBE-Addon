@@ -1,9 +1,9 @@
 import { Direction, ItemStack } from "@minecraft/server";
-import PlaceBlockStepData from "../../data/PlayerBrain/Steps/PlaceBlockStepData.js";
-import V3 from "../../helpers/Vectors/V3.js";
+import PlaceBlockStepData from "../../data/player-brain/steps/PlaceBlockStepData.js";
+import V3 from "../../helpers/vectors/V3.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";
 import { Step } from "../Step.js";
-import { ExitType } from "../../StateSkeleton/Types.js";
+import { ExitType } from "../../state-skeleton/Types.js";
 import BlockUtils from "../../utils/BlockUtils.js";
 import { PlayerActions } from "./PlayerActions.js";
 import Grid from "../../lib/Grid.js";

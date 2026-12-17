@@ -1,5 +1,5 @@
 import { system } from "@minecraft/server";
-import ShieldStepData from "../../data/PlayerBrain/Steps/ShieldStepData.js";
+import ShieldStepData from "../../data/player-brain/steps/ShieldStepData.js";
 import { Step } from "../Step.js";
 import { PlayerActions } from "./PlayerActions.js";
 import { EquipmentSlot } from "@minecraft/server";

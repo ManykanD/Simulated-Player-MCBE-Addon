@@ -1,5 +1,5 @@
-import FleeStepData from "../../data/PlayerBrain/Steps/FleeStepData.js";
-import { NearbyEnemiesVar } from "../Context/NearbyEnemiesVar.js";
+import FleeStepData from "../../data/player-brain/steps/FleeStepData.js";
+import { NearbyEnemiesVar } from "../context/NearbyEnemiesVar.js";
 import { findStandableNear, isStandablePosition } from "../../utils/StandablePosition.js";
 import { Step } from "../Step.js";
 

@@ -1,9 +1,9 @@
 import { world } from "@minecraft/server";
-import BreakBlockStepData from "../../data/PlayerBrain/Steps/BreakBlockStepData.js";
+import BreakBlockStepData from "../../data/player-brain/steps/BreakBlockStepData.js";
 import BlockMiningData from "../../data/BlockMiningData.js";
 import InventoryHelper from "../../inventory/InventoryHelper.js";
 import { Step } from "../Step.js";
-import { ExitType } from "../../StateSkeleton/Types.js";
+import { ExitType } from "../../state-skeleton/Types.js";
 import { PlayerActions } from "./PlayerActions.js";
 import Grid from "../../lib/Grid.js";
 

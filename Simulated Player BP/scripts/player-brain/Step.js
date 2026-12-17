@@ -1,4 +1,4 @@
-import Abstract from '../StateSkeleton/States/Abstract.js';
+import Abstract from '../state-skeleton/states/Abstract.js';
 
 /**
  * A single atomic action (a leaf of the tree): walk somewhere, dig a block,
@@ -20,7 +20,7 @@ import Abstract from '../StateSkeleton/States/Abstract.js';
 export class Step extends Abstract {
 
     /**
-     * @param {import('../StateSkeleton/EntityContext.js').EntityContext} context
+     * @param {import('../state-skeleton/EntityContext.js').EntityContext} context
      * @param {string} [parentAddress]
      */
     constructor(context, parentAddress) {

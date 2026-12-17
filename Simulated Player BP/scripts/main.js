@@ -45,9 +45,6 @@ system.run(() => {
     try {
         for (const dim of [world.getDimension("overworld"), world.getDimension("nether"), world.getDimension("the_end")]) {
             for (const node of dim.getEntities({ type: "spui:node" })) node.remove();
-            // Cosmetic companions are runtime-owned by live SPlayer wrappers.
-            // Remove leftovers from a previous script session before new bots spawn.
-            for (const overlay of dim.getEntities({ type: "spui:cosmetic_overlay" })) overlay.remove();
         }
     } catch { /* dimensions may not be ready yet */ }
 });

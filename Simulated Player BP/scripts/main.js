@@ -35,7 +35,7 @@ import EnemyManager from "./Enemy/EnemyManager.js";
 EnemyManager.init();
 
 /** Bumped with every fix so the content log shows which build is running. */
-const BUILD = '1.2.5-persona-base-pairs-stone-recovery';
+const BUILD = '1.2.6-spui-admin-tool';
 system.run(() => {
     try {
         console.warn(`[Simulated Player] build ${BUILD} loaded`);
@@ -330,51 +330,75 @@ async function panelFlow(p) {
     );
 }
 
-// Match AI Players' AdminTool interaction flow: the tool opens the panel in air,
-// while using it on a bed marks that bed and suppresses normal bed interaction.
-const lastHomeToolUse = new Map();
-const HOME_TOOL = "minecraft:stick";
+// SPUI Admin Tool: opens the management panel in air, marks beds as home,
+// and opens a bot's management screen when used on a Simulated Player.
+const ADMIN_TOOL = "spui:admin_tool";
+const lastAdminToolInteraction = new Map();
+
+function findHomeMarkerAtBed(dimension, headBlock) {
+    const location = {
+        x: headBlock.location.x + 0.5,
+        y: headBlock.location.y + 0.5,
+        z: headBlock.location.z + 0.5
+    };
+    try {
+        return dimension.getEntities({
+            type: "simulated:home_marker",
+            location,
+            maxDistance: 0.75
+        })[0] ?? null;
+    } catch {
+        return null;
+    }
+}
 
 world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
     const player = event.player;
     const block = event.block;
-    if (!player?.isValid || event.itemStack?.typeId !== HOME_TOOL || !BedHelper.isBedType(block?.typeId)) return;
+    if (!player?.isValid || !BedHelper.isBedType(block?.typeId)) return;
 
-    // Prevent the stick's general itemUse handler from opening the panel for a bed click.
-    event.cancel = true;
-    lastHomeToolUse.set(player.id, system.currentTick);
+    const isHoldingAdminTool = event.itemStack?.typeId === ADMIN_TOOL;
+    const headBlock = BedHelper.getBedHeadBlock(block);
+    if (!headBlock) return;
 
-    // Before-events cannot safely spawn entities; defer the actual marker creation.
+    const existingMarker = findHomeMarkerAtBed(block.dimension, headBlock);
+    // AI Players cancels bed interaction when the home is already marked or
+    // when its admin tool is being used on the bed.
+    if (existingMarker?.isValid || isHoldingAdminTool) event.cancel = true;
+
+    if (isHoldingAdminTool) {
+        lastAdminToolInteraction.set(player.id, system.currentTick);
+    }
+
+    if (existingMarker?.isValid) {
+        player.sendMessage("§eThat bed is already marked as the shared home.");
+        return;
+    }
+    if (!isHoldingAdminTool) return;
+
+    // Bedrock does not allow entity spawning during a before-event.
     system.run(() => {
         if (!player.isValid) return;
-        const headBlock = BedHelper.getBedHeadBlock(block);
-        if (!headBlock) {
+        const currentHead = BedHelper.getBedHeadBlock(block);
+        if (!currentHead) {
             player.sendMessage("§cCould not find the head half of that bed.");
             return;
         }
-        const markerLocation = {
-            x: headBlock.location.x + 0.5,
-            y: headBlock.location.y + 0.5,
-            z: headBlock.location.z + 0.5
-        };
-        const existing = headBlock.dimension.getEntities({
-            type: "simulated:home_marker",
-            location: markerLocation,
-            maxDistance: 0.5
-        })[0];
-        if (existing?.isValid) {
+
+        const marker = findHomeMarkerAtBed(block.dimension, currentHead);
+        if (marker?.isValid) {
             player.sendMessage("§eThat bed is already marked as the shared home.");
             return;
         }
 
-        const spawn = BedHelper.getHomeSpawnLocation(headBlock.dimension, headBlock.location);
+        const spawn = BedHelper.getHomeSpawnLocation(block.dimension, currentHead.location);
         if (!spawn) {
             player.sendMessage("§cThere is no clear, supported space next to that bed for a home spawn.");
             return;
         }
 
         try {
-            setHome(player.id, headBlock.location, headBlock.dimension);
+            setHome(player.id, currentHead.location, block.dimension);
             for (const bot of liveBots()) {
                 if (!bot.hasBrain || bot.brain.isPaused) continue;
                 try { bot.setSpawnPoint(spawn); }
@@ -388,11 +412,24 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
     });
 });
 
+world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
+    const player = event.player;
+    if (!player?.isValid || event.itemStack?.typeId !== ADMIN_TOOL) return;
+    const bot = SPlayer.from(event.target);
+    if (!bot?.isValid) return;
+
+    lastAdminToolInteraction.set(player.id, system.currentTick);
+    // Defer UI opening until after the before-event, as in AI Players.
+    system.run(() => {
+        if (player.isValid && bot.isValid) void manageBotOptions(player, bot);
+    });
+});
+
 world.afterEvents.itemUse.subscribe(async (event) => {
-    if (event.itemStack?.typeId !== HOME_TOOL) return;
-    const lastBedUse = lastHomeToolUse.get(event.source.id);
-    if (lastBedUse !== undefined && system.currentTick - lastBedUse <= 1) {
-        lastHomeToolUse.delete(event.source.id);
+    if (event.itemStack?.typeId !== ADMIN_TOOL) return;
+    const lastInteraction = lastAdminToolInteraction.get(event.source.id);
+    if (lastInteraction !== undefined && system.currentTick - lastInteraction <= 1) {
+        lastAdminToolInteraction.delete(event.source.id);
         return;
     }
     await panelFlow(event.source);

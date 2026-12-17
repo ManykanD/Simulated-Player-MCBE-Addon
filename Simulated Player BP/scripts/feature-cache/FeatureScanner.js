@@ -12,16 +12,18 @@ export class FeatureScanner {
     /** @param {import('@minecraft/server').Entity} entity */
     constructor(entity) {
         this.entity = entity;
-        this.ticksSinceScan = FeatureCacheData.ScanInterval;
+        // Use world ticks rather than process-call counts: the brain may be
+        // intentionally throttled, but feature scan cadence is time-based.
+        this.nextScanTick = system.currentTick;
         this.lastSubchunkKey = null;
         this.queueJobId = null;
     }
 
     tick() {
         if (!this.entity?.isValid) return;
-        this.ticksSinceScan++;
-        if (this.ticksSinceScan < FeatureCacheData.ScanInterval) return;
-        this.ticksSinceScan = 0;
+        const now = system.currentTick;
+        if (now < this.nextScanTick) return;
+        this.nextScanTick = now + FeatureCacheData.ScanInterval;
         this.queueNearby();
     }
 

@@ -77,10 +77,13 @@ export class PlayerBrainComponent extends StateComponent {
         this.featureReacherEmitter = new FeatureReacherEmitterComponent(entity);
         this.start();
 
-        // AI Players' method: the component ticks itself every tick.
-        // AbstractMobComponent does this with processInterval 1.
+        // Native SimulatedPlayer brains are driven by ArtificialPlayer's shared
+        // scheduler so its configured/auto-tuned interval controls real work.
+        // Standalone AI Players-style entities keep the component-owned runner.
         this.processInterval = 1;
-        this._runner = system.runTimeout(() => this._preProcess(), this.processInterval);
+        this._runner = this.controller
+            ? null
+            : system.runTimeout(() => this._preProcess(), this.processInterval);
     }
 
     _subscribeAfterEvent(eventName, callback) {
@@ -138,16 +141,20 @@ export class PlayerBrainComponent extends StateComponent {
         } catch (error) {
             console.warn(`[PlayerBrainComponent] ${error}`);
         }
-        if (!this._dead) {
+        if (!this._dead && !this.controller) {
             this._runner = system.runTimeout(() => this._preProcess(), this.processInterval);
         }
     }
 
     process() {
-        if (!this.entity?.isValid || this.isPaused) return;
+        if (!this.isRunning || !this.root || !this.entity?.isValid || this.isPaused) return;
+        // Match StateComponent.tick(): reset re-entrant state guards before
+        // advancing the tree, regardless of which scheduler invoked process().
+        this.isEnterBlocked = false;
+        this.enterDepth = 0;
         this.featureScanner?.tick();
         this.context?.tick?.();
-        this.root?.activeTick();
+        this.root.activeTick();
         this.ticks++;
         this.lastError = null;
         if (this.debugOverlay) this.updateDebugOverlay();

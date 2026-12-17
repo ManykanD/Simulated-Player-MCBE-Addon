@@ -12,6 +12,7 @@ export class BedHelper {
     /** Every bed block the game has, including the straw bed this pack can craft. */
     static get bedTypes() {
         return [
+            "minecraft:bed",
             "minecraft:white_bed", "minecraft:orange_bed", "minecraft:magenta_bed", "minecraft:light_blue_bed",
             "minecraft:yellow_bed", "minecraft:lime_bed", "minecraft:pink_bed", "minecraft:gray_bed",
             "minecraft:light_gray_bed", "minecraft:cyan_bed", "minecraft:purple_bed", "minecraft:blue_bed",
@@ -24,19 +25,30 @@ export class BedHelper {
         return typeof typeId === "string" && this.bedTypes.includes(typeId);
     }
 
-    /** Resolve either clicked bed half to the head half used by the home marker. */
+    /** Resolve the clicked bed half to the head half using the bed's facing state. */
     static getBedHeadBlock(block) {
         if (!this.isBedType(block?.typeId)) return null;
         try {
             if (block.permutation.getState("head_piece_bit") === true) return block;
-            const { x, y, z } = block.location;
-            for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-                const candidate = block.dimension.getBlock({ x: x + dx, y, z: z + dz });
-                if (candidate?.typeId === block.typeId &&
-                    candidate.permutation.getState("head_piece_bit") === true) return candidate;
-            }
-        } catch {}
-        return null;
+            const direction = block.permutation.getState("direction");
+            const offsets = {
+                0: [0, 1],  // south
+                1: [-1, 0], // west
+                2: [0, -1], // north
+                3: [1, 0]   // east
+            };
+            const offset = offsets[direction];
+            if (!offset) return null;
+            const candidate = block.dimension.getBlock({
+                x: block.location.x + offset[0],
+                y: block.location.y,
+                z: block.location.z + offset[1]
+            });
+            return candidate?.typeId === block.typeId &&
+                candidate.permutation.getState("head_piece_bit") === true ? candidate : null;
+        } catch {
+            return null;
+        }
     }
 
     /** Night is when a bed is worth walking to. */

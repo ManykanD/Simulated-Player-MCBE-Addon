@@ -23,7 +23,7 @@ export function setHome(ownerId, location, dimension) {
     clearHome();
     const markerLocation = {
         x: Math.floor(location.x) + 0.5,
-        y: Math.floor(location.y),
+        y: Math.floor(location.y) + 0.5,
         z: Math.floor(location.z) + 0.5
     };
     const marker = dimension.spawnEntity(HOME_MARKER_TYPE, markerLocation);

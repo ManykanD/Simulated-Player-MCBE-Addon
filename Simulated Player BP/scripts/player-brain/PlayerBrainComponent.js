@@ -147,10 +147,14 @@ export class PlayerBrainComponent extends StateComponent {
     }
 
     process() {
-        if (!this.entity?.isValid || this.isPaused) return;
+        if (!this.isRunning || !this.root || !this.entity?.isValid || this.isPaused) return;
+        // Match StateComponent.tick(): reset re-entrant state guards before
+        // advancing the tree, regardless of which scheduler invoked process().
+        this.isEnterBlocked = false;
+        this.enterDepth = 0;
         this.featureScanner?.tick();
         this.context?.tick?.();
-        this.root?.activeTick();
+        this.root.activeTick();
         this.ticks++;
         this.lastError = null;
         if (this.debugOverlay) this.updateDebugOverlay();

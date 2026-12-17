@@ -8,7 +8,7 @@ import { ExitType } from "../../state-skeleton/Types.js";
 import { ThrowItemProcedure } from "./ThrowItemProcedure.js";
 
 const registry = [PickupItemsStep, ThrowItemProcedure];
-const IGNORED_ITEM_TAGS = ["spui:thrown", "spui:clutter", "simulated:thrown", "simulated:clutter"];
+const IGNORED_ITEM_TAGS = ["spui:thrown", "spui:clutter"];
 
 export class TryPickupItemsProcedure extends Procedure {
     setDistanceType(type) {
@@ -62,7 +62,7 @@ export class TryPickupItemsProcedure extends Procedure {
         const virtualInventory = VirtualInventoryComponent.get(entity);
         if (!entity?.isValid || !entity.dimension || !virtualInventory) return;
 
-        const ownerTags = [`spui:owner.${entity.nameTag}`, `simulated:owner.${entity.nameTag}`];
+        const ownerTags = [`spui:owner.${entity.nameTag}`];
         let nearbyItems;
         try {
             nearbyItems = entity.dimension.getEntities({

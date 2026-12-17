@@ -1,4 +1,4 @@
-import Composite from '../StateSkeleton/States/Composite.js';
+import Composite from '../state-skeleton/states/Composite.js';
 
 /**
  * A routine is an ordered list of steps (or nested routines).
@@ -14,7 +14,7 @@ import Composite from '../StateSkeleton/States/Composite.js';
 export class Routine extends Composite {
 
     /**
-     * @param {import('../StateSkeleton/EntityContext.js').EntityContext} context
+     * @param {import('../state-skeleton/EntityContext.js').EntityContext} context
      * @param {string} [parentAddress]
      */
     constructor(context, parentAddress) {

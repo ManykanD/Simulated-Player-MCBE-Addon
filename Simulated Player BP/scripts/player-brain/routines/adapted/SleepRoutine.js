@@ -1,10 +1,10 @@
-import { PathToNodeProcedure } from "../../Procedures/PathToNodeProcedure.js";
-import { PlaceBlockStep } from "../../Steps/PlaceBlockStep.js";
-import { SleepInBedStep } from "../../Steps/SleepInBedStep.js";
+import { PathToNodeProcedure } from "../../procedures/PathToNodeProcedure.js";
+import { PlaceBlockStep } from "../../steps/PlaceBlockStep.js";
+import { SleepInBedStep } from "../../steps/SleepInBedStep.js";
 import { Routine } from "../../Routine.js";
 import { BlockPermutation } from "@minecraft/server";
 import BedHelper from "../../../helpers/BedHelper.js";
-import V3 from "../../../helpers/Vectors/V3.js";
+import V3 from "../../../helpers/vectors/V3.js";
 
 /** Night outranks wandering, gathering and building. */
 const NIGHT_SCORE = 9;

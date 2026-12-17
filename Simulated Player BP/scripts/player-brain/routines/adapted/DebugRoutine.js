@@ -1,4 +1,4 @@
-import DebugRoutineData from "../../../data/PlayerBrain/Routines/DebugRoutineData.js";
+import DebugRoutineData from "../../../data/player-brain/routines/DebugRoutineData.js";
 import { Routine } from "../../Routine.js";
 const registry = [];
 export class DebugRoutine extends Routine {

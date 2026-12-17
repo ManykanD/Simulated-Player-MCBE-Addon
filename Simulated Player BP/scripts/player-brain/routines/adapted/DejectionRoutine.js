@@ -1,7 +1,7 @@
-import { StareAtPlayerStep } from "../../Steps/StareAtPlayerStep.js";
-import { WanderStep } from "../../Steps/WanderStep.js";
-import DejectionRoutineData from "../../../data/PlayerBrain/Routines/DejectionRoutineData.js";
-import DejectionComponent from "../../../MobComponents/Components/DejectionComponent.js";
+import { StareAtPlayerStep } from "../../steps/StareAtPlayerStep.js";
+import { WanderStep } from "../../steps/WanderStep.js";
+import DejectionRoutineData from "../../../data/player-brain/routines/DejectionRoutineData.js";
+import DejectionComponent from "../../../mob-components/components/DejectionComponent.js";
 import { Routine } from "../../Routine.js";
 const registry = [
     StareAtPlayerStep,

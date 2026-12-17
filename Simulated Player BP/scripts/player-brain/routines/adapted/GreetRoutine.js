@@ -1,9 +1,9 @@
-import { NearestPlayerInLineOfSightVar } from "../../Context/NearestPlayerInLineOfSightVar.js";
+import { NearestPlayerInLineOfSightVar } from "../../context/NearestPlayerInLineOfSightVar.js";
 import { EntityStore } from "../../../store/EntityStore.js";
-import { NearestPlayerVar } from "../../Context/NearestPlayerVar.js";
-import { PathToPlayerProcedure } from "../../Procedures/PathToPlayerProcedure.js";
-import { EmoteStep } from "../../Steps/EmoteStep.js";
-import GreetRoutineData from "../../../data/PlayerBrain/Routines/GreetRoutineData.js";
+import { NearestPlayerVar } from "../../context/NearestPlayerVar.js";
+import { PathToPlayerProcedure } from "../../procedures/PathToPlayerProcedure.js";
+import { EmoteStep } from "../../steps/EmoteStep.js";
+import GreetRoutineData from "../../../data/player-brain/routines/GreetRoutineData.js";
 import { Routine } from "../../Routine.js";
 const registry = [
     EmoteStep,

@@ -1,9 +1,9 @@
 import { ItemStack } from "@minecraft/server";
-import { HealthVar } from "../../Context/HealthVar.js";
-import { HungerVar } from "../../Context/HungerVar.js";
-import { SwapToItemProcedure } from "../../Procedures/SwapToItemProcedure.js";
-import { EatStep } from "../../Steps/EatStep.js";
-import EatRoutineData from "../../../data/PlayerBrain/Routines/EatRoutineData.js";
+import { HealthVar } from "../../context/HealthVar.js";
+import { HungerVar } from "../../context/HungerVar.js";
+import { SwapToItemProcedure } from "../../procedures/SwapToItemProcedure.js";
+import { EatStep } from "../../steps/EatStep.js";
+import EatRoutineData from "../../../data/player-brain/routines/EatRoutineData.js";
 import { InventoryData } from "../../../data/InventoryData.js";
 import InventoryHelper from "../../../inventory/InventoryHelper.js";
 import VirtualInventoryComponent from "../../../inventory/VirtualInventoryComponent.js";

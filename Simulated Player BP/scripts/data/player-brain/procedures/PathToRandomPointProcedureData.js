@@ -1,4 +1,4 @@
-import Volume from "../../../helpers/Vectors/Volume.js";
+import Volume from "../../../helpers/vectors/Volume.js";
 class PathToRandomPointProcedureData {
 }
 PathToRandomPointProcedureData.Priority = 0;

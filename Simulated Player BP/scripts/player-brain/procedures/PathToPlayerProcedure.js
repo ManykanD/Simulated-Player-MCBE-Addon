@@ -1,5 +1,5 @@
-import { NearestPlayerIsRidingVar } from "../Context/NearestPlayerIsRidingVar.js";
-import PathToPlayerProcedureData from "../../data/player-brain/Procedures/PathToPlayerProcedureData.js";
+import { NearestPlayerIsRidingVar } from "../context/NearestPlayerIsRidingVar.js";
+import PathToPlayerProcedureData from "../../data/player-brain/procedures/PathToPlayerProcedureData.js";
 import V3 from "../../helpers/vectors/V3.js";
 import { Procedure } from "../Procedure.js";
 import { ExitType } from "../../state-skeleton/Types.js";

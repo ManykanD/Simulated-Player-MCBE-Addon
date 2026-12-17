@@ -2,8 +2,8 @@ import { world } from "@minecraft/server";
 import { system } from "@minecraft/server";
 import FeatureCacheData from "../data/FeatureCacheData.js";
 import FeatureCache from "./FeatureCache.js";
-import V3 from "../helpers/Vectors/V3.js";
-import { MobComponentPlayer } from "../MobComponents/AbstractMobComponent.js";
+import V3 from "../helpers/vectors/V3.js";
+import { MobComponentPlayer } from "../mob-components/AbstractMobComponent.js";
 class FeatureCacheComponent extends MobComponentPlayer {
     process() {
         if (!this.entity.isValid) return;

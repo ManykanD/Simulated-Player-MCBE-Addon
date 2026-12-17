@@ -8,7 +8,7 @@ function isChestOpen(chest) {
     }
 }
 
-import DepositItemStepData from "../../data/PlayerBrain/Steps/DepositItemStepData.js";
+import DepositItemStepData from "../../data/player-brain/steps/DepositItemStepData.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";
 import { Step } from "../Step.js";
 import { PlayerActions } from "./PlayerActions.js";

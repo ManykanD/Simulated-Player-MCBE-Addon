@@ -10,9 +10,9 @@ import { harvest as harvestPersonaPieces, randomSkinData, randomHairAndEyeSkinDa
 import { getCraftable, craft, canCraft } from '../helpers/Recipe.js';
 import EnemyData from '../data/EnemyData.js';
 import { PlayerBrainComponent } from '../player-brain/PlayerBrainComponent.js';
-import { sortInventory as sortContainer } from '../player-brain/Steps/helpers.js';
+import { sortInventory as sortContainer } from '../player-brain/steps/helpers.js';
 import BedHelper from '../helpers/BedHelper.js';
-import { getHome } from '../player-brain/Support/Simulated/HomeMarker.js';
+import { getHome } from '../player-brain/support/simulated/HomeMarker.js';
 
 // NOTE: only runtime values are imported above. Interfaces (Vector3, RGB, DimensionLocation,
 // PlayerSkinData, PlayerPersonaPiece...) have no runtime export, so they are referenced as JSDoc types only.

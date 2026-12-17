@@ -1,6 +1,6 @@
 import { GameMode, TicksPerSecond } from "@minecraft/server";
-import V3 from "../../helpers/Vectors/V3.js";
-import EntityContextVar from "../../StateSkeleton/EntityContextVar.js";
+import V3 from "../../helpers/vectors/V3.js";
+import EntityContextVar from "../../state-skeleton/EntityContextVar.js";
 import { LocationVar } from "./LocationVar.js";
 export class NearestPlayerVar extends EntityContextVar {
     computeValue() {

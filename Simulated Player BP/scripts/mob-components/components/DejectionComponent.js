@@ -1,8 +1,8 @@
 import { system } from "@minecraft/server";
-import { GoLoggingProcedure } from "../../PlayerBrain/Procedures/GoLoggingProcedure.js";
-import { GoMiningProcedure } from "../../PlayerBrain/Procedures/GoMiningProcedure.js";
-import { AcknowledgeRoutine } from "../../PlayerBrain/Routines/adapted/AcknowledgeRoutine.js";
-import DejectionRoutineData from "../../data/PlayerBrain/Routines/DejectionRoutineData.js";
+import { GoLoggingProcedure } from "../../player-brain/procedures/GoLoggingProcedure.js";
+import { GoMiningProcedure } from "../../player-brain/procedures/GoMiningProcedure.js";
+import { AcknowledgeRoutine } from "../../player-brain/routines/adapted/AcknowledgeRoutine.js";
+import DejectionRoutineData from "../../data/player-brain/routines/DejectionRoutineData.js";
 import EnemyData from "../../data/EnemyData.js";
 import AbstractMobComponent from "../AbstractMobComponent.js";
 import { EntityStore } from "../../store/EntityStore.js";

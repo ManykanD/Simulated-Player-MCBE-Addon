@@ -1,6 +1,6 @@
 import { system, TicksPerSecond } from "@minecraft/server";
 import BlockMiningData from "../../data/BlockMiningData.js";
-import V3 from "../../helpers/Vectors/V3.js";
+import V3 from "../../helpers/vectors/V3.js";
 import AbstractMobComponent from "../AbstractMobComponent.js";
 import BlockUtils from "../../utils/BlockUtils.js";
 class BlockBreakerComponent extends AbstractMobComponent {

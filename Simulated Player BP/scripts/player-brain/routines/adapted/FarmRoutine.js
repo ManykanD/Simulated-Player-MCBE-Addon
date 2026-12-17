@@ -1,6 +1,6 @@
 import { system } from "@minecraft/server";
-import FarmRoutineData from "../../../data/player-brain/Routines/FarmRoutineData.js";
-import { FarmProcedure } from "../../Procedures/FarmProcedure.js";
+import FarmRoutineData from "../../../data/player-brain/routines/FarmRoutineData.js";
+import { FarmProcedure } from "../../procedures/FarmProcedure.js";
 import { Routine } from "../../Routine.js";
 
 const registry = [FarmProcedure];

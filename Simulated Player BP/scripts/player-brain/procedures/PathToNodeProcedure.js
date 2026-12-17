@@ -1,5 +1,5 @@
-import { LocationVar } from "../Context/LocationVar.js";
-import PathToNodeProcedureData from "../../data/player-brain/Procedures/PathToNodeProcedureData.js";
+import { LocationVar } from "../context/LocationVar.js";
+import PathToNodeProcedureData from "../../data/player-brain/procedures/PathToNodeProcedureData.js";
 import V2 from "../../helpers/vectors/V2.js";
 import V3 from "../../helpers/vectors/V3.js";
 import Volume from "../../helpers/vectors/Volume.js";

@@ -1,7 +1,7 @@
 import { BlockPermutation, ItemStack } from "@minecraft/server";
-import { LocationVar } from "../Context/LocationVar.js";
-import { PillarBlockLocationsVar } from "../Context/PillarBlockLocationsVar.js";
-import RecoverPathProcedureData from "../../data/player-brain/Procedures/RecoverPathProcedureData.js";
+import { LocationVar } from "../context/LocationVar.js";
+import { PillarBlockLocationsVar } from "../context/PillarBlockLocationsVar.js";
+import RecoverPathProcedureData from "../../data/player-brain/procedures/RecoverPathProcedureData.js";
 import V3 from "../../helpers/vectors/V3.js";
 import InventoryHelper from "../../inventory/InventoryHelper.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";
@@ -11,7 +11,7 @@ import BlockUtils from "../../utils/BlockUtils.js";
 import { BuildBlockProcedure } from "./BuildBlockProcedure.js";
 import { MineBlockProcedure } from "./MineBlockProcedure.js";
 import { SwapToItemProcedure } from "./SwapToItemProcedure.js";
-import { PlayerActions } from "../Steps/PlayerActions.js";
+import { PlayerActions } from "../steps/PlayerActions.js";
 const registry = [
     MineBlockProcedure,
     BuildBlockProcedure

@@ -1,5 +1,5 @@
 import { ItemStack } from "@minecraft/server";
-import CraftStepData from "../../data/PlayerBrain/Steps/CraftStepData.js";
+import CraftStepData from "../../data/player-brain/steps/CraftStepData.js";
 import CraftingHelper from "../../helpers/CraftingHelper.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";
 import { Step } from "../Step.js";

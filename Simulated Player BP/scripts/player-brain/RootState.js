@@ -1,20 +1,20 @@
 import { system } from "@minecraft/server";
 import UtilitySelectorState from "../state-skeleton/states/UtilitySelectorState.js";
-import { AcknowledgeRoutine } from "./Routines/adapted/AcknowledgeRoutine.js";
-import { CombatRoutine } from "./Routines/adapted/CombatRoutine.js";
-import { CoopRoutine } from "./Routines/adapted/CoopRoutine.js";
-import { DebugRoutine } from "./Routines/adapted/DebugRoutine.js";
-import { DeclutterRoutine } from "./Routines/adapted/DeclutterRoutine.js";
-import { DejectionRoutine } from "./Routines/adapted/DejectionRoutine.js";
-import { EatRoutine } from "./Routines/adapted/EatRoutine.js";
-import { EquipArmorRoutine } from "./Routines/adapted/EquipArmorRoutine.js";
-import { FarmRoutine } from "./Routines/adapted/FarmRoutine.js";
-import { GreetRoutine } from "./Routines/adapted/GreetRoutine.js";
-import { HuntRoutine } from "./Routines/adapted/HuntRoutine.js";
-import { PassiveRoutine } from "./Routines/adapted/PassiveRoutine.js";
-import { PickupRoutine } from "./Routines/adapted/PickupRoutine.js";
-import { SleepRoutine } from "./Routines/adapted/SleepRoutine.js";
-import { TorchRoutine } from "./Routines/adapted/TorchRoutine.js";
+import { AcknowledgeRoutine } from "./routines/adapted/AcknowledgeRoutine.js";
+import { CombatRoutine } from "./routines/adapted/CombatRoutine.js";
+import { CoopRoutine } from "./routines/adapted/CoopRoutine.js";
+import { DebugRoutine } from "./routines/adapted/DebugRoutine.js";
+import { DeclutterRoutine } from "./routines/adapted/DeclutterRoutine.js";
+import { DejectionRoutine } from "./routines/adapted/DejectionRoutine.js";
+import { EatRoutine } from "./routines/adapted/EatRoutine.js";
+import { EquipArmorRoutine } from "./routines/adapted/EquipArmorRoutine.js";
+import { FarmRoutine } from "./routines/adapted/FarmRoutine.js";
+import { GreetRoutine } from "./routines/adapted/GreetRoutine.js";
+import { HuntRoutine } from "./routines/adapted/HuntRoutine.js";
+import { PassiveRoutine } from "./routines/adapted/PassiveRoutine.js";
+import { PickupRoutine } from "./routines/adapted/PickupRoutine.js";
+import { SleepRoutine } from "./routines/adapted/SleepRoutine.js";
+import { TorchRoutine } from "./routines/adapted/TorchRoutine.js";
 
 /**
  * The brain. Same shape as AI Players' RootState: a utility selector over the

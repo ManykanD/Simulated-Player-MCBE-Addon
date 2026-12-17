@@ -1,7 +1,7 @@
 import { TicksPerSecond } from "@minecraft/server";
 import SPBData from "../../data/SPBData.js";
-import V3 from "../../helpers/Vectors/V3.js";
-import EntityContextVar from "../../StateSkeleton/EntityContextVar.js";
+import V3 from "../../helpers/vectors/V3.js";
+import EntityContextVar from "../../state-skeleton/EntityContextVar.js";
 import BlockUtils from "../../utils/BlockUtils.js";
 import { NearestHomeVar } from "./NearestHomeVar.js";
 export class ChestsInNearestHomeVar extends EntityContextVar {

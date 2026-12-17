@@ -1,6 +1,6 @@
 import { system, TicksPerSecond } from "@minecraft/server";
-import { ProgressAgesProcedure } from "../../Procedures/ProgressAgesProcedure.js";
-import PassiveRoutineData from "../../../data/PlayerBrain/Routines/PassiveRoutineData.js";
+import { ProgressAgesProcedure } from "../../procedures/ProgressAgesProcedure.js";
+import PassiveRoutineData from "../../../data/player-brain/routines/PassiveRoutineData.js";
 import { Routine } from "../../Routine.js";
 const registry = [
     ProgressAgesProcedure

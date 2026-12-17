@@ -1,9 +1,9 @@
 import { EntityRideableComponent, EntityRidingComponent, TicksPerSecond } from "@minecraft/server";
-import { CurrentTargetVar } from "../../PlayerBrain/Context/CurrentTargetVar.js";
-import { LocationVar } from "../../PlayerBrain/Context/LocationVar.js";
-import { WaterSurfaceLevelVar } from "../../PlayerBrain/Context/WaterSurfaceLevelVar.js";
+import { CurrentTargetVar } from "../../player-brain/context/CurrentTargetVar.js";
+import { LocationVar } from "../../player-brain/context/LocationVar.js";
+import { WaterSurfaceLevelVar } from "../../player-brain/context/WaterSurfaceLevelVar.js";
 import SPBData from "../../data/SPBData.js";
-import V3 from "../../helpers/Vectors/V3.js";
+import V3 from "../../helpers/vectors/V3.js";
 import AbstractMobComponent from "../AbstractMobComponent.js";
 import { MathUtil } from "../../utils/MathUtil.js";
 class MovementComponent extends AbstractMobComponent {

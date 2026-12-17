@@ -1,10 +1,10 @@
 import CraftingHelper from "../../helpers/CraftingHelper.js";
 import V3 from "../../helpers/vectors/V3.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";
-import FarmRoutineData from "../../data/player-brain/Routines/FarmRoutineData.js";
+import FarmRoutineData from "../../data/player-brain/routines/FarmRoutineData.js";
 import BlockUtils from "../../utils/BlockUtils.js";
 import { Procedure } from "../Procedure.js";
-import { PlayerActions } from "../Steps/PlayerActions.js";
+import { PlayerActions } from "../steps/PlayerActions.js";
 import { CraftItemsProcedure } from "./CraftItemsProcedure.js";
 import { MineBlockProcedure } from "./MineBlockProcedure.js";
 import { PathToNodeProcedure } from "./PathToNodeProcedure.js";

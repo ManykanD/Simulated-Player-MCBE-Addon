@@ -1,8 +1,8 @@
 import { system } from "@minecraft/server";
-import { LocationVar } from "../../PlayerBrain/Context/LocationVar.js";
-import { NearestPlayerVar } from "../../PlayerBrain/Context/NearestPlayerVar.js";
+import { LocationVar } from "../../player-brain/context/LocationVar.js";
+import { NearestPlayerVar } from "../../player-brain/context/NearestPlayerVar.js";
 import SPBData from "../../data/SPBData.js";
-import V3 from "../../helpers/Vectors/V3.js";
+import V3 from "../../helpers/vectors/V3.js";
 import AbstractMobComponent from "../AbstractMobComponent.js";
 class CollisionComponent extends AbstractMobComponent {
     process() {

@@ -1,8 +1,8 @@
 import { TicksPerSecond } from "@minecraft/server";
 import SPBData from "../../data/SPBData.js";
-import HuntRoutineData from "../../data/PlayerBrain/Routines/HuntRoutineData.js";
-import V3 from "../../helpers/Vectors/V3.js";
-import EntityContextVar from "../../StateSkeleton/EntityContextVar.js";
+import HuntRoutineData from "../../data/player-brain/routines/HuntRoutineData.js";
+import V3 from "../../helpers/vectors/V3.js";
+import EntityContextVar from "../../state-skeleton/EntityContextVar.js";
 import { LocationVar } from "./LocationVar.js";
 import { NearbyAnimalsVar } from "./NearbyAnimalsVar.js";
 import { EntityUtil } from "../../utils/EntityUtil.js";

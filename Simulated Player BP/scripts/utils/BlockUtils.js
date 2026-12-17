@@ -4,7 +4,7 @@ import BlockHardnessData from "../data/BlockHardnessData.js";
 import BlockMiningData from "../data/BlockMiningData.js";
 import BlockPlacementData from "../data/BlockPlacementData.js";
 import { InventoryData } from "../data/InventoryData.js";
-import V3 from "../helpers/Vectors/V3.js";
+import V3 from "../helpers/vectors/V3.js";
 class BlockUtils {
     /**
      * Checks if a block is visible from a certain point.

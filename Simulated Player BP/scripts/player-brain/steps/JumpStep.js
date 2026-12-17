@@ -1,5 +1,5 @@
 import { system } from "@minecraft/server";
-import JumpStepData from "../../data/player-brain/Steps/JumpStepData.js";
+import JumpStepData from "../../data/player-brain/steps/JumpStepData.js";
 import V3 from "../../helpers/vectors/V3.js";
 import { Step } from "../Step.js";
 import { ExitType } from "../../state-skeleton/Types.js";

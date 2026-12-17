@@ -1,5 +1,5 @@
-import { ThrowItemProcedure } from "../../Procedures/ThrowItemProcedure.js";
-import DeclutterRoutineData from "../../../data/PlayerBrain/Routines/DeclutterRoutineData.js";
+import { ThrowItemProcedure } from "../../procedures/ThrowItemProcedure.js";
+import DeclutterRoutineData from "../../../data/player-brain/routines/DeclutterRoutineData.js";
 import { InventoryData } from "../../../data/InventoryData.js";
 import InventoryHelper from "../../../inventory/InventoryHelper.js";
 import VirtualInventoryComponent from "../../../inventory/VirtualInventoryComponent.js";

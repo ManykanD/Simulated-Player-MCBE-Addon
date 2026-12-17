@@ -1,1 +1,1 @@
-export { PathNode, createPathNode } from "./Simulated/PathNode.js";
+export { PathNode, createPathNode } from "./simulated/PathNode.js";

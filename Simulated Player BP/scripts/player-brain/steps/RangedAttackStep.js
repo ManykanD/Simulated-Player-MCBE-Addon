@@ -1,5 +1,5 @@
 import { system } from "@minecraft/server";
-import RangedAttackStepData from "../../data/player-brain/Steps/RangedAttackStepData.js";
+import RangedAttackStepData from "../../data/player-brain/steps/RangedAttackStepData.js";
 import { Step } from "../Step.js";
 import { PlayerActions } from "./PlayerActions.js";
 

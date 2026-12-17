@@ -1,6 +1,6 @@
 import { TicksPerSecond } from "@minecraft/server";
-import V3 from "../../../helpers/Vectors/V3.js";
-import Volume from "../../../helpers/Vectors/Volume.js";
+import V3 from "../../../helpers/vectors/V3.js";
+import Volume from "../../../helpers/vectors/Volume.js";
 class GoLoggingProcedureData {
 }
 GoLoggingProcedureData.Priority = 0;

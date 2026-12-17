@@ -1,6 +1,6 @@
 import { ItemStack } from "@minecraft/server";
-import { ThrowItemStep } from "../Steps/ThrowItemStep.js";
-import ThrowItemProcedureData from "../../data/player-brain/Procedures/ThrowItemProcedureData.js";
+import { ThrowItemStep } from "../steps/ThrowItemStep.js";
+import ThrowItemProcedureData from "../../data/player-brain/procedures/ThrowItemProcedureData.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";
 import { Procedure } from "../Procedure.js";
 import { SwapToItemProcedure } from "./SwapToItemProcedure.js";

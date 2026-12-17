@@ -1,6 +1,6 @@
 import { TicksPerSecond } from "@minecraft/server";
 import SPBData from "../../data/SPBData.js";
-import EntityContextVar from "../../StateSkeleton/EntityContextVar.js";
+import EntityContextVar from "../../state-skeleton/EntityContextVar.js";
 import { NearestPlayerVar } from "./NearestPlayerVar.js";
 import { EntityUtil } from "../../utils/EntityUtil.js";
 export class NearestPlayerInLineOfSightVar extends EntityContextVar {

@@ -1,6 +1,6 @@
 import { TicksPerSecond } from "@minecraft/server";
-import PickupRoutineData from "../../data/PlayerBrain/Routines/PickupRoutineData.js";
-import EntityContextVar from "../../StateSkeleton/EntityContextVar.js";
+import PickupRoutineData from "../../data/player-brain/routines/PickupRoutineData.js";
+import EntityContextVar from "../../state-skeleton/EntityContextVar.js";
 export class NearbyOwnedItemsVar extends EntityContextVar {
     computeValue() {
         const ownerTag = `simulated:owner.${this.entity.nameTag}`;

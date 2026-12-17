@@ -1,5 +1,5 @@
 import XPHopperData from "../../data/XPHopperData.js";
-import V3 from "../../helpers/Vectors/V3.js";
+import V3 from "../../helpers/vectors/V3.js";
 import AbstractMobComponent from "../AbstractMobComponent.js";
 import AsyncUtils from "../../utils/AsyncUtils.js";
 import { MathUtil } from "../../utils/MathUtil.js";

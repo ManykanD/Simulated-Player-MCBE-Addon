@@ -1,5 +1,5 @@
-import V3 from "../../helpers/Vectors/V3.js";
-import EntityContextVar from "../../StateSkeleton/EntityContextVar.js";
+import V3 from "../../helpers/vectors/V3.js";
+import EntityContextVar from "../../state-skeleton/EntityContextVar.js";
 export class LocationVar extends EntityContextVar {
     computeValue() {
         return V3.fromEntity(this.entity);

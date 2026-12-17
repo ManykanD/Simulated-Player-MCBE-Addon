@@ -1,6 +1,6 @@
 import { TicksPerSecond } from "@minecraft/server";
-import { PickupItemsStep } from "../Steps/PickupItemsStep.js";
-import TryPickupItemsProcedureData from "../../data/player-brain/Procedures/TryPickupItemsProcedureData.js";
+import { PickupItemsStep } from "../steps/PickupItemsStep.js";
+import TryPickupItemsProcedureData from "../../data/player-brain/procedures/TryPickupItemsProcedureData.js";
 import InventoryHelper from "../../inventory/InventoryHelper.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";
 import { Procedure } from "../Procedure.js";

@@ -1,19 +1,19 @@
 import { system } from "@minecraft/server";
-import { NearestPlayerLastHitByEntity } from "../../Context/NearestPlayerLastHitByEntity.js";
+import { NearestPlayerLastHitByEntity } from "../../context/NearestPlayerLastHitByEntity.js";
 import { EntityStore } from "../../../store/EntityStore.js";
-import { NearestPlayerVar } from "../../Context/NearestPlayerVar.js";
-import { BoredProcedure } from "../../Procedures/BoredProcedure.js";
-import { GoLoggingProcedure } from "../../Procedures/GoLoggingProcedure.js";
-import { GoMiningProcedure } from "../../Procedures/GoMiningProcedure.js";
-import { MineBlocksProcedure } from "../../Procedures/MineBlocksProcedure.js";
-import { PathToPlayerProcedure } from "../../Procedures/PathToPlayerProcedure.js";
-import { ProgressAgesProcedure } from "../../Procedures/ProgressAgesProcedure.js";
-import { UseTablesProcedure } from "../../Procedures/UseTablesProcedure.js";
-import CoopRoutineData from "../../../data/PlayerBrain/Routines/CoopRoutineData.js";
+import { NearestPlayerVar } from "../../context/NearestPlayerVar.js";
+import { BoredProcedure } from "../../procedures/BoredProcedure.js";
+import { GoLoggingProcedure } from "../../procedures/GoLoggingProcedure.js";
+import { GoMiningProcedure } from "../../procedures/GoMiningProcedure.js";
+import { MineBlocksProcedure } from "../../procedures/MineBlocksProcedure.js";
+import { PathToPlayerProcedure } from "../../procedures/PathToPlayerProcedure.js";
+import { ProgressAgesProcedure } from "../../procedures/ProgressAgesProcedure.js";
+import { UseTablesProcedure } from "../../procedures/UseTablesProcedure.js";
+import CoopRoutineData from "../../../data/player-brain/routines/CoopRoutineData.js";
 import FeatureCacheData from "../../../data/FeatureCacheData.js";
 import InventoryHelper from "../../../inventory/InventoryHelper.js";
 import { Routine } from "../../Routine.js";
-import { ExitType } from "../../../StateSkeleton/Types.js";
+import { ExitType } from "../../../state-skeleton/Types.js";
 const registry = [
     PathToPlayerProcedure,
     GoMiningProcedure,

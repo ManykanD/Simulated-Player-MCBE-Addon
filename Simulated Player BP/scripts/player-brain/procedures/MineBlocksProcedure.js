@@ -1,6 +1,6 @@
-import MineBlocksProcedureData from "../../data/player-brain/Procedures/MineBlocksProcedureData.js";
+import MineBlocksProcedureData from "../../data/player-brain/procedures/MineBlocksProcedureData.js";
 import { Procedure } from "../Procedure.js";
-import { LocationVar } from "../Context/LocationVar.js";
+import { LocationVar } from "../context/LocationVar.js";
 import SPBData from "../../data/SPBData.js";
 import FeatureCacheData from "../../data/FeatureCacheData.js";
 import MiningHelper from "../../helpers/MiningHelper.js";

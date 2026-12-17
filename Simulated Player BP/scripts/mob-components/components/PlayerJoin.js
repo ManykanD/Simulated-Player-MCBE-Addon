@@ -1,5 +1,5 @@
 import { ItemStack } from "@minecraft/server";
-import V3 from "../../helpers/Vectors/V3.js";
+import V3 from "../../helpers/vectors/V3.js";
 import { MobComponentPlayer } from "../AbstractMobComponent.js";
 import { CustomEvents } from "../../utils/CustomEvents.js";
 import { EntityStore } from "../../store/EntityStore.js";

@@ -1,7 +1,7 @@
 import { EquipmentSlot } from "@minecraft/server";
-import { SwapToItemProcedure } from "../../Procedures/SwapToItemProcedure.js";
-import { EquipItemStep } from "../../Steps/EquipItemStep.js";
-import EquipArmorRoutineData from "../../../data/PlayerBrain/Routines/EquipArmorRoutineData.js";
+import { SwapToItemProcedure } from "../../procedures/SwapToItemProcedure.js";
+import { EquipItemStep } from "../../steps/EquipItemStep.js";
+import EquipArmorRoutineData from "../../../data/player-brain/routines/EquipArmorRoutineData.js";
 import { InventoryData } from "../../../data/InventoryData.js";
 import InventoryHelper from "../../../inventory/InventoryHelper.js";
 import VirtualEquipmentComponent from "../../../inventory/VirtualEquipmentComponent.js";

@@ -1,6 +1,6 @@
-import { PathToNodeProcedure } from "../../Procedures/PathToNodeProcedure.js";
-import { PlaceBlockStep } from "../../Steps/PlaceBlockStep.js";
-import { SleepInBedStep } from "../../Steps/SleepInBedStep.js";
+import { PathToNodeProcedure } from "../../procedures/PathToNodeProcedure.js";
+import { PlaceBlockStep } from "../../steps/PlaceBlockStep.js";
+import { SleepInBedStep } from "../../steps/SleepInBedStep.js";
 import { Routine } from "../../Routine.js";
 import { BlockPermutation } from "@minecraft/server";
 import BedHelper from "../../../helpers/BedHelper.js";

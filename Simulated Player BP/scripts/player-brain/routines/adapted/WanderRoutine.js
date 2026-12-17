@@ -1,8 +1,8 @@
 import { system } from "@minecraft/server";
 import { Routine } from "../../Routine.js";
-import { PathToRandomPointProcedure } from "../../Procedures/PathToRandomPointProcedure.js";
-import { NearestTreeFeatureVar } from "../../Context/nearest-feature/NearestTreeFeatureVar.js";
-import { LocationVar } from "../../Context/LocationVar.js";
+import { PathToRandomPointProcedure } from "../../procedures/PathToRandomPointProcedure.js";
+import { NearestTreeFeatureVar } from "../../context/nearest-feature/NearestTreeFeatureVar.js";
+import { LocationVar } from "../../context/LocationVar.js";
 import Volume from "../../../helpers/vectors/Volume.js";
 import V3 from "../../../helpers/vectors/V3.js";
 

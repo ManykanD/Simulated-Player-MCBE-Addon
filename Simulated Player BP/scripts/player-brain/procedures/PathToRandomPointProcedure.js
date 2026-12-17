@@ -1,6 +1,6 @@
 import { TicksPerSecond } from "@minecraft/server";
-import { LocationVar } from "../Context/LocationVar.js";
-import PathToRandomPointProcedureData from "../../data/player-brain/Procedures/PathToRandomPointProcedureData.js";
+import { LocationVar } from "../context/LocationVar.js";
+import PathToRandomPointProcedureData from "../../data/player-brain/procedures/PathToRandomPointProcedureData.js";
 import V3 from "../../helpers/vectors/V3.js";
 import { Procedure } from "../Procedure.js";
 import { PathToNodeProcedure } from "./PathToNodeProcedure.js";

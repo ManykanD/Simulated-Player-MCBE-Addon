@@ -12,7 +12,7 @@ const ATTACK_RANGE = 3.5;
 const ATTACK_INTERVAL = 12;
 const CHASE_REPATH_INTERVAL = 10;
 /** Types that are never hunted: pickups, projectiles, other bots' bodies, pathing nodes. */
-const IGNORED_TYPES = ["minecraft:item", "minecraft:xp_orb", "minecraft:player", "minecraft:arrow", "minecraft:area_effect_cloud", "minecraft:armor_stand", "minecraft:painting", "minecraft:iron_golem", "minecraft:snow_golem", "minecraft:villager_v2", "minecraft:villager", "minecraft:wandering_trader", "simulated:node"];
+const IGNORED_TYPES = ["minecraft:item", "minecraft:xp_orb", "minecraft:player", "minecraft:arrow", "minecraft:area_effect_cloud", "minecraft:armor_stand", "minecraft:painting", "minecraft:iron_golem", "minecraft:snow_golem", "minecraft:villager_v2", "minecraft:villager", "minecraft:wandering_trader", "spui:node"];
 
 export class HuntStep extends Step {
     onEnter() {

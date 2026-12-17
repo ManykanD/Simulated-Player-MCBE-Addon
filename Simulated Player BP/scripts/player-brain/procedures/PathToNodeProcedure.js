@@ -1,10 +1,10 @@
-import { LocationVar } from "../Context/LocationVar.js";
-import PathToNodeProcedureData from "../../data/PlayerBrain/Procedures/PathToNodeProcedureData.js";
-import V2 from "../../helpers/Vectors/V2.js";
-import V3 from "../../helpers/Vectors/V3.js";
-import Volume from "../../helpers/Vectors/Volume.js";
+import { LocationVar } from "../context/LocationVar.js";
+import PathToNodeProcedureData from "../../data/player-brain/procedures/PathToNodeProcedureData.js";
+import V2 from "../../helpers/vectors/V2.js";
+import V3 from "../../helpers/vectors/V3.js";
+import Volume from "../../helpers/vectors/Volume.js";
 import { Procedure } from "../Procedure.js";
-import { ExitType } from "../../StateSkeleton/Types.js";
+import { ExitType } from "../../state-skeleton/Types.js";
 import AsyncUtils from "../../utils/AsyncUtils.js";
 import BlockUtils from "../../utils/BlockUtils.js";
 import DirectionUtil from "../../utils/DirectionUtil.js";

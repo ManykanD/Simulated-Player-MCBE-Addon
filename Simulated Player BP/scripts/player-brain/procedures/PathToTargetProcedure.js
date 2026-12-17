@@ -1,10 +1,10 @@
 import { system } from "@minecraft/server";
-import { LocationVar } from "../Context/LocationVar.js";
+import { LocationVar } from "../context/LocationVar.js";
 import SPBData from "../../data/SPBData.js";
-import PathToTargetProcedureData from "../../data/PlayerBrain/Procedures/PathToTargetProcedureData.js";
-import V3 from "../../helpers/Vectors/V3.js";
+import PathToTargetProcedureData from "../../data/player-brain/procedures/PathToTargetProcedureData.js";
+import V3 from "../../helpers/vectors/V3.js";
 import { Procedure } from "../Procedure.js";
-import { NavigateToTargetStep } from "../Steps/NavigateToTargetStep.js";
+import { NavigateToTargetStep } from "../steps/NavigateToTargetStep.js";
 import { RecoverPathProcedure } from "./RecoverPathProcedure.js";
 import { EntityUtil } from "../../utils/EntityUtil.js";
 const registry = [NavigateToTargetStep, RecoverPathProcedure];

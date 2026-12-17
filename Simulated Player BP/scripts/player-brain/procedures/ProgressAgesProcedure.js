@@ -1,7 +1,7 @@
 import { ItemStack, system } from "@minecraft/server";
 import AgesData from "../../data/AgesData.js";
-import ProgressAgesProcedureData from "../../data/PlayerBrain/Procedures/ProgressAgesProcedureData.js";
-import GoMiningProcedureData from "../../data/PlayerBrain/Procedures/GoMiningProcedureData.js";
+import ProgressAgesProcedureData from "../../data/player-brain/procedures/ProgressAgesProcedureData.js";
+import GoMiningProcedureData from "../../data/player-brain/procedures/GoMiningProcedureData.js";
 import { InventoryData } from "../../data/InventoryData.js";
 import BedHelper from "../../helpers/BedHelper.js";
 import CraftingHelper from "../../helpers/CraftingHelper.js";

@@ -1,5 +1,5 @@
 import { Direction, ItemStack } from "@minecraft/server";
-import PlaceBlockStepData from "../../data/player-brain/Steps/PlaceBlockStepData.js";
+import PlaceBlockStepData from "../../data/player-brain/steps/PlaceBlockStepData.js";
 import V3 from "../../helpers/vectors/V3.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";
 import { Step } from "../Step.js";

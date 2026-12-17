@@ -25,6 +25,7 @@ import {
 
 const PROJECTOR_ENTITY = 'spui:inventory';
 const PROJECTOR_TAG = 'spui';
+const LEGACY_PROJECTOR_TAG = 'simulated';
 
 const RIDING_CANCEL_ANIMATION = 'animation.spui.player.riding.cancel';
 
@@ -510,7 +511,10 @@ function sweepOrphans() {
     for (const dim of DimensionTypes.getAll()) {
         let entities;
         try {
-            entities = world.getDimension(dim.typeId).getEntities({ type: PROJECTOR_ENTITY, tags: [PROJECTOR_TAG] });
+            entities = world.getDimension(dim.typeId).getEntities({ type: PROJECTOR_ENTITY }).filter((entity) => {
+                try { return entity.hasTag(PROJECTOR_TAG) || entity.hasTag(LEGACY_PROJECTOR_TAG); }
+                catch { return false; }
+            });
         } catch {
             continue;
         }

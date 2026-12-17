@@ -1,4 +1,4 @@
-import Composite from "./States/Composite.js";
+import Composite from "./states/Composite.js";
 class StateUtils {
     /**
      * Generates a Mermaid flowchart diagram for a state machine.

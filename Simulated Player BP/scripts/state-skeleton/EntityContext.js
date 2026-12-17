@@ -1,4 +1,4 @@
-import { getMobComponent } from "../PlayerBrain/Support/BrainComponents.js";
+import { getMobComponent } from "../player-brain/support/BrainComponents.js";
 import { StateComponent } from './StateComponent.js';
 import RotationHelper from "../helpers/RotationHelper.js";
 

@@ -2,7 +2,7 @@ import { world } from "@minecraft/server";
 import VirtualEquipmentComponent from "../../inventory/VirtualEquipmentComponent.js";
 import VirtualHotbarComponent from "../../inventory/VirtualHotbarComponent.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";
-import { MobComponentManager } from "../../MobComponents/MobComponentManager.js";
+import { MobComponentManager } from "../../mob-components/MobComponentManager.js";
 
 /**
  * Components the AI routines ask for via getMobComponent.

@@ -1,5 +1,5 @@
 import { system } from "@minecraft/server";
-import WanderStepData from "../../data/PlayerBrain/Steps/WanderStepData.js";
+import WanderStepData from "../../data/player-brain/steps/WanderStepData.js";
 import { isStandablePosition } from "../../utils/StandablePosition.js";
 import { Step } from "../Step.js";
 import { PlayerActions } from "./PlayerActions.js";

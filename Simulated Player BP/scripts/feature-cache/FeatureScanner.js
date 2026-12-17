@@ -1,7 +1,7 @@
 import { system, world } from "@minecraft/server";
 import FeatureCacheData from "../data/FeatureCacheData.js";
 import FeatureCache from "./FeatureCache.js";
-import V3 from "../helpers/Vectors/V3.js";
+import V3 from "../helpers/vectors/V3.js";
 
 /**
  * Keeps the shared feature cache warm around a simulated player.

@@ -1,5 +1,5 @@
 import { TicksPerSecond } from "@minecraft/server";
-import EntityContextVar from "../../StateSkeleton/EntityContextVar.js";
+import EntityContextVar from "../../state-skeleton/EntityContextVar.js";
 
 export class HungerVar extends EntityContextVar {
     computeValue() {

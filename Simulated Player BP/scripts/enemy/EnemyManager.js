@@ -1,4 +1,4 @@
-// EnemyManager — ports AI Players' Enemy/EnemyManager.
+// EnemyManager — ports AI Players' enemy/EnemyManager.
 //
 // Tags every entity in an enemy family with EnemyData.EnemyTag as soon as it
 // spawns or loads. CombatRoutine and MeleeAttackStep then target exactly the

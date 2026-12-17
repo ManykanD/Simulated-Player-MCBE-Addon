@@ -1,10 +1,10 @@
 import { TicksPerSecond } from "@minecraft/server";
-import { PickupItemsStep } from "../Steps/PickupItemsStep.js";
-import TryPickupItemsProcedureData from "../../data/PlayerBrain/Procedures/TryPickupItemsProcedureData.js";
+import { PickupItemsStep } from "../steps/PickupItemsStep.js";
+import TryPickupItemsProcedureData from "../../data/player-brain/procedures/TryPickupItemsProcedureData.js";
 import InventoryHelper from "../../inventory/InventoryHelper.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";
 import { Procedure } from "../Procedure.js";
-import { ExitType } from "../../StateSkeleton/Types.js";
+import { ExitType } from "../../state-skeleton/Types.js";
 import { ThrowItemProcedure } from "./ThrowItemProcedure.js";
 
 const registry = [PickupItemsStep, ThrowItemProcedure];

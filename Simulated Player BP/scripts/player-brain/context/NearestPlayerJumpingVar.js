@@ -1,4 +1,4 @@
-import EntityContextVar from "../../StateSkeleton/EntityContextVar.js";
+import EntityContextVar from "../../state-skeleton/EntityContextVar.js";
 import { NearestPlayerVar } from "./NearestPlayerVar.js";
 export class NearestPlayerJumpingVar extends EntityContextVar {
     computeValue() {

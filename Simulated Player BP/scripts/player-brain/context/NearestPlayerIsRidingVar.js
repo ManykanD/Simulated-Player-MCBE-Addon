@@ -1,5 +1,5 @@
 import { TicksPerSecond } from "@minecraft/server";
-import EntityContextVar from "../../StateSkeleton/EntityContextVar.js";
+import EntityContextVar from "../../state-skeleton/EntityContextVar.js";
 import { NearestPlayerVar } from "./NearestPlayerVar.js";
 export class NearestPlayerIsRidingVar extends EntityContextVar {
     computeValue() {

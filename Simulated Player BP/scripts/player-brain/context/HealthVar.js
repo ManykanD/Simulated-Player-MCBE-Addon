@@ -1,5 +1,5 @@
 import { EntityComponentTypes, TicksPerSecond } from "@minecraft/server";
-import EntityContextVar from "../../StateSkeleton/EntityContextVar.js";
+import EntityContextVar from "../../state-skeleton/EntityContextVar.js";
 export class HealthVar extends EntityContextVar {
     computeValue() {
         const healthComponent = this.entity.getComponent(EntityComponentTypes.Health);

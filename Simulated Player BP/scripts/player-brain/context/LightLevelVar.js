@@ -1,5 +1,5 @@
 import { TicksPerSecond } from "@minecraft/server";
-import EntityContextVar from "../../StateSkeleton/EntityContextVar.js";
+import EntityContextVar from "../../state-skeleton/EntityContextVar.js";
 export class LightLevelVar extends EntityContextVar {
     computeValue() {
         const block = this.entity.dimension.getBlock(this.entity.location);

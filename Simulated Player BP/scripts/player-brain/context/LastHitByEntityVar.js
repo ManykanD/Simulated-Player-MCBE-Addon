@@ -1,4 +1,4 @@
-import EntityContextVar from "../../StateSkeleton/EntityContextVar.js";
+import EntityContextVar from "../../state-skeleton/EntityContextVar.js";
 export class LastHitByEntityVar extends EntityContextVar {
     computeValue() {
         return this.entity.getMobComponent?.("EntityHitComponent")?.lastHitByEntity ?? null;

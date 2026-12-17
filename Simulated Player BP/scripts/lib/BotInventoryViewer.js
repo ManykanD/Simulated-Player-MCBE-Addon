@@ -23,10 +23,10 @@ import {
  *  Config: must match the InvSee entity / animation / UI files you copied
  * ---------------------------------------------------------------------- */
 
-const PROJECTOR_ENTITY = 'simulated:inventory';
+const PROJECTOR_ENTITY = 'spui:inventory';
 const PROJECTOR_TAG = 'simulated';
 
-const RIDING_CANCEL_ANIMATION = 'animation.simulated.player.riding.cancel';
+const RIDING_CANCEL_ANIMATION = 'animation.spui.player.riding.cancel';
 
 const POLL_PERIOD = 4;        // ticks between full re-reads of the bot (equipment has no change event)
 const HEARTBEAT_PERIOD = 20;  // ticks between abandoned-session / orphan checks

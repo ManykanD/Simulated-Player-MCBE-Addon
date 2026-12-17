@@ -1,5 +1,5 @@
 import { system } from "@minecraft/server";
-import LookAroundStepData from "../../data/PlayerBrain/Steps/LookAroundStepData.js";
+import LookAroundStepData from "../../data/player-brain/steps/LookAroundStepData.js";
 import { Step } from "../Step.js";
 import { PlayerActions } from "./PlayerActions.js";
 

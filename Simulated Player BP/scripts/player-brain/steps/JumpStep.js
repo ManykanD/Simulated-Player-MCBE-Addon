@@ -1,8 +1,8 @@
 import { system } from "@minecraft/server";
-import JumpStepData from "../../data/PlayerBrain/Steps/JumpStepData.js";
-import V3 from "../../helpers/Vectors/V3.js";
+import JumpStepData from "../../data/player-brain/steps/JumpStepData.js";
+import V3 from "../../helpers/vectors/V3.js";
 import { Step } from "../Step.js";
-import { ExitType } from "../../StateSkeleton/Types.js";
+import { ExitType } from "../../state-skeleton/Types.js";
 import { PlayerActions } from "./PlayerActions.js";
 
 export class JumpStep extends Step {

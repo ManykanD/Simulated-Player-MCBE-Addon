@@ -1,7 +1,7 @@
 import { system } from "@minecraft/server";
-import PickupItemsStepData from "../../data/PlayerBrain/Steps/PickupItemsStepData.js";
-import TryPickupItemsProcedureData from "../../data/PlayerBrain/Procedures/TryPickupItemsProcedureData.js";
-import V3 from "../../helpers/Vectors/V3.js";
+import PickupItemsStepData from "../../data/player-brain/steps/PickupItemsStepData.js";
+import TryPickupItemsProcedureData from "../../data/player-brain/procedures/TryPickupItemsProcedureData.js";
+import V3 from "../../helpers/vectors/V3.js";
 import { Step } from "../Step.js";
 import { PlayerActions } from "./PlayerActions.js";
 

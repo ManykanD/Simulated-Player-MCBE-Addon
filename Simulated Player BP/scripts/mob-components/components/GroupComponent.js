@@ -1,12 +1,83 @@
+import { system } from "@minecraft/server";
 import AbstractMobComponent from "../AbstractMobComponent.js";
 import { findStandableNear } from "../../utils/StandablePosition.js";
 
+const NAVIGATION_GROUP = "procedure:path_to_target";
+const UNDERWATER_UPDATE_INTERVAL = 4;
+const WATER_SEARCH_DISTANCE = 32;
+const activeUnderwaterAdapters = new Set();
+let underwaterRunId;
+
+function isWaterBlock(block) {
+    return block?.typeId === "minecraft:water" || block?.typeId === "minecraft:flowing_water";
+}
+
+/** Finds the water surface in the target's column, including targets resting on the seabed. */
+function getWaterSurfaceY(dimension, location) {
+    if (!dimension || !location) return null;
+    const x = Math.floor(location.x);
+    const z = Math.floor(location.z);
+    const startY = Math.floor(location.y);
+
+    // A target can be the solid block at the bottom of the water column, so
+    // check its own level and the block immediately above it.
+    for (const offset of [0, 1]) {
+        let foundWater = false;
+        for (let y = startY + offset; y < startY + offset + WATER_SEARCH_DISTANCE; y++) {
+            let block;
+            try { block = dimension.getBlock({ x, y, z }); }
+            catch { return null; }
+            if (isWaterBlock(block)) {
+                foundWater = true;
+                continue;
+            }
+            if (foundWater) return y - 1;
+            break;
+        }
+    }
+    return null;
+}
+
+function isUnderwaterGoal(body, target, goal) {
+    if (!body?.dimension || !goal) return false;
+    const surfaceY = getWaterSurfaceY(body.dimension, goal);
+    const targetIsInWater = target?.isInWater === true || target?.isSwimming === true;
+    if (surfaceY === null) return targetIsInWater;
+    return goal.y < surfaceY - 0.25;
+}
+
+function scheduleUnderwaterAdapter(adapter) {
+    activeUnderwaterAdapters.add(adapter);
+    if (underwaterRunId !== undefined) return;
+    underwaterRunId = system.runInterval(() => {
+        for (const active of [...activeUnderwaterAdapters]) {
+            try { active.updateUnderwaterNavigation(); }
+            catch (error) { console.warn(`[GroupComponent] underwater update failed: ${error}`); }
+        }
+        if (activeUnderwaterAdapters.size === 0 && underwaterRunId !== undefined) {
+            system.clearRun(underwaterRunId);
+            underwaterRunId = undefined;
+        }
+    }, UNDERWATER_UPDATE_INTERVAL);
+}
+
+function unscheduleUnderwaterAdapter(adapter) {
+    activeUnderwaterAdapters.delete(adapter);
+    if (activeUnderwaterAdapters.size === 0 && underwaterRunId !== undefined) {
+        system.clearRun(underwaterRunId);
+        underwaterRunId = undefined;
+    }
+}
+
 /**
  * SimulatedPlayer adapter for the navigation component group used by AIP.
- * AIP's custom entity activates native behavior groups; a native player must
- * use the GameTest SimulatedPlayer navigation API instead. The brain's
- * PathToTargetProcedure/NavigateToTargetStep owns stuck detection and recovery,
- * so this component deliberately does not run a competing watchdog.
+ * AIP's custom entity activates minecraft:navigation.generic with can_swim;
+ * a native SimulatedPlayer cannot change that component. Native navigation
+ * also expects the player to be grounded when it starts, so deep-water goals
+ * use swim + lookAtLocation + moveToLocation once the player enters water.
+ *
+ * This adapter only takes over for submerged targets. Ordinary navigation,
+ * the brain's stuck detection, and PathToTarget recovery remain unchanged.
  */
 export class GroupComponent extends AbstractMobComponent {
     constructor(entity) {
@@ -15,15 +86,24 @@ export class GroupComponent extends AbstractMobComponent {
         this.active = new Map();
         this.groups = new Map();
         this.events = new Map();
+        this.underwaterMode = false;
+        this.underwaterGoalKey = null;
 
-        this.define("procedure:path_to_target", {
+        this.define(NAVIGATION_GROUP, {
             onAdd: (body, data) => this.startNavigation(body, data),
-            onUpdate: (body, data, previous) => {
+            onUpdate: (body, data) => {
                 if (data?.force || this.targetKey(data) !== this.lastKey) {
                     this.startNavigation(body, data);
+                } else {
+                    this.syncUnderwaterAdapter(data);
                 }
             },
-            onRemove: (body) => { this.lastKey = null; this.stopMovement(body); },
+            onRemove: (body) => {
+                unscheduleUnderwaterAdapter(this);
+                this.stopUnderwaterMovement();
+                this.lastKey = null;
+                this.stopMovement(body);
+            },
         });
     }
 
@@ -35,6 +115,14 @@ export class GroupComponent extends AbstractMobComponent {
             if (controller?.entity === body) return controller;
         } catch { /* use the native SimulatedPlayer directly */ }
         return body;
+    }
+
+    stopUnderwaterMovement(body = this.entity) {
+        if (!this.underwaterMode) return;
+        const controller = this.movementController(body);
+        try { controller?.stopSwimming?.(); } catch { /* entity may be unloading */ }
+        this.underwaterMode = false;
+        this.underwaterGoalKey = null;
     }
 
     stopMovement(body = this.entity) {
@@ -74,6 +162,58 @@ export class GroupComponent extends AbstractMobComponent {
         return findStandableNear(body?.dimension, goal);
     }
 
+    syncUnderwaterAdapter(data) {
+        const target = data?.target?.isValid ? data.target : null;
+        const goal = target?.location ?? data?.goal;
+        if (goal && isUnderwaterGoal(this.entity, target, goal)) {
+            scheduleUnderwaterAdapter(this);
+        } else {
+            unscheduleUnderwaterAdapter(this);
+            this.stopUnderwaterMovement();
+        }
+    }
+
+    /**
+     * Follow a submerged destination with the native SimulatedPlayer controls.
+     * The call is issued only when the goal changes; the engine continues the
+     * straight-line move while PathToTargetProcedure remains responsible for
+     * detecting a genuine stall and starting its existing recovery procedure.
+     */
+    updateUnderwaterNavigation() {
+        const data = this.active.get(NAVIGATION_GROUP);
+        const body = this.entity;
+        if (!data || !body?.isValid) {
+            unscheduleUnderwaterAdapter(this);
+            this.stopUnderwaterMovement(body);
+            return;
+        }
+
+        const target = data.target?.isValid ? data.target : null;
+        const goal = target?.location ?? data.goal;
+        if (!goal || !isUnderwaterGoal(body, target, goal)) {
+            unscheduleUnderwaterAdapter(this);
+            this.stopUnderwaterMovement(body);
+            return;
+        }
+
+        // Let normal navigation reach the water first. Once in water, replace
+        // the surface-seeking native path with direct 3D swimming toward goal.
+        if (body.isInWater !== true && body.isSwimming !== true) return;
+
+        const controller = this.movementController(body);
+        const goalKey = `${goal.x.toFixed(1)},${goal.y.toFixed(1)},${goal.z.toFixed(1)}`;
+        if (this.underwaterMode && goalKey === this.underwaterGoalKey) return;
+
+        try { controller?.stopMoving?.(); } catch {}
+        try { controller?.swim?.(); } catch {}
+        try { controller?.lookAtLocation?.(goal, "Continuous"); } catch {}
+        try { controller?.moveToLocation?.({ x: goal.x, y: goal.y, z: goal.z }); }
+        catch (error) { console.warn(`[GroupComponent] direct underwater move failed: ${error}`); }
+
+        this.underwaterMode = true;
+        this.underwaterGoalKey = goalKey;
+    }
+
     startNavigation(body, data) {
         if (!body?.isValid) return false;
         const controller = this.movementController(body);
@@ -81,6 +221,14 @@ export class GroupComponent extends AbstractMobComponent {
         const speed = Math.max(0, Math.min(1, rawSpeed));
         const target = data?.target;
         this.lastKey = this.targetKey(data);
+        this.syncUnderwaterAdapter(data);
+
+        // If already swimming toward a submerged target, do not hand control
+        // back to native navigation (which tends to choose the surface route).
+        if (this.underwaterMode || (body.isInWater === true && isUnderwaterGoal(body, target, target?.location ?? data?.goal))) {
+            this.updateUnderwaterNavigation();
+            if (this.underwaterMode) return true;
+        }
 
         if (target?.isValid && typeof controller?.navigateToEntity === "function") {
             try {
@@ -158,6 +306,7 @@ export class GroupComponent extends AbstractMobComponent {
 
     destroy() {
         for (const name of [...this.active.keys()]) this.remove(name);
+        unscheduleUnderwaterAdapter(this);
         super.destroy?.();
     }
 }

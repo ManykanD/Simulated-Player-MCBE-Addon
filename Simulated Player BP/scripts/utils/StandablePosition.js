@@ -1,4 +1,4 @@
-import Grid from "../lib/Grid.js";
+import Grid from "../library/Grid.js";
 
 /**
  * Shared helper for finding positions a SimulatedPlayer can actually stand on.

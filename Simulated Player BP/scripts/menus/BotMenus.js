@@ -2,7 +2,7 @@
 // Every SimulatedPlayer method from the docs is listed under a category / sub-category.
 
 import { ItemStack } from '@minecraft/server';
-import UI from '../lib/UI.js';
+import UI from '../library/UI.js';
 
 /** @typedef {import('../classes/ArtificialPlayer.js').ArtificialPlayer} ArtificialPlayer */
 

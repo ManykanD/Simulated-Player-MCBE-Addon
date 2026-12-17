@@ -2,17 +2,17 @@
 // The underlying SimulatedPlayer is a true private field (#body): nothing outside this class can touch it.
 
 import { spawnSimulatedPlayer, getPlayerSkin } from '@minecraft/server-gametest';
-import MobComponentManager from '../MobComponents/MobComponentManager.js';
+import MobComponentManager from '../mob-components/MobComponentManager.js';
 import { world, system, DimensionTypes, GameMode } from '@minecraft/server';
 
-import { VectorN } from '../lib/VectorN.js';
-import { harvest as harvestPersonaPieces, randomSkinData, randomHairAndEyeSkinData, seed as seedPersonaPieces } from '../lib/PersonaAlt.js';
+import { VectorN } from '../library/VectorN.js';
+import { harvest as harvestPersonaPieces, randomSkinData, randomHairAndEyeSkinData, seed as seedPersonaPieces } from '../library/PersonaAlt.js';
 import { getCraftable, craft, canCraft } from '../helpers/Recipe.js';
 import EnemyData from '../data/EnemyData.js';
-import { PlayerBrainComponent } from '../PlayerBrain/PlayerBrainComponent.js';
-import { sortInventory as sortContainer } from '../PlayerBrain/Steps/helpers.js';
+import { PlayerBrainComponent } from '../player-brain/PlayerBrainComponent.js';
+import { sortInventory as sortContainer } from '../player-brain/Steps/helpers.js';
 import BedHelper from '../helpers/BedHelper.js';
-import { getHome } from '../PlayerBrain/Support/Simulated/HomeMarker.js';
+import { getHome } from '../player-brain/Support/Simulated/HomeMarker.js';
 
 // NOTE: only runtime values are imported above. Interfaces (Vector3, RGB, DimensionLocation,
 // PlayerSkinData, PlayerPersonaPiece...) have no runtime export, so they are referenced as JSDoc types only.

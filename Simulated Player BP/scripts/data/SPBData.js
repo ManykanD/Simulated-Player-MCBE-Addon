@@ -1,8 +1,8 @@
 import { TicksPerSecond, WaypointTexture } from "@minecraft/server";
-import { HuntStep } from "../PlayerBrain/Steps/HuntStep.js";
-import { MeleeAttackStep } from "../PlayerBrain/Steps/MeleeAttackStep.js";
-import { NavigateToTargetStep } from "../PlayerBrain/Steps/NavigateToTargetStep.js";
-import { WanderStep } from "../PlayerBrain/Steps/WanderStep.js";
+import { HuntStep } from "../player-brain/Steps/HuntStep.js";
+import { MeleeAttackStep } from "../player-brain/Steps/MeleeAttackStep.js";
+import { NavigateToTargetStep } from "../player-brain/Steps/NavigateToTargetStep.js";
+import { WanderStep } from "../player-brain/Steps/WanderStep.js";
 class SPBData {
 }
 /** The wasit level of the AI */ SPBData.WaistLevel = 1;

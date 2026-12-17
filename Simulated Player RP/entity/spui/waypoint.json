@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/simulated/entity/node/primary"
+        "default": "textures/spui/entity/node/primary"
       },
       "geometry": {
         "default": "geometry.spui.node"

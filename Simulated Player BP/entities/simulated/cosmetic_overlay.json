@@ -2,11 +2,11 @@
   "format_version": "1.26.0",
   "minecraft:entity": {
     "description": {
-      "identifier": "simulated:cosmetic_overlay",
+      "identifier": "spui:cosmetic_overlay",
       "is_spawnable": false,
       "is_summonable": true,
       "properties": {
-        "simulated:hair_index": {
+        "spui:hair_index": {
           "type": "int",
           "range": [
             0,
@@ -15,7 +15,7 @@
           "default": 0,
           "client_sync": true
         },
-        "simulated:eye_index": {
+        "spui:eye_index": {
           "type": "int",
           "range": [
             0,

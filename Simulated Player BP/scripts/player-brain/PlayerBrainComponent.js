@@ -77,13 +77,10 @@ export class PlayerBrainComponent extends StateComponent {
         this.featureReacherEmitter = new FeatureReacherEmitterComponent(entity);
         this.start();
 
-        // Native SimulatedPlayer brains are driven by ArtificialPlayer's shared
-        // scheduler so its configured/auto-tuned interval controls real work.
-        // Standalone AI Players-style entities keep the component-owned runner.
+        // AI Players' method: each brain ticks itself every game tick.
+        // This matches v1.0.39 and AI Players' BigBrainComponent.
         this.processInterval = 1;
-        this._runner = this.controller
-            ? null
-            : system.runTimeout(() => this._preProcess(), this.processInterval);
+        this._runner = system.runTimeout(() => this._preProcess(), this.processInterval);
     }
 
     _subscribeAfterEvent(eventName, callback) {
@@ -141,7 +138,7 @@ export class PlayerBrainComponent extends StateComponent {
         } catch (error) {
             console.warn(`[PlayerBrainComponent] ${error}`);
         }
-        if (!this._dead && !this.controller) {
+        if (!this._dead) {
             this._runner = system.runTimeout(() => this._preProcess(), this.processInterval);
         }
     }

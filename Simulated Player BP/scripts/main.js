@@ -438,7 +438,7 @@ async function brainOverviewFlow(p) {
     }
 
     const stats = ArtificialPlayer.getBrainStats();
-    const header = `§7Brain tick: §f${stats.interval} tick(s) per bot §7· ~${stats.avgMs.toFixed(1)}ms/bot · §f${stats.bots}§7 bot(s)\n`;
+    const header = `§7Brain tick: §fevery tick §7· §f${stats.bots}§7 bot(s)\n`;
 
     const lines = bots.map((bot) => {
         if (!bot.hasBrain) return `§7${bot.name}: §cno brain (puppet mode)`;

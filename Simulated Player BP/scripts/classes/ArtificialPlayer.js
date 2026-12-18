@@ -397,11 +397,7 @@ export class ArtificialPlayer {
         }
         ArtificialPlayer.#loop = system.runInterval(() => {
             const tick = system.currentTick;
-            const brainInterval = getBrainInterval();
             const jumpInterval = Math.max(1, ArtificialPlayer.features.autoJumpInterval | 0);
-
-            const started = Date.now();
-            let ticked = 0;
 
             for (let i = active.length - 1; i >= 0; i--) {
                 const sp = active[i];
@@ -418,28 +414,11 @@ export class ArtificialPlayer {
                 }
                 if ((tick + i) % 20 === 0) sp.#rememberSafeSpot();
 
+                // Each brain ticks itself every game tick, like AI Players.
+                // This loop only handles jump and safe-spot upkeep.
                 const brainPaused = sp.#brain?.isPaused === true;
                 const autoJumpOn = (sp.#autoJump ?? ArtificialPlayer.features.autoJump) && !brainPaused;
                 if (autoJumpOn && (tick + i) % jumpInterval === 0) sp.#hopObstacle();
-                // Drive native SimulatedPlayer brains here. Like AI Players, the
-                // brain ticks every game tick (50 ms) by default; the entity id
-                // hash staggers bots when a larger brainInterval is configured.
-                if (sp.#brain && !brainPaused && (tick + sp.#brainOffset) % brainInterval === 0) {
-                    try {
-                        sp.#brain.tick();
-                        ticked++;
-                    } catch (error) {
-                        console.warn(`[ArtificialPlayer] brain tick failed for ${sp.#name}: ${error}`);
-                    }
-                }
-            }
-
-            if (ticked > 0) {
-                const msPerBot = (Date.now() - started) / ticked;
-                const stats = ArtificialPlayer.#stats;
-                if (Number.isFinite(msPerBot) && msPerBot >= 0) {
-                    stats.avgMs = stats.avgMs * 0.85 + msPerBot * 0.15;
-                }
             }
         }, 1);
     }

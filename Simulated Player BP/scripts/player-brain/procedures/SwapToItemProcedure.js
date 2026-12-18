@@ -26,9 +26,16 @@ export class SwapToItemProcedure extends Procedure {
         this.warmupDuration = duration;
     }
     onEnter() {
-                if (!this.item) return this.broadcastSignal("onComplete");
-        // Simulated Player: select the real hotbar slot immediately.
-        if (this.context.entity && this.selectRealSlot()) return;
+        if (!this.item) return this.broadcastSignal("onComplete");
+
+        // A simulated player is a real minecraft:player. Never fall back to
+        // VirtualHotbarComponent for it: read/select only from its native
+        // inventory container.
+        if (this.context.entity?.typeId === "minecraft:player") {
+            if (this.selectRealSlot()) return;
+            return this.broadcastSignal("onFailure");
+        }
+
         const hotbar = this.getVirtualHotbar();
         if (!hotbar?.updateSlotsWithBestItems) { return this.broadcastSignal("onFailure"); }
         hotbar.updateSlotsWithBestItems();
@@ -50,7 +57,7 @@ export class SwapToItemProcedure extends Procedure {
     /** Find the item in the player inventory and select it. Returns true if handled. */
     selectRealSlot() {
         const bot = this.context.entity;
-        const inventory = bot.getComponent?.('minecraft:inventory')?.container;
+        const inventory = PlayerActions.inventory(bot);
         if (!inventory || !this.item?.typeId) return false;
         let slot = -1;
         for (let i = 0; i < (inventory.size ?? 36); i++) {

@@ -138,14 +138,14 @@ export class ArtificialPlayer {
     /**
      * Feature toggles / performance knobs.
      *  - autoJump:        hop over one block obstacles while walking
-     *  - brainInterval:   ticks between brain updates (2 halves the script load)
+     *  - brainInterval:   ticks between brain updates (1 matches AI Players)
      *  - autoJumpInterval:ticks between obstacle scans
      */
     /**
      * @property {boolean} autoJump           hop over one block obstacles
      * @property {number}  brainInterval      fixed ticks between brain updates (auto-tune off)
      * @property {number}  autoJumpInterval   ticks between obstacle scans
-     * @property {boolean} autoTuneBrain      scale brainInterval to the bot count / measured cost
+     * @property {boolean} autoTuneBrain      optionally throttle brainInterval under high script load
      * @property {number}  brainBudgetMs      script time per bot-tick before throttling further
      */
     static features = {
@@ -154,7 +154,7 @@ export class ArtificialPlayer {
         autoRespawn: true,
         autoRespawnDelay: 20,
         brainInterval: 1,
-        autoTuneBrain: true,
+        autoTuneBrain: false,
         brainBudgetMs: 3,
     };
 
@@ -170,17 +170,17 @@ export class ArtificialPlayer {
      * @param {number} msPerBot measured ms per bot tick
      */
     static tuneBrainInterval(count, msPerBot) {
-        if (!ArtificialPlayer.features.autoTuneBrain) {
-            ArtificialPlayer.#tuning.interval = Math.max(1, Math.min(10, ArtificialPlayer.features.brainInterval | 0));
-            return;
-        }
-
         const tuning = ArtificialPlayer.#tuning;
         if (Number.isFinite(msPerBot) && msPerBot >= 0) {
             tuning.avgMs = tuning.avgMs * 0.85 + msPerBot * 0.15;
         }
 
-        // Keep the configured two-tick default; larger groups may be throttled.
+        // AI Players processes its BigBrain state component once per game tick.
+        // Keep that one-tick cadence by default; adaptive throttling is opt-in.
+        if (!ArtificialPlayer.features.autoTuneBrain) {
+            ArtificialPlayer.#tuning.interval = Math.max(1, Math.min(10, ArtificialPlayer.features.brainInterval | 0));
+            return;
+        }
         const baseInterval = Math.max(1, Math.min(10, ArtificialPlayer.features.brainInterval | 0));
         const floor = Math.min(10, baseInterval + Math.floor(Math.max(0, count - 2) / 6));
         const budget = Math.max(4, Number(ArtificialPlayer.features.brainBudgetMs) || 8);

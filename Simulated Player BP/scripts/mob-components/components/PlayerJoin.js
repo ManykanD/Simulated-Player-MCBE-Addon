@@ -11,10 +11,12 @@ class PlayerJoin extends MobComponentPlayer {
         CustomEvents.emit("PlayerJoined", player);
     }
     initialize(player) {
-        const bookItem = new ItemStack("simulated:onboarding_book_item", 1);
-        const toolItem = new ItemStack("simulated:admin_tool", 1);
+        const toolItem = new ItemStack("spui:admin_tool", 1);
         const location = V3.fromEntity(player);
-        location.dimension.spawnItem(bookItem, location);
+        try {
+            const bookItem = new ItemStack("simulated:onboarding_book_item", 1);
+            location.dimension.spawnItem(bookItem, location);
+        } catch { /* onboarding book item is not defined in this addon */ }
         location.dimension.spawnItem(toolItem, location);
         EntityStore.set(player, "PlayerInitialized", true);
     }

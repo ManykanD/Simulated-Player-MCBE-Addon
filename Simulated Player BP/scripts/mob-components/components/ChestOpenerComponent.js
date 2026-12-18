@@ -16,7 +16,7 @@ class ChestOpenerComponent extends AbstractMobComponent {
     }
     constructor(entity){
         super(entity, 5);
-        this.spawnLocation = V3.fromEntity(this.entity, overworld);
+        this.spawnLocation = V3.fromEntity(this.entity);
         this.insideBlock = BlockUtils.fromV3(this.spawnLocation);
         this.insideBlockKey = BlockUtils.getKey(this.insideBlock);
     }

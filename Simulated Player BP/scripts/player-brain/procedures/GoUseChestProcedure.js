@@ -13,7 +13,6 @@ import RotationHelper from "../../helpers/RotationHelper.js";
 import InventoryHelper from "../../inventory/InventoryHelper.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";
 import { Procedure } from "../Procedure.js";
-import { createChestOpener } from "../support/simulated/ChestOpener.js";
 import { ExitType } from "../../state-skeleton/Types.js";
 import BlockUtils from "../../utils/BlockUtils.js";
 import { InventoryUtil } from "../../utils/InventoryUtil.js";
@@ -47,7 +46,8 @@ export class GoUseChestProcedure extends Procedure {
     }
     onExit(exitType) {
         if (exitType === ExitType.Shutdown) return;
-        if (this.chestOpener?.isValid) this.chestOpener.remove();
+        try { this.chestOpener?.remove?.(); } catch { /* already removed */ }
+        this.chestOpener = null;
     }
     onActiveTick() {
         if (this.arrivalTick === null) return;
@@ -64,11 +64,27 @@ export class GoUseChestProcedure extends Procedure {
         this.queuePhasesFromIntent();
         this.tryExecuteNextOperation();
     }
+    /** Hold the chest open with the same transient helper entity AI Players uses. */
     spawnChestOpener() {
-        const bot = this.context.entity;
-        if (!bot || !this.chest) return;
-        this.chestOpener = createChestOpener(bot, this.chest);
-        this.chestOpener.open();
+        const chest = this.chest;
+        if (!chest?.location) return;
+        try {
+            const location = {
+                x: Math.floor(chest.location.x),
+                y: Math.floor(chest.location.y) + 1,
+                z: Math.floor(chest.location.z)
+            };
+            const dimension = chest.dimension ?? overworld;
+            const entity = dimension.spawnEntity("simulated:chest_opener", location);
+            this.chestOpener = {
+                entity,
+                remove: () => {
+                    try { entity.remove(); } catch { /* already removed */ }
+                }
+            };
+        } catch (error) {
+            console.warn("[Brain] chest opener spawn failed: " + error);
+        }
     }
     onSubstateComplete(state) {
         if (state.is(PathToNodeProcedure)) {

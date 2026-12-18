@@ -1,0 +1,27 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.spui.admin_tool.first_person_hold": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "bb_main": {
+          "position": [-0.93, 17.96, -2.41],
+          "rotation": [83.12, -62.87, 134.14],
+          "scale": 0.5
+        }
+      }
+    },
+    "animation.spui.admin_tool.third_person_hold": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "bb_main": {
+          "position": [0, 13.84, -2.6],
+          "rotation": [110, 0, -180],
+          "scale": 0.4
+        }
+      }
+    }
+  }
+}

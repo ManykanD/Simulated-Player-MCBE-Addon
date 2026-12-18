@@ -1,3 +1,4 @@
+import { system } from "@minecraft/server";
 import { ThrowItemProcedure } from "../../procedures/ThrowItemProcedure.js";
 import DeclutterRoutineData from "../../../data/player-brain/routines/DeclutterRoutineData.js";
 import { InventoryData } from "../../../data/InventoryData.js";
@@ -11,7 +12,15 @@ export class DeclutterRoutine extends Routine {
     computeScore() {
         if (this.slotsToThrow.length > 0) return DeclutterRoutineData.BaseScore;
         if (this.declutterScore < 1) return 0;
-        if (!this.hasClutter()) {
+        // Inventory scans are costly with many bots. Check for clutter at most
+        // once per second instead of on every brain tick.
+        const now = system.currentTick;
+        if (now < this.nextClutterCheckTick) {
+            return this.hasClutterCached ? DeclutterRoutineData.BaseScore : 0;
+        }
+        this.nextClutterCheckTick = now + 20;
+        this.hasClutterCached = this.hasClutter();
+        if (!this.hasClutterCached) {
             // Reset declutter score if no clutter is found
             this.declutterScore = 0;
             return 0;
@@ -22,6 +31,7 @@ export class DeclutterRoutine extends Routine {
         this.declutterScore += DeclutterRoutineData.DeclutterScoreIncreasePerTick;
     }
     onEnter() {
+        this.hasClutterCached = false;
         this.slotsToThrow = this.getItemSlotsToThrow();
         this.throwNextItem();
     }
@@ -83,6 +93,8 @@ export class DeclutterRoutine extends Routine {
         super(...args);
         this.declutterScore = 0;
         this.slotsToThrow = [];
+        this.nextClutterCheckTick = 0;
+        this.hasClutterCached = false;
     }
 }
 DeclutterRoutine.definition = {

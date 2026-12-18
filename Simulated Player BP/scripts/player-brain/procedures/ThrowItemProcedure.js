@@ -47,6 +47,13 @@ export class ThrowItemProcedure extends Procedure {
         }
     }
     onSubstateFailure(state) {
+        // After the item is thrown, returning to an empty hand is cosmetic.
+        // A full hotbar can block it; do not fail the whole declutter for that.
+        if (state?.is?.(SwapToItemProcedure) && this.hasThrown) {
+            this.setSubstate(null);
+            this.broadcastSignal("onComplete");
+            return;
+        }
         console.warn(`[Brain] throw_item substate failed: ${state?.identifier ?? "unknown"}`);
         this.setSubstate(null);
         this.broadcastSignal("onFailure");

@@ -86,7 +86,7 @@ class FeatureReacherEmitterComponent extends AbstractMobComponent {
         return features;
     }
     constructor(entity){
-        super(entity, 1);
+        super(entity, 5);
         this.allFeatureReacherTypes = [
             "coal",
             "copper",

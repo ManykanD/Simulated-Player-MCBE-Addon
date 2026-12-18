@@ -8,11 +8,25 @@
         "enchanted": "entity_alphatest_glint"
       },
       "textures": {
-        "default": "textures/blocks/command_block_front",
+        "default": "textures/items/admin_tool",
         "enchanted": "textures/misc/enchanted_item_glint"
       },
       "geometry": {
         "default": "geometry.spui.admin_tool"
+      },
+      "animations": {
+        "first_person_hold": "animation.spui.admin_tool.first_person_hold",
+        "third_person_hold": "animation.spui.admin_tool.third_person_hold"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "first_person_hold": "context.is_first_person == 1.0"
+          },
+          {
+            "third_person_hold": "context.is_first_person == 0.0"
+          }
+        ]
       },
       "render_controllers": [
         "controller.render.item_default"

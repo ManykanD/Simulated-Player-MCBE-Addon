@@ -235,7 +235,7 @@ export class PlayerActions {
             entity.playAnimation("animation.player.attack.rotations", {
                 blendOutTime: 0.08,
                 stopExpression:
-                    "v.attack_time = query.anim_time < 0.36 ? math.clamp(query.anim_time / 0.36, 0.0, 1.0) : 0.0; query.anim_time >= 0.36"
+                    "v.attack_time = query.anim_time < 0.36 ? math.clamp(query.anim_time / 0.36, 0.0, 1.0) : 0.0; return query.anim_time >= 0.36;"
             });
             return true;
         } catch {

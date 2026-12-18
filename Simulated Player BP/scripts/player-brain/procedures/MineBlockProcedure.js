@@ -51,9 +51,11 @@ export class MineBlockProcedure extends Procedure {
         }
 
         const defaultItem = new ItemStack(MineBlockProcedureData.DefaultItemIdentifier);
-        const bestTool = InventoryHelper.getBestAvailableToolForBlock(this.block, this.context.entity) ?? defaultItem;
-        const canHarvestBlock = BlockUtils.canHarvestBlockWithTool(this.block, bestTool);
-        const miningDuration = BlockUtils.computeBreakDuration(this.block, bestTool, canHarvestBlock);
+        const foundTool = InventoryHelper.getBestAvailableToolForBlock(this.block, this.context.entity);
+        const hasTool = Boolean(foundTool?.typeId && foundTool.typeId !== "minecraft:air");
+        const miningTool = hasTool ? foundTool : defaultItem;
+        const canHarvestBlock = BlockUtils.canHarvestBlockWithTool(this.block, miningTool);
+        const miningDuration = BlockUtils.computeBreakDuration(this.block, miningTool, canHarvestBlock);
         if (miningDuration < 0) {
             this.broadcastSignal("onFailure");
             return;
@@ -74,17 +76,21 @@ export class MineBlockProcedure extends Procedure {
             this._taskStarted = true;
         }
 
-        // Configure every child BEFORE entering the first one. This matches
-        // AI Players' synchronous MineBlockProcedure.onEnter() ordering.
-        const swap = this.getSubstate(SwapToItemProcedure);
-        swap.setItem(bestTool);
-
+        // Configure the break step before entering either child. A real tool
+        // is selected from the native Player inventory; with no tool, skip the
+        // swap procedure entirely so the virtual hotbar is never consulted.
         const breakStep = this.getSubstate(BreakBlockStep);
         breakStep.setBlock(this.block);
         breakStep.setDropLoot(canHarvestBlock);
         breakStep.setBreakDuration(miningDuration);
 
-        this.setSubstate(swap);
+        if (hasTool) {
+            const swap = this.getSubstate(SwapToItemProcedure);
+            swap.setItem(foundTool);
+            this.setSubstate(swap);
+        } else {
+            this.setSubstate(breakStep);
+        }
     }
 
     restoreMemory(memory) {

@@ -26,9 +26,24 @@ export class SwapToItemProcedure extends Procedure {
         this.warmupDuration = duration;
     }
     onEnter() {
-                if (!this.item) return this.broadcastSignal("onComplete");
-        // Simulated Player: select the real hotbar slot immediately.
-        if (this.context.entity && this.selectRealSlot()) return;
+        if (!this.item) return this.broadcastSignal("onComplete");
+
+        // A simulated player is a real minecraft:player. Never fall back to
+        // VirtualHotbarComponent for it: read/select only from its native
+        // inventory container.
+        if (this.context.entity?.typeId === "minecraft:player") {
+            // Air is not an inventory item. It means the bot should leave its
+            // hand empty after using the last stack.
+            if (this.item.typeId === "minecraft:air") {
+                if (PlayerActions.selectEmptyHand(this.context) >= 0) {
+                    return this.broadcastSignal("onComplete");
+                }
+                return this.broadcastSignal("onFailure");
+            }
+            if (this.selectRealSlot()) return;
+            return this.broadcastSignal("onFailure");
+        }
+
         const hotbar = this.getVirtualHotbar();
         if (!hotbar?.updateSlotsWithBestItems) { return this.broadcastSignal("onFailure"); }
         hotbar.updateSlotsWithBestItems();
@@ -49,28 +64,13 @@ export class SwapToItemProcedure extends Procedure {
     }
     /** Find the item in the player inventory and select it. Returns true if handled. */
     selectRealSlot() {
-        const bot = this.context.entity;
-        const inventory = bot.getComponent?.('minecraft:inventory')?.container;
-        if (!inventory || !this.item?.typeId) return false;
-        let slot = -1;
-        for (let i = 0; i < (inventory.size ?? 36); i++) {
-            if (inventory.getItem(i)?.typeId === this.item.typeId) { slot = i; break; }
-        }
-        if (slot === -1) return false;
-        try {
-            if (slot > 8) {
-                const free = [0, 1, 2, 3, 4, 5, 6, 7, 8].find((i) => !inventory.getItem(i));
-                if (free === undefined) return false;
-                PlayerActions.moveWithin(inventory, slot, free);
-                slot = free;
-            }
-            bot.selectedSlotIndex = slot;
-            this.broadcastSignal("onComplete");
-            return true;
-        } catch (error) {
-            console.warn("[Brain] swap failed: " + error);
-            return false;
-        }
+        if (!this.context.entity || !this.item?.typeId) return false;
+        // PlayerActions reads the native minecraft:inventory container and can
+        // make hotbar room when the requested stack is in the main inventory.
+        const slot = PlayerActions.selectItem(this.context, this.item.typeId);
+        if (slot < 0) return false;
+        this.broadcastSignal("onComplete");
+        return true;
     }
     onExit(exitType) {
         if (exitType !== ExitType.Standard) return;

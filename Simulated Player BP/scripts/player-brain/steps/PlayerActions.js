@@ -64,11 +64,24 @@ export class PlayerActions {
         const inventory = this.inventory(this.entity(context));
         if (!bot || !inventory) return -1;
         try {
-            if (!inventory.getItem(bot.selectedSlotIndex)) return bot.selectedSlotIndex;
-            const empty = this.emptyHotbarSlot(inventory);
-            if (empty < 0) return -1;
-            bot.selectedSlotIndex = empty;
-            return empty;
+            const selected = bot.selectedSlotIndex;
+            if (!Number.isInteger(selected) || selected < 0 || selected > 8) return -1;
+            if (!inventory.getItem(selected)) return selected;
+
+            const emptyHotbar = this.emptyHotbarSlot(inventory);
+            if (emptyHotbar >= 0) {
+                bot.selectedSlotIndex = emptyHotbar;
+                return emptyHotbar;
+            }
+
+            // If the hotbar is full but the pack has room, park the currently
+            // held stack in storage and leave the selected slot empty.
+            for (let slot = 9; slot < (inventory.size ?? 36); slot++) {
+                if (inventory.getItem(slot)) continue;
+                this.moveWithin(inventory, selected, slot);
+                return selected;
+            }
+            return -1;
         } catch {
             return -1;
         }
@@ -207,6 +220,27 @@ export class PlayerActions {
             return { x: loc.x + 0.5, y: loc.y + 0.5, z: loc.z + 0.5 };
         }
         return { x: loc.x, y: loc.y, z: loc.z };
+    }
+
+    /**
+     * Play Minecraft's native third-person player arm swing after a successful
+     * block placement. The vanilla player animation reads public variable.attack_time;
+     * this stop expression drives it through one swing and resets it at the end.
+     * @returns {boolean} Whether the native animation request was accepted.
+     */
+    static playBlockPlacementAnimation(context) {
+        const entity = this.entity(context);
+        if (!entity?.isValid || typeof entity.playAnimation !== "function") return false;
+        try {
+            entity.playAnimation("animation.player.attack.rotations", {
+                blendOutTime: 0.08,
+                stopExpression:
+                    "v.attack_time = query.anim_time < 0.36 ? math.clamp(query.anim_time / 0.36, 0.0, 1.0) : 0.0; query.anim_time >= 0.36"
+            });
+            return true;
+        } catch {
+            return false;
+        }
     }
 
     static setSneaking(context, value) {

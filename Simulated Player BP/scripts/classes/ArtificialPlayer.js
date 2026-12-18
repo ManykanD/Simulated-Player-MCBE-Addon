@@ -159,7 +159,7 @@ export class ArtificialPlayer {
     };
 
     /** Live auto-tune state (interval actually used, smoothed cost). */
-    static #tuning = { interval: 2, avgMs: 0 };
+    static #tuning = { interval: 1, avgMs: 0 };
 
     /**
      * Pick the brain tick interval.
@@ -461,6 +461,17 @@ export class ArtificialPlayer {
     #b() {
         if (!this.#connected) throw new Error(`${this.#name} is not connected.`);
         return this.#body;
+    }
+
+    /** Keep the movement target used by the auto-jump obstacle probe current. */
+    #setWalkGoal(location) {
+        const goal = location?.location ?? location;
+        this.#walkGoal = goal &&
+            Number.isFinite(goal.x) &&
+            Number.isFinite(goal.y) &&
+            Number.isFinite(goal.z)
+            ? { x: goal.x, y: goal.y, z: goal.z }
+            : null;
     }
 
     /** Remember the last spot the body stood safely on. */
@@ -1262,28 +1273,41 @@ export class ArtificialPlayer {
     moveRelative(leftRight, backwardForward, speed = 1) { this.#b().moveRelative(leftRight, backwardForward, speed); }
 
     /** Straight-line move to a block. @param {Vector3} blockLocation @param {MoveToOptions} [options] */
-    moveToBlock(blockLocation, options) { this.#b().moveToBlock(blockLocation, options); }
+    moveToBlock(blockLocation, options) {
+        this.#setWalkGoal(blockLocation);
+        this.#b().moveToBlock(blockLocation, options);
+    }
 
     /** Straight-line move to a location. @param {Vector3} location @param {MoveToOptions} [options] */
-    moveToLocation(location, options) { this.#b().moveToLocation(location, options); }
+    moveToLocation(location, options) {
+        this.#setWalkGoal(location);
+        this.#b().moveToLocation(location, options);
+    }
 
     /** Pathfind to a block. @param {Vector3} blockLocation @param {number} [speed=1] @returns {NavigationResult} */
-    navigateToBlock(blockLocation, speed = 1) { return this.#b().navigateToBlock(blockLocation, speed); }
+    navigateToBlock(blockLocation, speed = 1) {
+        this.#setWalkGoal(blockLocation);
+        return this.#b().navigateToBlock(blockLocation, speed);
+    }
 
     /** Pathfind to (follow) an entity or ArtificialPlayer. @param {Entity | ArtificialPlayer} entity @param {number} [speed=1] @returns {NavigationResult} */
-    navigateToEntity(entity, speed = 1) { return this.#b().navigateToEntity(ArtificialPlayer.#raw(entity), speed); }
+    navigateToEntity(entity, speed = 1) {
+        const target = ArtificialPlayer.#raw(entity);
+        this.#setWalkGoal(target?.location);
+        return this.#b().navigateToEntity(target, speed);
+    }
 
     /** Pathfind to a location. @param {Vector3} location @param {number} [speed=1] @returns {NavigationResult} */
     navigateToLocation(location, speed = 1) {
-        const goal = location?.location ?? location;
-        if (goal && typeof goal.x === 'number') {
-            this.#walkGoal = { x: goal.x, y: goal.y, z: goal.z };
-        }
+        this.#setWalkGoal(location);
         return this.#b().navigateToLocation(location, speed);
     }
 
     /** Follow a route of locations. @param {Vector3[]} locations @param {number} [speed=1] */
-    navigateToLocations(locations, speed = 1) { this.#b().navigateToLocations(locations, speed); }
+    navigateToLocations(locations, speed = 1) {
+        this.#setWalkGoal(Array.isArray(locations) ? locations[0] : null);
+        this.#b().navigateToLocations(locations, speed);
+    }
 
     /**
      * Convenience: pathfind to an entity, ArtificialPlayer, location, or a route (array of locations).
@@ -1432,8 +1456,6 @@ export class ArtificialPlayer {
     /** Let go of the item being used, e.g. after eating or placing. */
     releaseItem() { return this.#b().releaseItem(); }
 
-    stopUsingItem() { this.#b().stopUsingItem(); }
-
     /** @param {number} [slot=0] */
     startBuild(slot = 0) { this.#b().startBuild(slot); }
     stopBuild() { this.#b().stopBuild(); }
@@ -1475,6 +1497,15 @@ export class ArtificialPlayer {
 
     /** Stop using the active item. @returns {ItemStack | undefined} the item that was in use */
     stopUsingItem() { return this.#b().stopUsingItem(); }
+
+    /**
+     * Play an animation defined for the native player entity.
+     * @param {string} animationName
+     * @param {import('@minecraft/server').PlayAnimationOptions} [options]
+     */
+    playAnimation(animationName, options) {
+        return this.#b().playAnimation(animationName, options);
+    }
 
     /* ------------------------------------------------------------------ *
      *  Chat & lifecycle

@@ -125,8 +125,11 @@ export class PlaceBlockStep extends Step {
         }
 
         const placed = this.dimension()?.getBlock?.(location)?.typeId === permutation.type.id;
-        // Survival players use up the item themselves; don't remove it twice.
-        if (placed) this.consumed = PlayerActions.count(this.context, permutation.type.id) < before;
+        if (placed) {
+            // Survival players use up the item themselves; don't remove it twice.
+            this.consumed = PlayerActions.count(this.context, permutation.type.id) < before;
+            PlayerActions.playBlockPlacementAnimation(this.context);
+        }
         return placed;
     }
 

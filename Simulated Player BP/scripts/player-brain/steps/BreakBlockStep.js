@@ -66,7 +66,13 @@ export class BreakBlockStep extends Step {
         // Hold the best tool for this block (bare hands are fine when there is none),
         // aim at the block, then start the swing.
         const tool = InventoryHelper.getBestAvailableToolForBlock(this.block, this.context.entity);
-        if (tool?.typeId && tool.typeId !== "minecraft:air") PlayerActions.selectItem(this.context, tool.typeId);
+        if (tool?.typeId && tool.typeId !== "minecraft:air") {
+            PlayerActions.selectItem(this.context, tool.typeId);
+        } else {
+            // Empty-hand mining is a real-player action too: select an empty
+            // hotbar slot in the native inventory instead of swapping to air.
+            PlayerActions.selectEmptyHand(this.context);
+        }
         PlayerActions.aim(this.context, this.block);
 
         this.walks = 0;

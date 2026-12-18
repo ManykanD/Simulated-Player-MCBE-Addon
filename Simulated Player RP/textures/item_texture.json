@@ -3,7 +3,7 @@
   "texture_name": "atlas.items",
   "texture_data": {
     "spui.admin_tool": {
-      "textures": "textures/blocks/command_block_front"
+      "textures": "textures/items/admin_tool_icon"
     }
   }
 }

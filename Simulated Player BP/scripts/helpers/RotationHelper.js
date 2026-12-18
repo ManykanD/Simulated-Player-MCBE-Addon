@@ -1,4 +1,4 @@
-import V3 from "./Vectors/V3.js";
+import V3 from "./vectors/V3.js";
 
 /** Rotation bridge for native entities and the GameTest SimulatedPlayer API. */
 export default class RotationHelper {

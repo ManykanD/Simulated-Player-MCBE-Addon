@@ -10,17 +10,17 @@ if (typeof globalThis !== "undefined" && !("overworld" in globalThis)) {
         get: () => world.getDimension("overworld")
     });
 }
-import UI from "./lib/UI.js";
-import { SPlayer } from "./classes/SPlayer.js";
+import UI from "./library/UI.js";
+import { ArtificialPlayer } from "./classes/ArtificialPlayer.js";
 import { showBooleans, showFunctions } from "./menus/BotMenus.js";
 import { showInventory } from './menus/InventoryMenu.js';
 import { showBrainMenu } from "./menus/BrainMenu.js";
-import { enableAutoHarvest } from "./lib/PersonaAlt.js";
+import { enableAutoHarvest } from "./library/PersonaAlt.js";
 import { EntityStore } from "./store/EntityStore.js";
-import MobComponentManager from "./MobComponents/MobComponentManager.js";
-import { setShowPathNodes } from "./PlayerBrain/Procedures/PathToNodeProcedure.js";
+import MobComponentManager from "./mob-components/MobComponentManager.js";
+import { setShowPathNodes } from "./player-brain/procedures/PathToNodeProcedure.js";
 import BedHelper from "./helpers/BedHelper.js";
-import { setHome } from "./PlayerBrain/Support/Simulated/HomeMarker.js";
+import { setHome } from "./player-brain/support/simulated/HomeMarker.js";
 
 enableAutoHarvest();
 EntityStore.init();
@@ -31,28 +31,25 @@ let showPathNodes = true;
 
 // Port of AI Players' EnemyManager: tag hostile-family entities so the brain's
 // combat targeting can use the tag system instead of guessing by exclusion.
-import EnemyManager from "./Enemy/EnemyManager.js";
+import EnemyManager from "./enemy/EnemyManager.js";
 EnemyManager.init();
 
 /** Bumped with every fix so the content log shows which build is running. */
-const BUILD = '1.2.5-persona-base-pairs-stone-recovery';
+const BUILD = '1.2.7-spui-admin-tool';
 system.run(() => {
     try {
         console.warn(`[Simulated Player] build ${BUILD} loaded`);
     } catch { /* logging is optional */ }
-    // Like AI Players' NodeComponent (simulated:initialized), despawn path node
+    // Like AI Players' NodeComponent (spui:initialized), despawn path node
     // entities left behind by a previous script run — they have no owner anymore.
     try {
         for (const dim of [world.getDimension("overworld"), world.getDimension("nether"), world.getDimension("the_end")]) {
-            for (const node of dim.getEntities({ type: "simulated:node" })) node.remove();
-            // Cosmetic companions are runtime-owned by live SPlayer wrappers.
-            // Remove leftovers from a previous script session before new bots spawn.
-            for (const overlay of dim.getEntities({ type: "simulated:cosmetic_overlay" })) overlay.remove();
+            for (const node of dim.getEntities({ type: "spui:node" })) node.remove();
         }
     } catch { /* dimensions may not be ready yet */ }
 });
 
-// NOTE: brains are ticked by SPlayer's own game loop (SPlayer.#startLoop), one
+// NOTE: brains are ticked by ArtificialPlayer's own game loop (ArtificialPlayer.#startLoop), one
 // brain per bot. There is deliberately no second driver here: two loops ticking
 // the same brain would double every action.
 
@@ -65,7 +62,7 @@ const MODES = [
 ];
 
 /** Bots that are still connected and valid. */
-const liveBots = () => SPlayer.getAll().filter((bot) => bot && bot.isValid);
+const liveBots = () => ArtificialPlayer.getAll().filter((bot) => bot && bot.isValid);
 
 /**
 * @param {import('@minecraft/server').Player} player
@@ -82,7 +79,7 @@ async function createPlayerFlow(player) {
     const [name, modeIndex, randomSkin, autonomy] = values;
 
     try {
-        const bot = new SPlayer({
+        const bot = new ArtificialPlayer({
             name,
             mode: MODES[modeIndex][1],
             location: { dimension: player.dimension, ...player.location },
@@ -102,7 +99,7 @@ async function createPlayerFlow(player) {
 
 /**
 * @param {import('@minecraft/server').Player} p
-* @param {SPlayer} bot
+* @param {ArtificialPlayer} bot
 */
 async function showExtraOptions(p, bot) {
     await UI.action(
@@ -169,7 +166,7 @@ async function showExtraOptions(p, bot) {
 
 /**
 * @param {import('@minecraft/server').Player} p
-* @param {SPlayer} bot
+* @param {ArtificialPlayer} bot
 */
 async function manageBotOptions(p, bot) {
     // Validate that the wrapper is still valid (isValid is a getter, not a method)
@@ -202,26 +199,26 @@ async function publicFeaturesFlow(p) {
         "Shared settings for simulated players:",
         [
             {
-                text: `Auto respawn: ${SPlayer.features.autoRespawn ? '§aON' : '§cOFF'}`,
+                text: `Auto respawn: ${ArtificialPlayer.features.autoRespawn ? '§aON' : '§cOFF'}`,
                 callback: async (player) => {
-                    SPlayer.features.autoRespawn = !SPlayer.features.autoRespawn;
+                    ArtificialPlayer.features.autoRespawn = !ArtificialPlayer.features.autoRespawn;
                     await show(player);
                 },
             },
             {
-                text: `Respawn delay: ${SPlayer.features.autoRespawnDelay} ticks`,
+                text: `Respawn delay: ${ArtificialPlayer.features.autoRespawnDelay} ticks`,
                 callback: async (player) => {
                     const values = await UI.modal(player, "Respawn Delay", [
-                        { type: "slider", label: "Delay (ticks)", min: 1, max: 200, step: 1, defaultValue: SPlayer.features.autoRespawnDelay },
+                        { type: "slider", label: "Delay (ticks)", min: 1, max: 200, step: 1, defaultValue: ArtificialPlayer.features.autoRespawnDelay },
                     ]);
-                    if (values) SPlayer.features.autoRespawnDelay = values[0];
+                    if (values) ArtificialPlayer.features.autoRespawnDelay = values[0];
                     await show(player);
                 },
             },
             {
-                text: `Auto jump (all): ${SPlayer.features.autoJump ? '§aON' : '§cOFF'}`,
+                text: `Auto jump (all): ${ArtificialPlayer.features.autoJump ? '§aON' : '§cOFF'}`,
                 callback: async (player) => {
-                    SPlayer.setAutoJumpAll(!SPlayer.features.autoJump);
+                    ArtificialPlayer.setAutoJumpAll(!ArtificialPlayer.features.autoJump);
                     await show(player);
                 },
             },
@@ -233,9 +230,9 @@ async function publicFeaturesFlow(p) {
                     let changed = 0;
                     for (const dim of [world.getDimension("overworld"), world.getDimension("nether"), world.getDimension("the_end")]) {
                         try {
-                            for (const node of dim.getEntities({ type: "simulated:node" })) {
+                            for (const node of dim.getEntities({ type: "spui:node" })) {
                                 if (!node.isValid) continue;
-                                node.triggerEvent(showPathNodes ? "simulated:show" : "simulated:hide");
+                                node.triggerEvent(showPathNodes ? "spui:show" : "spui:hide");
                                 changed++;
                             }
                         } catch {}
@@ -325,56 +322,75 @@ async function panelFlow(p) {
             { text: 'Brains', callback: brainOverviewFlow },
             { text: 'Public Features', callback: publicFeaturesFlow },
             { text: 'Disconnect', callback: disconnectBotFlow },
-            { text: 'Disconnect All', callback: (p) => SPlayer.disconnectAll() }
+            { text: 'Disconnect All', callback: (p) => ArtificialPlayer.disconnectAll() }
         ]
     );
 }
 
-// Match AI Players' AdminTool interaction flow: the tool opens the panel in air,
-// while using it on a bed marks that bed and suppresses normal bed interaction.
-const lastHomeToolUse = new Map();
-const HOME_TOOL = "minecraft:stick";
+// SPUI Admin Tool: opens the management panel in air, marks beds as home,
+// and opens a bot's management screen when used on a Simulated Player.
+const ADMIN_TOOL = "spui:admin_tool";
+const lastAdminToolInteraction = new Map();
+
+function findHomeMarkerAtBed(dimension, headBlock) {
+    const location = {
+        x: headBlock.location.x + 0.5,
+        y: headBlock.location.y + 0.5,
+        z: headBlock.location.z + 0.5
+    };
+    try {
+        return dimension.getEntities({
+            type: "spui:home_marker",
+            location,
+            maxDistance: 0.75
+        })[0] ?? null;
+    } catch {
+        return null;
+    }
+}
 
 world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
     const player = event.player;
     const block = event.block;
-    if (!player?.isValid || event.itemStack?.typeId !== HOME_TOOL || !BedHelper.isBedType(block?.typeId)) return;
+    if (!player?.isValid || !BedHelper.isBedType(block?.typeId)) return;
 
-    // Prevent the stick's general itemUse handler from opening the panel for a bed click.
-    event.cancel = true;
-    lastHomeToolUse.set(player.id, system.currentTick);
+    const isHoldingAdminTool = event.itemStack?.typeId === ADMIN_TOOL;
+    const headBlock = BedHelper.getBedHeadBlock(block);
+    if (!headBlock) return;
 
-    // Before-events cannot safely spawn entities; defer the actual marker creation.
+    const existingMarker = findHomeMarkerAtBed(block.dimension, headBlock);
+    if (existingMarker?.isValid || isHoldingAdminTool) event.cancel = true;
+
+    if (isHoldingAdminTool) lastAdminToolInteraction.set(player.id, system.currentTick);
+
+    if (existingMarker?.isValid) {
+        player.sendMessage("§eThat bed is already marked as the shared home.");
+        return;
+    }
+    if (!isHoldingAdminTool) return;
+
     system.run(() => {
         if (!player.isValid) return;
-        const headBlock = BedHelper.getBedHeadBlock(block);
-        if (!headBlock) {
+        const currentHead = BedHelper.getBedHeadBlock(block);
+        if (!currentHead) {
             player.sendMessage("§cCould not find the head half of that bed.");
             return;
         }
-        const markerLocation = {
-            x: headBlock.location.x + 0.5,
-            y: headBlock.location.y + 0.5,
-            z: headBlock.location.z + 0.5
-        };
-        const existing = headBlock.dimension.getEntities({
-            type: "simulated:home_marker",
-            location: markerLocation,
-            maxDistance: 0.5
-        })[0];
-        if (existing?.isValid) {
+
+        const marker = findHomeMarkerAtBed(block.dimension, currentHead);
+        if (marker?.isValid) {
             player.sendMessage("§eThat bed is already marked as the shared home.");
             return;
         }
 
-        const spawn = BedHelper.getHomeSpawnLocation(headBlock.dimension, headBlock.location);
+        const spawn = BedHelper.getHomeSpawnLocation(block.dimension, currentHead.location);
         if (!spawn) {
             player.sendMessage("§cThere is no clear, supported space next to that bed for a home spawn.");
             return;
         }
 
         try {
-            setHome(player.id, headBlock.location, headBlock.dimension);
+            setHome(player.id, currentHead.location, block.dimension);
             for (const bot of liveBots()) {
                 if (!bot.hasBrain || bot.brain.isPaused) continue;
                 try { bot.setSpawnPoint(spawn); }
@@ -388,11 +404,23 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
     });
 });
 
+world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
+    const player = event.player;
+    if (!player?.isValid || event.itemStack?.typeId !== ADMIN_TOOL) return;
+    const bot = ArtificialPlayer.from(event.target);
+    if (!bot?.isValid) return;
+
+    lastAdminToolInteraction.set(player.id, system.currentTick);
+    system.run(() => {
+        if (player.isValid && bot.isValid) void manageBotOptions(player, bot);
+    });
+});
+
 world.afterEvents.itemUse.subscribe(async (event) => {
-    if (event.itemStack?.typeId !== HOME_TOOL) return;
-    const lastBedUse = lastHomeToolUse.get(event.source.id);
-    if (lastBedUse !== undefined && system.currentTick - lastBedUse <= 1) {
-        lastHomeToolUse.delete(event.source.id);
+    if (event.itemStack?.typeId !== ADMIN_TOOL) return;
+    const lastInteraction = lastAdminToolInteraction.get(event.source.id);
+    if (lastInteraction !== undefined && system.currentTick - lastInteraction <= 1) {
+        lastAdminToolInteraction.delete(event.source.id);
         return;
     }
     await panelFlow(event.source);
@@ -409,8 +437,7 @@ async function brainOverviewFlow(p) {
         return;
     }
 
-    const stats = SPlayer.getBrainStats();
-    const header = `§7Brain tick: §f${stats.interval} tick(s) per bot §7· ~${stats.avgMs.toFixed(1)}ms/bot · §f${stats.bots}§7 bot(s)\n`;
+    const header = `§7Brain tick: §fevery tick §7· §f${bots.length}§7 bot(s)\n`;
 
     const lines = bots.map((bot) => {
         if (!bot.hasBrain) return `§7${bot.name}: §cno brain (puppet mode)`;

@@ -2,7 +2,7 @@ import { system } from "@minecraft/server";
 import { EntityComponentTypes, TicksPerSecond } from "@minecraft/server";
 import SPBData from "../data/SPBData.js";
 import { InventoryData } from "../data/InventoryData.js";
-import AbstractMobComponent from "../MobComponents/AbstractMobComponent.js";
+import AbstractMobComponent from "../mob-components/AbstractMobComponent.js";
 import { MathUtil } from "../utils/MathUtil.js";
 import { InventoryUtil } from "../utils/InventoryUtil.js";
 import { PlayerInventoryAdapter } from "./PlayerInventoryAdapter.js";

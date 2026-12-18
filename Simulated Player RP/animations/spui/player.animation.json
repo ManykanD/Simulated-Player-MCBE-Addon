@@ -1,0 +1,46 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.spui.player.riding.cancel": {
+			"loop": true,
+			"animation_length": 724736,
+			"bones": {
+				"root": {
+					"position": [
+						0,
+						"-variable.riding_y_offset??0",
+						0
+					]
+				},
+				"leftarm": {
+					"rotation": [
+						36,
+						0,
+						0
+					]
+				},
+				"rightarm": {
+					"rotation": [
+						36,
+						0,
+						0
+					]
+				},
+				"leftleg": {
+					"rotation": [
+						"81+this",
+						"18+this",
+						"this"
+					]
+				},
+				"rightleg": {
+					"rotation": [
+						"81+this",
+						"-18+this",
+						"this"
+					]
+				}
+			}
+		}
+	}
+}

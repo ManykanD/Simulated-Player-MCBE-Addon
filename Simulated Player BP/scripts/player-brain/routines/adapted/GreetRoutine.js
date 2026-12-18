@@ -14,10 +14,10 @@ export class GreetRoutine extends Routine {
         // Hold only while the greet is actually running and not stalled.
         // AI Players releases when the path completes. A stalled path must
         // not keep this selected forever.
-        if (this.currentSubstate !== null && this.activeTicks < 15 * 20) {
+        if (this.currentSubstate !== null && this.activeTicks < GreetRoutine.GREET_TIMEOUT_TICKS) {
             return GreetRoutineData.BaseScore;
         }
-        if (this.activeTicks >= 15 * 20) this.currentSubstate = null;
+        if (this.activeTicks >= GreetRoutine.GREET_TIMEOUT_TICKS) this.currentSubstate = null;
         const player = this.context.getValue(NearestPlayerVar);
         if (!player) return 0;
         if (this.isNearPlayer(player)) {
@@ -52,6 +52,10 @@ export class GreetRoutine extends Routine {
         }
     }
     onActiveTick() {
+        if (this.activeTicks >= GreetRoutine.GREET_TIMEOUT_TICKS) {
+            this.finishGreet();
+            return;
+        }
         this.updateDesireToGreet();
         if (this.currentSubstate?.is(PathToPlayerProcedure)) {
             this.whilePathing();
@@ -63,7 +67,7 @@ export class GreetRoutine extends Routine {
         this.updateDesireToGreet();
     }
     onEnter() {
-        this.timeoutDuration = 15 * 20;
+        this.timeoutDuration = 0;
         const player = this.context.getValue(NearestPlayerVar);
         if (!player) return;
         const isInLineOfSight = this.context.getValue(NearestPlayerInLineOfSightVar);
@@ -97,7 +101,13 @@ export class GreetRoutine extends Routine {
         }
     }
     onSubstateFailure(_state) {
-        this.broadcastSignal("onFailure");
+        // Greeting is optional. Stop it quietly instead of logging a failure.
+        this.finishGreet();
+    }
+    finishGreet() {
+        this.wantsToGreetPlayer = false;
+        if (this.currentSubstate) this.setSubstate(null);
+        this.broadcastSignal("onComplete");
     }
     whilePathing() {
         const player = this.context.getValue(NearestPlayerVar);
@@ -120,6 +130,7 @@ export class GreetRoutine extends Routine {
         ;
     }
 }
+GreetRoutine.GREET_TIMEOUT_TICKS = 15 * 20;
 GreetRoutine.definition = {
     identifier: "routine:greet",
     priority: GreetRoutineData.Priority,

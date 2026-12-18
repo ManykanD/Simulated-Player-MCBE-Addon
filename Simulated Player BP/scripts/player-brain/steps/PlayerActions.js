@@ -64,11 +64,24 @@ export class PlayerActions {
         const inventory = this.inventory(this.entity(context));
         if (!bot || !inventory) return -1;
         try {
-            if (!inventory.getItem(bot.selectedSlotIndex)) return bot.selectedSlotIndex;
-            const empty = this.emptyHotbarSlot(inventory);
-            if (empty < 0) return -1;
-            bot.selectedSlotIndex = empty;
-            return empty;
+            const selected = bot.selectedSlotIndex;
+            if (!Number.isInteger(selected) || selected < 0 || selected > 8) return -1;
+            if (!inventory.getItem(selected)) return selected;
+
+            const emptyHotbar = this.emptyHotbarSlot(inventory);
+            if (emptyHotbar >= 0) {
+                bot.selectedSlotIndex = emptyHotbar;
+                return emptyHotbar;
+            }
+
+            // If the hotbar is full but the pack has room, park the currently
+            // held stack in storage and leave the selected slot empty.
+            for (let slot = 9; slot < (inventory.size ?? 36); slot++) {
+                if (inventory.getItem(slot)) continue;
+                this.moveWithin(inventory, selected, slot);
+                return selected;
+            }
+            return -1;
         } catch {
             return -1;
         }

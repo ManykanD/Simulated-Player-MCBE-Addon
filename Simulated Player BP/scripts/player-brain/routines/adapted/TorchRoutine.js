@@ -10,8 +10,13 @@ const registry = [
 export class TorchRoutine extends Routine {
     computeScore() {
         if (this.inactiveTicks < TorchRoutineData.CooldownTicks) return 0;
-        const hasTorch = VirtualInventoryComponent.get(this.context.entity)?.hasItemType?.("minecraft:torch") ?? false;
-        if (!hasTorch) return 0;
+        // Checking the inventory every tick is costly with many bots.
+        const now = system.currentTick;
+        if (now >= this.nextTorchCheckTick) {
+            this.nextTorchCheckTick = now + 20;
+            this.hasTorchCached = VirtualInventoryComponent.get(this.context.entity)?.hasItemType?.("minecraft:torch") === true;
+        }
+        if (!this.hasTorchCached) return 0;
         const wasDark = this.isDark;
         const lightLevel = this.context.getValue(LightLevelVar);
         this.isDark = lightLevel <= TorchRoutineData.MaxLightLevel;
@@ -30,6 +35,8 @@ export class TorchRoutine extends Routine {
         super(...args);
         this.isDark = false;
         this.darknessTimestamp = 0;
+        this.nextTorchCheckTick = 0;
+        this.hasTorchCached = false;
     }
 }
 TorchRoutine.definition = {

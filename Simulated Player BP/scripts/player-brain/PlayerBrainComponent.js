@@ -77,10 +77,8 @@ export class PlayerBrainComponent extends StateComponent {
         this.featureReacherEmitter = new FeatureReacherEmitterComponent(entity);
         this.start();
 
-        // AI Players' method: each brain ticks itself every game tick.
-        // This matches v1.0.39 and AI Players' BigBrainComponent.
-        this.processInterval = 1;
-        this._runner = system.runTimeout(() => this._preProcess(), this.processInterval);
+        // Each brain schedules its own tick every game tick, like AI Players.
+        this._runner = system.runTimeout(() => this._preProcess(), 1);
     }
 
     _subscribeAfterEvent(eventName, callback) {
@@ -139,14 +137,13 @@ export class PlayerBrainComponent extends StateComponent {
             console.warn(`[PlayerBrainComponent] ${error}`);
         }
         if (!this._dead) {
-            this._runner = system.runTimeout(() => this._preProcess(), this.processInterval);
+            this._runner = system.runTimeout(() => this._preProcess(), 1);
         }
     }
 
     process() {
         if (!this.isRunning || !this.root || !this.entity?.isValid || this.isPaused) return;
-        // Match StateComponent.tick(): reset re-entrant state guards before
-        // advancing the tree, regardless of which scheduler invoked process().
+        // Reset re-entrant state guards before advancing the tree.
         this.isEnterBlocked = false;
         this.enterDepth = 0;
         this.featureScanner?.tick();
@@ -156,9 +153,6 @@ export class PlayerBrainComponent extends StateComponent {
         this.lastError = null;
         if (this.debugOverlay) this.updateDebugOverlay();
     }
-
-    /** Menus and the old loop call this. The component already thinks on its own. */
-    tick() { this.process(); }
 
     reset(exitType = ExitType.Standard) {
         if (!this.root || !this.entity?.isValid) return false;

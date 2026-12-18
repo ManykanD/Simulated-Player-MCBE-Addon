@@ -101,26 +101,6 @@ function registerName(requested, fallback = 'Simulated Player', idPrefix = DEFAU
 /** @param {number} val */
 const clamp = (val) => Math.min(Math.max(typeof val === 'number' ? val : 0, 0), 1);
 
-/**
- * Stable positive hash of an entity id, like AI Players' MathUtil.hashPositiveInt.
- * Used to stagger bots across ticks when brainInterval is above 1.
- * @param {string|null|undefined} id
- * @returns {number}
- */
-function hashEntityId(id) {
-    const text = String(id ?? '');
-    let hash = 0;
-    for (let i = 0; i < text.length; i++) {
-        hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
-    }
-    return hash;
-}
-
-/** Ticks between brain updates, fixed at 1 unless brainInterval is set higher. */
-function getBrainInterval() {
-    return Math.max(1, Math.min(10, ArtificialPlayer.features.brainInterval | 0));
-}
-
 const isArtificialPlayerSymbol = Symbol('isArtificialPlayer');
 
 export class ArtificialPlayer {
@@ -136,8 +116,6 @@ export class ArtificialPlayer {
     #autoJump = null;
     /** Entity id, kept so a dead body can be found again after respawning */
     #bodyId = null;
-    /** Hash of the entity id; staggers this bot's brain tick across ticks. */
-    #brainOffset = 0;
     /** Last spot where the bot stood safely; respawn falls back to it */
     #lastSafe = null;
     /** Tick the bot died, or null while it is alive */
@@ -160,12 +138,10 @@ export class ArtificialPlayer {
     /**
      * Feature toggles / performance knobs.
      *  - autoJump:        hop over one block obstacles while walking
-     *  - brainInterval:   fixed ticks between brain updates (1 = every game tick)
      *  - autoJumpInterval:ticks between obstacle scans
      */
     /**
      * @property {boolean} autoJump           hop over one block obstacles
-     * @property {number}  brainInterval      fixed ticks between brain updates (default 1 = every game tick)
      * @property {number}  autoJumpInterval   ticks between obstacle scans
      */
     static features = {
@@ -173,11 +149,7 @@ export class ArtificialPlayer {
         autoJumpInterval: 3,
         autoRespawn: true,
         autoRespawnDelay: 20,
-        brainInterval: 1,
     };
-
-    /** Live brain timing (smoothed measured ms per bot tick). */
-    static #stats = { avgMs: 0 };
 
     /** Move the selected hotbar slot one step toward #scrollTarget. */
     #advanceScroll() {
@@ -237,15 +209,6 @@ export class ArtificialPlayer {
         for (const sp of active) sp.#autoJump = null; // drop per-bot overrides
     }
 
-    /** Brain timing stats for menus / debugging. */
-    static getBrainStats() {
-        return {
-            interval: getBrainInterval(),
-            avgMs: ArtificialPlayer.#stats.avgMs,
-            bots: active.length,
-        };
-    }
-
     /**
      * Spawn a Simulated Player.
      * @param {SimulatedPlayerOptions} [options]
@@ -265,7 +228,6 @@ export class ArtificialPlayer {
         this.#body = spawnSimulatedPlayer(spawn, this.#name, mode);
         this.#connected = true;
         this.#bodyId = this.#body?.id ?? null;
-        this.#brainOffset = hashEntityId(this.#bodyId);
         this.#rememberSafeSpot();
         this.#body.addTag(this.#tag);
         this.#body.addTag('spui:player');
@@ -539,7 +501,6 @@ export class ArtificialPlayer {
     #afterRespawn(body) {
         this.#body = body;
         this.#bodyId = body.id ?? this.#bodyId;
-        this.#brainOffset = hashEntityId(this.#bodyId);
         this.#connected = true;
         this.#walkGoal = null;
         try { body.addTag(this.#tag); body.addTag('spui:player'); } catch { /* already tagged */ }

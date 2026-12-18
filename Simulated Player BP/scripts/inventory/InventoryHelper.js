@@ -241,7 +241,18 @@ class InventoryHelper {
     static hasFoodInInventory(entity) {
         const foodOptions = Object.keys(InventoryData.FoodPriority);
         if (entity?.typeId === "minecraft:player") {
-            return foodOptions.some((food) => this.findItemType(entity, food));
+            // Scan the container once instead of once per food type.
+            const inventory = this.getRealPlayerContainer(entity);
+            if (!inventory) return false;
+            try {
+                for (let slot = 0; slot < inventory.size; slot++) {
+                    const item = inventory.getItem(slot);
+                    if (item && foodOptions.includes(item.typeId)) return true;
+                }
+            } catch {
+                return false;
+            }
+            return false;
         }
         const virtualInventory = VirtualInventoryComponent.get(entity);
         return foodOptions.some((food)=>virtualInventory.hasItemType(food));

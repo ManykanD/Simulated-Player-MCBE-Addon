@@ -101,6 +101,26 @@ function registerName(requested, fallback = 'Simulated Player', idPrefix = DEFAU
 /** @param {number} val */
 const clamp = (val) => Math.min(Math.max(typeof val === 'number' ? val : 0, 0), 1);
 
+/**
+ * Stable positive hash of an entity id, like AI Players' MathUtil.hashPositiveInt.
+ * Used to stagger bots across ticks when brainInterval is above 1.
+ * @param {string|null|undefined} id
+ * @returns {number}
+ */
+function hashEntityId(id) {
+    const text = String(id ?? '');
+    let hash = 0;
+    for (let i = 0; i < text.length; i++) {
+        hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+    }
+    return hash;
+}
+
+/** Ticks between brain updates, fixed at 1 unless brainInterval is set higher. */
+function getBrainInterval() {
+    return Math.max(1, Math.min(10, ArtificialPlayer.features.brainInterval | 0));
+}
+
 const isArtificialPlayerSymbol = Symbol('isArtificialPlayer');
 
 export class ArtificialPlayer {
@@ -116,6 +136,8 @@ export class ArtificialPlayer {
     #autoJump = null;
     /** Entity id, kept so a dead body can be found again after respawning */
     #bodyId = null;
+    /** Hash of the entity id; staggers this bot's brain tick across ticks. */
+    #brainOffset = 0;
     /** Last spot where the bot stood safely; respawn falls back to it */
     #lastSafe = null;
     /** Tick the bot died, or null while it is alive */
@@ -138,15 +160,13 @@ export class ArtificialPlayer {
     /**
      * Feature toggles / performance knobs.
      *  - autoJump:        hop over one block obstacles while walking
-     *  - brainInterval:   ticks between brain updates (2 halves the script load)
+     *  - brainInterval:   fixed ticks between brain updates (1 = every game tick)
      *  - autoJumpInterval:ticks between obstacle scans
      */
     /**
      * @property {boolean} autoJump           hop over one block obstacles
-     * @property {number}  brainInterval      fixed ticks between brain updates (auto-tune off)
+     * @property {number}  brainInterval      fixed ticks between brain updates (default 1 = every game tick)
      * @property {number}  autoJumpInterval   ticks between obstacle scans
-     * @property {boolean} autoTuneBrain      scale brainInterval to the bot count / measured cost
-     * @property {number}  brainBudgetMs      script time per bot-tick before throttling further
      */
     static features = {
         autoJump: true,
@@ -154,43 +174,10 @@ export class ArtificialPlayer {
         autoRespawn: true,
         autoRespawnDelay: 20,
         brainInterval: 1,
-        autoTuneBrain: true,
-        brainBudgetMs: 3,
     };
 
-    /** Live auto-tune state (interval actually used, smoothed cost). */
-    static #tuning = { interval: 1, avgMs: 0 };
-
-    /**
-     * Pick the brain tick interval.
-     *
-     * Keep the configured normal cadence as the minimum. Under load, auto-tuning
-     * may increase the interval, but it never accelerates the brain below that base.
-     * @param {number} count live bots
-     * @param {number} msPerBot measured ms per bot tick
-     */
-    static tuneBrainInterval(count, msPerBot) {
-        if (!ArtificialPlayer.features.autoTuneBrain) {
-            ArtificialPlayer.#tuning.interval = Math.max(1, Math.min(10, ArtificialPlayer.features.brainInterval | 0));
-            return;
-        }
-
-        const tuning = ArtificialPlayer.#tuning;
-        if (Number.isFinite(msPerBot) && msPerBot >= 0) {
-            tuning.avgMs = tuning.avgMs * 0.85 + msPerBot * 0.15;
-        }
-
-        // Keep the configured two-tick default; larger groups may be throttled.
-        const baseInterval = Math.max(1, Math.min(10, ArtificialPlayer.features.brainInterval | 0));
-        const floor = Math.min(10, baseInterval + Math.floor(Math.max(0, count - 2) / 6));
-        const budget = Math.max(4, Number(ArtificialPlayer.features.brainBudgetMs) || 8);
-
-        let interval = tuning.interval;
-        if (tuning.avgMs > budget) interval += 1;
-        else if (tuning.avgMs < budget * 0.4 && interval > floor) interval -= 1;
-
-        tuning.interval = Math.max(floor, Math.min(4, interval));
-    }
+    /** Live brain timing (smoothed measured ms per bot tick). */
+    static #stats = { avgMs: 0 };
 
     /** Move the selected hotbar slot one step toward #scrollTarget. */
     #advanceScroll() {
@@ -250,11 +237,11 @@ export class ArtificialPlayer {
         for (const sp of active) sp.#autoJump = null; // drop per-bot overrides
     }
 
-    /** Auto-tune stats for menus / debugging. */
+    /** Brain timing stats for menus / debugging. */
     static getBrainStats() {
         return {
-            interval: ArtificialPlayer.#tuning.interval,
-            avgMs: ArtificialPlayer.#tuning.avgMs,
+            interval: getBrainInterval(),
+            avgMs: ArtificialPlayer.#stats.avgMs,
             bots: active.length,
         };
     }
@@ -278,6 +265,7 @@ export class ArtificialPlayer {
         this.#body = spawnSimulatedPlayer(spawn, this.#name, mode);
         this.#connected = true;
         this.#bodyId = this.#body?.id ?? null;
+        this.#brainOffset = hashEntityId(this.#bodyId);
         this.#rememberSafeSpot();
         this.#body.addTag(this.#tag);
         this.#body.addTag('spui:player');
@@ -409,7 +397,7 @@ export class ArtificialPlayer {
         }
         ArtificialPlayer.#loop = system.runInterval(() => {
             const tick = system.currentTick;
-            const brainInterval = Math.max(1, ArtificialPlayer.#tuning.interval | 0);
+            const brainInterval = getBrainInterval();
             const jumpInterval = Math.max(1, ArtificialPlayer.features.autoJumpInterval | 0);
 
             const started = Date.now();
@@ -430,13 +418,13 @@ export class ArtificialPlayer {
                 }
                 if ((tick + i) % 20 === 0) sp.#rememberSafeSpot();
 
-                // Stagger bots across ticks so N bots never all think in the same tick.
                 const brainPaused = sp.#brain?.isPaused === true;
                 const autoJumpOn = (sp.#autoJump ?? ArtificialPlayer.features.autoJump) && !brainPaused;
                 if (autoJumpOn && (tick + i) % jumpInterval === 0) sp.#hopObstacle();
-                // Drive native SimulatedPlayer brains here so the configured
-                // and auto-tuned interval controls actual state-tree processing.
-                if (sp.#brain && !brainPaused && (tick + i) % brainInterval === 0) {
+                // Drive native SimulatedPlayer brains here. Like AI Players, the
+                // brain ticks every game tick (50 ms) by default; the entity id
+                // hash staggers bots when a larger brainInterval is configured.
+                if (sp.#brain && !brainPaused && (tick + sp.#brainOffset) % brainInterval === 0) {
                     try {
                         sp.#brain.tick();
                         ticked++;
@@ -448,7 +436,10 @@ export class ArtificialPlayer {
 
             if (ticked > 0) {
                 const msPerBot = (Date.now() - started) / ticked;
-                ArtificialPlayer.tuneBrainInterval(active.length, msPerBot);
+                const stats = ArtificialPlayer.#stats;
+                if (Number.isFinite(msPerBot) && msPerBot >= 0) {
+                    stats.avgMs = stats.avgMs * 0.85 + msPerBot * 0.15;
+                }
             }
         }, 1);
     }
@@ -569,6 +560,7 @@ export class ArtificialPlayer {
     #afterRespawn(body) {
         this.#body = body;
         this.#bodyId = body.id ?? this.#bodyId;
+        this.#brainOffset = hashEntityId(this.#bodyId);
         this.#connected = true;
         this.#walkGoal = null;
         try { body.addTag(this.#tag); body.addTag('spui:player'); } catch { /* already tagged */ }

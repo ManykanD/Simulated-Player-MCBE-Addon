@@ -28,6 +28,13 @@ const floor = (v) => ({ x: Math.floor(v.x), y: Math.floor(v.y), z: Math.floor(v.
  * which cells the bot can walk to; SimulatedPlayer still does the moving.
  */
 export default class Grid {
+    /** Chunk options for the simulation distance setting. */
+    static SIMULATION_DISTANCE_OPTIONS = [4, 6, 8];
+    /** Loaded chunk radius around the player (4, 6, or 8 chunks). */
+    static simulationDistanceChunks = 4;
+    /** Simulation distance in blocks (16 blocks per chunk). */
+    static get simulationDistanceBlocks() { return Grid.simulationDistanceChunks * 16; }
+
     constructor(dimension) {
         this.dimension = dimension;
         /** @type {Map<string, Node>} */
@@ -114,7 +121,10 @@ export default class Grid {
      * Flood outwards from `start` in cost order and return the first (cheapest)
      * reachable node that satisfies `accept`, or null.
      */
-    search(start, accept, { maxNodes = 900, radius = 24 } = {}) {
+    search(start, accept, {
+        maxNodes = 225 * Grid.simulationDistanceChunks,
+        radius = Grid.simulationDistanceBlocks,
+    } = {}) {
         this.clear();
         const origin = floor(start);
         // Slabs and soul sand leave the feet inside the ground block.

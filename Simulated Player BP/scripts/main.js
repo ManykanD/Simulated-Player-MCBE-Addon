@@ -15,6 +15,7 @@ import { ArtificialPlayer } from "./classes/ArtificialPlayer.js";
 import { showBooleans, showFunctions } from "./menus/BotMenus.js";
 import { showInventory } from './menus/InventoryMenu.js';
 import { showBrainMenu } from "./menus/BrainMenu.js";
+import Grid from "./library/Grid.js";
 import { enableAutoHarvest } from "./library/PersonaAlt.js";
 import { EntityStore } from "./store/EntityStore.js";
 import MobComponentManager from "./mob-components/MobComponentManager.js";
@@ -190,6 +191,30 @@ async function manageBotOptions(p, bot) {
     )
 }
 
+const SIMULATION_DISTANCE_DESCRIPTION = 'The game loads and applies changes within a range of 64x64 blocks from the player.';
+
+/**
+* @param {import('@minecraft/server').Player} p
+*/
+async function simulationDistanceFlow(p) {
+    await UI.action(
+        p,
+        'Simulation distance',
+        SIMULATION_DISTANCE_DESCRIPTION,
+        [
+            ...Grid.SIMULATION_DISTANCE_OPTIONS.map((chunks) => ({
+                text: `${Grid.simulationDistanceChunks === chunks ? '§a' : '§f'}${chunks} chunks §7(${chunks * 16} blocks)`,
+                callback: async (player) => {
+                    Grid.simulationDistanceChunks = chunks;
+                    player.sendMessage(`§aSimulation distance set to ${chunks} chunks (${chunks * 16} blocks).`);
+                    await publicFeaturesFlow(player);
+                },
+            })),
+            { text: 'Back', callback: publicFeaturesFlow },
+        ],
+    );
+}
+
 async function publicFeaturesFlow(p) {
     const show = (player) => publicFeaturesFlow(player);
 
@@ -223,6 +248,10 @@ async function publicFeaturesFlow(p) {
                 },
             },
                         {
+                text: `Simulation distance: §f${Grid.simulationDistanceChunks} chunks §7(${Grid.simulationDistanceChunks * 16} blocks)`,
+                callback: simulationDistanceFlow,
+            },
+            {
                 text: `Show path nodes: ${showPathNodes ? '§aON' : '§cOFF'}`,
                 callback: async (player) => {
                     showPathNodes = !showPathNodes;

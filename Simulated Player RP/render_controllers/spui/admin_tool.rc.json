@@ -1,0 +1,17 @@
+{
+  "format_version": "1.10",
+  "render_controllers": {
+    "controller.render.spui.admin_tool": {
+      "geometry": "geometry.default",
+      "materials": [
+        {
+          "*": "material.enchanted"
+        }
+      ],
+      "textures": [
+        "texture.default",
+        "texture.enchanted"
+      ]
+    }
+  }
+}

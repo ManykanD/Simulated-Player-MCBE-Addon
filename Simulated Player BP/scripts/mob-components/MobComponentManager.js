@@ -40,7 +40,7 @@ class MobComponentManager {
 
   static isManagedEntity(entity) {
     if (!entity?.isValid) return false;
-    if (entity.typeId === 'spui:aip' || entity.typeId === 'spui:home_marker') return true;
+    if (entity.typeId === 'spui:aip' || entity.typeId === 'spui:home_marker' || entity.typeId === 'simulated:chest_opener') return true;
     try {
       return entity.typeId === 'minecraft:player' && entity.hasTag('spui:player');
     } catch {

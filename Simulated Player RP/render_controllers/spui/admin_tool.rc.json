@@ -1,16 +1,46 @@
 {
-  "format_version": "1.10",
+  "format_version": "1.10.0",
   "render_controllers": {
     "controller.render.spui.admin_tool": {
-      "geometry": "geometry.default",
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.frame_0",
+            "Texture.frame_1",
+            "Texture.frame_2",
+            "Texture.frame_3",
+            "Texture.frame_4",
+            "Texture.frame_5",
+            "Texture.frame_6",
+            "Texture.frame_7",
+            "Texture.frame_8",
+            "Texture.frame_9",
+            "Texture.frame_10",
+            "Texture.frame_11",
+            "Texture.frame_12",
+            "Texture.frame_13",
+            "Texture.frame_14",
+            "Texture.frame_15",
+            "Texture.frame_16",
+            "Texture.frame_17",
+            "Texture.frame_18",
+            "Texture.frame_19",
+            "Texture.frame_20",
+            "Texture.frame_21",
+            "Texture.frame_22",
+            "Texture.frame_23"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
       "materials": [
         {
-          "*": "material.enchanted"
+          "*": "Material.enchanted"
         }
       ],
       "textures": [
-        "texture.default",
-        "texture.enchanted"
+        "Array.frames[math.mod(math.floor(query.time_stamp * 5.33), 24)]",
+        "Texture.enchanted"
       ]
     }
   }

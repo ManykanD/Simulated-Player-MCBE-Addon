@@ -21,7 +21,7 @@ class HomeMarkerComponent extends AbstractMobComponent {
     }
 }
 HomeMarkerComponent.EntityTypes = [
-    "simulated:home_marker"
+    "spui:home_marker"
 ];
 export { HomeMarkerComponent as default };
 

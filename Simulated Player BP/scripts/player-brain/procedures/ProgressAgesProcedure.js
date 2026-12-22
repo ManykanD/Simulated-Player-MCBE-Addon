@@ -3,7 +3,6 @@ import AgesData from "../../data/AgesData.js";
 import ProgressAgesProcedureData from "../../data/player-brain/procedures/ProgressAgesProcedureData.js";
 import GoMiningProcedureData from "../../data/player-brain/procedures/GoMiningProcedureData.js";
 import { InventoryData } from "../../data/InventoryData.js";
-import BedHelper from "../../helpers/BedHelper.js";
 import CraftingHelper from "../../helpers/CraftingHelper.js";
 import InventoryHelper from "../../inventory/InventoryHelper.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";
@@ -16,10 +15,6 @@ import { GoMiningProcedure } from "./GoMiningProcedure.js";
 import { GoUseChestsProcedure } from "./GoUseChestsProcedure.js";
 import { UseTablesProcedure } from "./UseTablesProcedure.js";
 import { EntityStore } from "../../store/EntityStore.js";
-/** The cheapest bed the bot can make for itself. */
-const HOME_BED_ID = "minecraft:straw_bed";
-/** Distance searched for a bed before crafting one. */
-const HOME_SEARCH_RADIUS = 16;
 const BASE_FAILURE_RETRY_TICKS = 20;
 const MAX_FAILURE_RETRY_TICKS = 100;
 
@@ -284,14 +279,6 @@ export class ProgressAgesProcedure extends Procedure {
         useTables.setCanSmelt(this.canSmelt);
         this.setSubstate(useTables);
     }
-    /** A bed is home, so the bot makes one when it has hay and no bed to use. */
-    queueHomeBed(virtualInventory) {
-        if (this.craftItemsProcedure.hasItemInQueue(HOME_BED_ID)) return;
-        if ((virtualInventory?.countItemType(HOME_BED_ID) ?? 0) > 0) return;
-        if (BedHelper.findNearestBed(this.context.entity, HOME_SEARCH_RADIUS)) return;
-        if ((virtualInventory?.countItemType("minecraft:hay_block") ?? 0) < 3) return;
-        this.craftItemsProcedure.addItemToQueue(HOME_BED_ID, 1);
-    }
     queueMissingItemsForCurrentAge() {
         const isEvergreen = this.isInEvergreenAge();
         const currentAgeRequirements = this.getAgeRequirements(this.currentAge);
@@ -305,7 +292,6 @@ export class ProgressAgesProcedure extends Procedure {
             const queueAmount = isEvergreen ? item.amount : item.amount - currentCount;
             this.craftItemsProcedure.addItemToQueue(item.id, queueAmount);
         }
-        this.queueHomeBed(virtualInventory);
     }
     hasBetterGear(itemId, bestGear) {
         if (!InventoryHelper.isGear(itemId)) return false;

@@ -13,7 +13,6 @@ import { GreetRoutine } from "./routines/adapted/GreetRoutine.js";
 import { HuntRoutine } from "./routines/adapted/HuntRoutine.js";
 import { PassiveRoutine } from "./routines/adapted/PassiveRoutine.js";
 import { PickupRoutine } from "./routines/adapted/PickupRoutine.js";
-import { SleepRoutine } from "./routines/adapted/SleepRoutine.js";
 import { TorchRoutine } from "./routines/adapted/TorchRoutine.js";
 
 /**
@@ -37,8 +36,7 @@ const registry = [
     DejectionRoutine,
     DeclutterRoutine,
     PickupRoutine,
-    FarmRoutine,
-    SleepRoutine
+    FarmRoutine
 ];
 
 export class RootState extends UtilitySelectorState {

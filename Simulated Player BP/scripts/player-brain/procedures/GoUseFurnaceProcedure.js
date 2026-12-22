@@ -14,6 +14,7 @@ import { GoBuildBlockProcedure } from "./GoBuildBlockProcedure.js";
 import { PathToNodeProcedure } from "./PathToNodeProcedure.js";
 import { SwapToItemProcedure } from "./SwapToItemProcedure.js";
 import { TryPickupItemsProcedure } from "./TryPickupItemsProcedure.js";
+import { PlayerActions } from "../steps/PlayerActions.js";
 const registry = [
     GoBuildBlockProcedure,
     PathToNodeProcedure,
@@ -112,7 +113,9 @@ export class GoUseFurnaceProcedure extends Procedure {
         }
     }
     playInteractAnimation() {
-        /* SimulatedPlayer has no spui:is_using_item */
+        // SimulatedPlayer has no is_using_item property, so play the native
+        // player arm swing instead to show the bot is using the furnace.
+        PlayerActions.playBlockPlacementAnimation(this.context);
         this.isInteractAnimationPlaying = true;
         this.interactAnimationStartTick = this.activeTicks;
     }

@@ -5,10 +5,13 @@ import InventoryHelper from "../../inventory/InventoryHelper.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";
 import { Procedure } from "../Procedure.js";
 import { ExitType } from "../../state-skeleton/Types.js";
+import { PathToTargetProcedure } from "./PathToTargetProcedure.js";
 import { ThrowItemProcedure } from "./ThrowItemProcedure.js";
 
-const registry = [PickupItemsStep, ThrowItemProcedure];
-const IGNORED_ITEM_TAGS = ["spui:thrown", "spui:clutter"];
+const registry = [PickupItemsStep, ThrowItemProcedure, PathToTargetProcedure];
+const IGNORED_ITEM_TAGS = ["simulated:thrown", "simulated:clutter"];
+/** How far the bot looks for a drop to walk to. */
+const DROP_SEARCH_RADIUS = 16;
 
 export class TryPickupItemsProcedure extends Procedure {
     setDistanceType(type) {
@@ -17,12 +20,15 @@ export class TryPickupItemsProcedure extends Procedure {
 
     onEnter() {
         VirtualInventoryComponent.get(this.context.entity)?.mergeAndCompact?.();
-        const pickupItemsStep = this.getSubstate(PickupItemsStep);
-        pickupItemsStep.setDistanceType(this.distanceType);
-        this.setSubstate(pickupItemsStep);
+        this.failedDropIds = new Set();
+        this.currentDrop = null;
+        if (this.distanceType === "far" && this.startPathToNearestDrop()) return;
+        // Nothing to walk to: wait briefly so any drop at our feet is collected.
+        this.setSubstate(this.enterPickupItemsStep("near"));
     }
 
     onExit(exitType) {
+        this.currentDrop = null;
         if (exitType !== ExitType.Standard) return;
         VirtualInventoryComponent.get(this.context.entity)?.mergeAndCompact?.();
     }
@@ -33,6 +39,60 @@ export class TryPickupItemsProcedure extends Procedure {
         if (this.activeTicks % TryPickupItemsProcedureData.ItemMagnetInterval === 0) {
             this.applyItemMagnet();
         }
+    }
+
+    enterPickupItemsStep(distanceType) {
+        const pickupItemsStep = this.getSubstate(PickupItemsStep);
+        pickupItemsStep.setDistanceType(distanceType);
+        return pickupItemsStep;
+    }
+
+    findNearestDrop() {
+        const entity = this.context.entity;
+        if (!entity?.isValid || !entity.dimension) return null;
+
+        let drops;
+        try {
+            drops = entity.dimension.getEntities({
+                location: entity.location,
+                type: "minecraft:item",
+                maxDistance: DROP_SEARCH_RADIUS,
+                excludeTags: IGNORED_ITEM_TAGS
+            });
+        } catch {
+            return null;
+        }
+
+        let nearest = null;
+        let nearestDistanceSq = Infinity;
+        for (const drop of drops) {
+            if (!drop?.isValid) continue;
+            if (this.failedDropIds?.has(drop.id)) continue;
+            const dx = drop.location.x - entity.location.x;
+            const dy = drop.location.y - entity.location.y;
+            const dz = drop.location.z - entity.location.z;
+            const distanceSq = dx * dx + dy * dy + dz * dz;
+            if (distanceSq < nearestDistanceSq) {
+                nearest = drop;
+                nearestDistanceSq = distanceSq;
+            }
+        }
+        return nearest;
+    }
+
+    /** Walk to the closest drop with the normal pathfinding procedure. */
+    startPathToNearestDrop() {
+        const drop = this.findNearestDrop();
+        if (!drop) return false;
+        this.currentDrop = drop;
+        const pathToTarget = this.getSubstate(PathToTargetProcedure);
+        pathToTarget.setTarget(drop);
+        pathToTarget.setWithinRadius(TryPickupItemsProcedureData.PickupDistance);
+        pathToTarget.setCanStartStaircase(false);
+        pathToTarget.setCanBreakBlocks(false);
+        pathToTarget.setCanPlaceBlocks(false);
+        this.setSubstate(pathToTarget);
+        return true;
     }
 
     applyItemMagnet() {
@@ -62,7 +122,7 @@ export class TryPickupItemsProcedure extends Procedure {
         const virtualInventory = VirtualInventoryComponent.get(entity);
         if (!entity?.isValid || !entity.dimension || !virtualInventory) return;
 
-        const ownerTag = `spui:owner.${entity.nameTag}`;
+        const ownerTag = `simulated:owner.${entity.nameTag}`;
         let nearbyItems;
         try {
             nearbyItems = entity.dimension.getEntities({
@@ -103,15 +163,32 @@ export class TryPickupItemsProcedure extends Procedure {
     }
 
     onSubstateComplete(state) {
+        if (state.is(PathToTargetProcedure)) {
+            this.currentDrop = null;
+            this.setSubstate(this.enterPickupItemsStep("far"));
+            return;
+        }
         if (state.is(PickupItemsStep)) {
+            this.currentDrop = null;
             this.setSubstate(null);
             this.broadcastSignal("onComplete");
-        } else if (state.is(ThrowItemProcedure)) {
-            this.setSubstate(this.getSubstate(PickupItemsStep));
+            return;
+        }
+        if (state.is(ThrowItemProcedure)) {
+            if (this.distanceType === "far" && this.startPathToNearestDrop()) return;
+            this.setSubstate(this.enterPickupItemsStep(this.distanceType === "far" ? "far" : "near"));
         }
     }
 
-    onSubstateFailure() {
+    onSubstateFailure(state) {
+        if (state.is(PathToTargetProcedure)) {
+            if (this.currentDrop?.isValid) this.failedDropIds?.add(this.currentDrop.id);
+            this.currentDrop = null;
+            if (this.startPathToNearestDrop()) return;
+            // No reachable drops left: wait for any drop at our feet, then finish.
+            this.setSubstate(this.enterPickupItemsStep("near"));
+            return;
+        }
         this.setSubstate(null);
         this.broadcastSignal("onFailure");
     }
@@ -120,6 +197,8 @@ export class TryPickupItemsProcedure extends Procedure {
         super(...args);
         this.timeoutDuration = 30 * TicksPerSecond;
         this.distanceType = "near";
+        this.currentDrop = null;
+        this.failedDropIds = new Set();
     }
 }
 

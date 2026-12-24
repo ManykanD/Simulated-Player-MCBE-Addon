@@ -50,6 +50,7 @@ export class PlayerBrainComponent extends StateComponent {
         this.lastFailure = null;
         this.ticks = 0;
         this._overlayAt = 0;
+        this._lastProcessTick = -1;
         this._swimming = false;
         this._outOfWaterTime = 0;
         this._pathingInWaterTime = 0;
@@ -132,13 +133,19 @@ export class PlayerBrainComponent extends StateComponent {
 
     process() {
         if (!this.isRunning || !this.root || !this.entity?.isValid || this.isPaused) return;
-        // Reset re-entrant state guards before advancing the tree.
-        this.isEnterBlocked = false;
-        this.enterDepth = 0;
+
+        // AI Players' StateComponent advances the tree once per game tick from
+        // AbstractMobComponent's process loop. Guard the game tick so a second
+        // caller can never tick the same brain twice in one tick.
+        const tick = system.currentTick;
+        if (this._lastProcessTick === tick) return;
+        this._lastProcessTick = tick;
+
         this.featureScanner?.tick();
-        this.context?.tick?.();
         this.updateSwimming();
-        this.root.activeTick();
+        // StateComponent.process() resets the re-entrant state guards, ticks
+        // the context and advances the root state -- one shared path.
+        super.process();
         this.ticks++;
         this.lastError = null;
         if (this.debugOverlay) this.updateDebugOverlay();

@@ -8,7 +8,7 @@ import AbstractMobComponent from '../mob-components/AbstractMobComponent.js';
  *
  * Responsibilities:
  *  - own the state registry (address -> instance) so signals can be targeted
- *  - process the root state when the owning ArtificialPlayer scheduler requests a cycle
+ *  - process the root state once per game tick through AbstractMobComponent
  *  - hand out the `isEnterBlocked` guard that stops onEnter -> enter -> onEnter recursion
  *  - queue re-entrant `enter()` calls instead of silently dropping them (see Abstract.enter)
  */
@@ -122,18 +122,17 @@ export class StateComponent extends AbstractMobComponent {
         this.root.enter();
     }
 
-    /** One game tick, matching AI Players' StateComponent.process(). */
+    /**
+     * One game tick, matching AI Players' StateComponent.process().
+     * This is the only tick path: AbstractMobComponent's processInterval loop
+     * calls it once per game tick, like AI Players' StateComponent.
+     */
     process() {
         if (!this.isRunning || !this.root) return;
         this.isEnterBlocked = false;
         this.enterDepth = 0;
         this.context.tick();
         this.root.activeTick();
-    }
-
-    /** Keep the old manual tick entry point as an alias for process(). */
-    tick() {
-        this.process();
     }
 
     /** Stop the tree and let every state run its exit path. */

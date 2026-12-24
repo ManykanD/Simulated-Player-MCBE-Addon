@@ -36,7 +36,7 @@ import EnemyManager from "./enemy/EnemyManager.js";
 EnemyManager.init();
 
 /** Bumped with every fix so the content log shows which build is running. */
-const BUILD = '1.2.7-spui-admin-tool';
+const BUILD = '1.2.8-spui-home-fix';
 system.run(() => {
     try {
         console.warn(`[Simulated Player] build ${BUILD} loaded`);

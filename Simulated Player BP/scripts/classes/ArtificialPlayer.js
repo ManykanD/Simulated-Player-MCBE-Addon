@@ -61,8 +61,8 @@ const DEFAULT_SUFFIX = ')';
 const DEFAULT_LOCATION = VectorN.zero(3);
 const MAX_SKIN_RETRIES = 40;
 
-function getMarkedHomeSpawnLocation() {
-    const home = getHome();
+function getMarkedHomeSpawnLocation(reference = null) {
+    const home = getHome(reference);
     return home ? BedHelper.getHomeSpawnLocation(home.dimension, home.location) : null;
 }
 
@@ -217,7 +217,7 @@ export class ArtificialPlayer {
         this.#name = registerName(options.name, 'Simulated Player');
         this.#tag = `ArtificialPlayer:${this.#name}`;
 
-        const homeSpawn = options.autonomy !== false ? getMarkedHomeSpawnLocation() : null;
+        const homeSpawn = options.autonomy !== false ? getMarkedHomeSpawnLocation(options.location) : null;
         const spawn = homeSpawn ?? options.location ?? {
             dimension: world.getDimension('overworld'),
             ...DEFAULT_LOCATION
@@ -513,13 +513,19 @@ export class ArtificialPlayer {
         if (autonomous !== null) {
             try { this.attachBrain().setAutonomous(autonomous); }
             catch (e) { console.warn(`[ArtificialPlayer] brain after respawn: ${e}\n${e?.stack ?? ""}`); }
-            if (autonomous) this.#spawnAtMarkedHome(body);
         }
+        this.#spawnAtMarkedHome(body);
         return true;
     }
 
     #spawnAtMarkedHome(body) {
-        const homeSpawn = getMarkedHomeSpawnLocation();
+        let reference = null;
+        try {
+            if (body?.isValid && body.location) {
+                reference = { x: body.location.x, y: body.location.y, z: body.location.z, dimension: body.dimension };
+            }
+        } catch { /* body gone */ }
+        const homeSpawn = getMarkedHomeSpawnLocation(reference);
         if (!homeSpawn || !body?.isValid) return false;
         const location = { x: homeSpawn.x, y: homeSpawn.y, z: homeSpawn.z };
         try {

@@ -119,7 +119,9 @@ export class MeleeAttackStep extends Step {
         try {
             if (!entity?.isValid) return false;
             if (EnemyData.IgnoredTypes.includes(entity.typeId)) return false;
+            if (EnemyData.ProtectedTypes.includes(entity.typeId)) return false;
             if (EnemyData.UntaggedTargetSkipTypes.includes(entity.typeId)) return false;
+            if (entity.hasTag?.("spui:home")) return false;
             if (entity.hasTag?.(EnemyData.ProtectedTag)) return false;
             if (entity.nameTag !== "" && entity.nameTag != null) return false;
             return entity.hasTag?.(EnemyData.EnemyTag) === true;

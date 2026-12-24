@@ -6,7 +6,8 @@ class EnemyData {
     "hoglin"
 ];
 /** Types which are protected and should not be considered valid hit sources */ EnemyData.ProtectedTypes = [
-    "minecraft:wolf"
+    "minecraft:wolf",
+    "spui:home_marker"
 ];
 /** The tag used to identify enemies in the world */ EnemyData.EnemyTag = "simulated:enemy";
 /** The tag used to identify protected entities in the world */ EnemyData.ProtectedTag = "simulated:protected";
@@ -33,7 +34,10 @@ class EnemyData {
     "minecraft:wither",
     "minecraft:lightning_bolt",
     "simulated:node",
+    "spui:node",
     "simulated:inventory",
+    "simulated:chest_opener",
+    "spui:home_marker",
 ];
 /**
  * Types that should never be TARGETED by a bot but ARE valid sources of damage

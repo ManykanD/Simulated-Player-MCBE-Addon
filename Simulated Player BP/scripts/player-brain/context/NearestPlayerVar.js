@@ -13,7 +13,7 @@ export class NearestPlayerVar extends EntityContextVar {
         let bestDistance = Infinity;
         for (const player of players) {
             if (!player?.isValid || player.id === this.entity.id) continue;
-            if (player.hasTag?.("simulated:player")) continue;
+            if (player.hasTag?.("spui:player")) continue;
             if (player.getGameMode() !== GameMode.Survival) continue;
             const distance = V3.fromEntity(this.entity).distance(V3.fromEntity(player));
             if (distance < bestDistance) {

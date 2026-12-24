@@ -112,7 +112,7 @@ export function setHome(ownerId, location, dimension) {
     const marker = dimension.spawnEntity(HOME_MARKER_TYPE, markerLocation);
     try { marker.addTag("spui:home"); } catch {}
     try { marker.addTag("spui:home_owner:" + ownerId); } catch {}
-    try { marker.addTag("simulated:protected"); } catch {}
+    try { marker.addTag("spui:protected"); } catch {}
     saveHomeRecord(ownerId, markerLocation, dimension.id);
     return marker;
 }

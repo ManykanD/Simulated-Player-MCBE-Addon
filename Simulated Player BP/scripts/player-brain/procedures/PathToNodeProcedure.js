@@ -129,7 +129,7 @@ export class PathToNodeProcedure extends Procedure {
         const node = EntityUtil.spawnEntity("spui:node", this.getMarkerSpawnLocation(location), location.dimension);
         EntityStore.setOwner(node, this.context.entity);
         node.setProperty("spui:node", this.nodeIndex);
-        node.addTag("disabled");
+        node.addTag("spui:disabled");
         applyNodeVisibility(node);
         // Simulated Player is a real player — it has no spui:node property.
         // The index stays on the node entity and on this.nodeIndex.
@@ -142,7 +142,7 @@ export class PathToNodeProcedure extends Procedure {
         EntityStore.setOwner(node, this.context.entity);
         node.setProperty("spui:node", this.nodeIndex);
         node.setProperty("spui:type", 1);
-        node.addTag("disabled");
+        node.addTag("spui:disabled");
         applyNodeVisibility(node);
         this.secondaryNodes.push(node);
         this.updateTarget();
@@ -154,20 +154,20 @@ export class PathToNodeProcedure extends Procedure {
         const nextStaircase = this.currentStaircaseNode;
         const primary = this.primaryNode;
         if (nextSecondary) {
-            nextSecondary.removeTag("disabled");
-            if (nextStaircase?.isValid) nextStaircase.addTag("disabled");
-            if (primary?.isValid) primary.addTag("disabled");
+            nextSecondary.removeTag("spui:disabled");
+            if (nextStaircase?.isValid) nextStaircase.addTag("spui:disabled");
+            if (primary?.isValid) primary.addTag("spui:disabled");
             const pathToTarget = this.getSubstate(PathToTargetProcedure);
             pathToTarget.setWithinRadius(PathToNodeProcedureData.WithinRadius);
             pathToTarget.setTarget(nextSecondary);
         } else if (nextStaircase) {
-            nextStaircase.removeTag("disabled");
-            if (primary?.isValid) primary.addTag("disabled");
+            nextStaircase.removeTag("spui:disabled");
+            if (primary?.isValid) primary.addTag("spui:disabled");
             const pathToTarget = this.getSubstate(PathToTargetProcedure);
             pathToTarget.setWithinRadius(PathToNodeProcedureData.WithinRadius);
             pathToTarget.setTarget(nextStaircase);
         } else {
-            if (primary?.isValid) primary.removeTag("disabled");
+            if (primary?.isValid) primary.removeTag("spui:disabled");
             const pathToTarget = this.getSubstate(PathToTargetProcedure);
             pathToTarget.setWithinRadius(this.withinRadius);
             pathToTarget.setTarget(primary);
@@ -344,7 +344,7 @@ export class PathToNodeProcedure extends Procedure {
         EntityStore.setOwner(node, this.context.entity);
         node.setProperty("spui:node", this.nodeIndex);
         node.setProperty("spui:type", 2);
-        node.addTag("disabled");
+        node.addTag("spui:disabled");
         applyNodeVisibility(node);
         this.currentStaircaseNode = node;
     }

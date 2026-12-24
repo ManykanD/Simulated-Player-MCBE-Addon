@@ -1,11 +1,11 @@
 import { world } from "@minecraft/server";
 import BreakBlockStepData from "../../data/player-brain/steps/BreakBlockStepData.js";
 import BlockMiningData from "../../data/BlockMiningData.js";
-import InventoryHelper from "../../inventory/InventoryHelper.js";
 import { Step } from "../Step.js";
 import { ExitType } from "../../state-skeleton/Types.js";
 import { PlayerActions } from "./PlayerActions.js";
 import Grid from "../../library/Grid.js";
+import Navigation from "../../library/Navigation.js";
 
 /** Eye-to-block distance beyond which a swing can never land (the game's reach is 5). */
 const REACH_LIMIT = 5;
@@ -63,16 +63,8 @@ export class BreakBlockStep extends Step {
         this.mining = false;
         this.swingRefused = false;
 
-        // Hold the best tool for this block (bare hands are fine when there is none),
-        // aim at the block, then start the swing.
-        const tool = InventoryHelper.getBestAvailableToolForBlock(this.block, this.context.entity);
-        if (tool?.typeId && tool.typeId !== "minecraft:air") {
-            PlayerActions.selectItem(this.context, tool.typeId);
-        } else {
-            // Empty-hand mining is a real-player action too: select an empty
-            // hotbar slot in the native inventory instead of swapping to air.
-            PlayerActions.selectEmptyHand(this.context);
-        }
+        // The tool or empty hand is selected by MineBlockProcedure's
+        // SwapToItemProcedure, like AI Players. Only aim here.
         PlayerActions.aim(this.context, this.block);
 
         this.walks = 0;
@@ -88,13 +80,20 @@ export class BreakBlockStep extends Step {
         const bot = this.context.entity;
         const stand = new Grid(bot.dimension).findMiningStand(bot.location, this.blockLocation);
         const goal = stand ? Grid.center(stand.cell) : this.blockLocation;
-        try { PlayerActions.bot(this.context)?.navigateToLocation?.(goal, 1); } catch {}
+        const navigation = Navigation.for(this.context);
+        if (!navigation || !goal) return;
+        navigation.setGoal(
+            { x: goal.x, y: goal.y, z: goal.z },
+            { dimension: bot.dimension, withinRadius: 1.5, speed: 1, force: true }
+        );
+        navigation.tick();
     }
 
-    onExit(_exitType) {
+    onExit(exitType) {
         // Always release the swing: it would otherwise keep hitting after the step ends.
         this.stopMining();
-        if (_exitType === ExitType.Shutdown) return;
+        try { Navigation.for(this.context)?.stop(); } catch {}
+        if (exitType === ExitType.Shutdown) return;
     }
 
     onActiveTick() {
@@ -103,16 +102,19 @@ export class BreakBlockStep extends Step {
             return this.broadcastSignal("onComplete");
         }
 
-        // Still walking in. Plan once and give the walk time to finish.
+        // Still walking in. Plan on the shared Grid Navigation library.
         if (this.distanceToBlock() > REACH_LIMIT) {
             this.stopMining();
             if (this.activeTicks >= this.nextWalkTick) {
                 if (this.walks++ >= MAX_WALKS) return this.broadcastSignal("onFailure");
                 this.nextWalkTick = this.activeTicks + REPATH_INTERVAL;
                 this.walkIntoReach();
+            } else {
+                Navigation.for(this.context)?.tick();
             }
             return;
         }
+        Navigation.for(this.context)?.stop();
         if (!this.mining) {
             PlayerActions.stopMovement(this.context);
             PlayerActions.aim(this.context, this.block);

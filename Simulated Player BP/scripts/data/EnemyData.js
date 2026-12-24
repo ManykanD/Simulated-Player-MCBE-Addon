@@ -9,8 +9,8 @@ class EnemyData {
     "minecraft:wolf",
     "spui:home_marker"
 ];
-/** The tag used to identify enemies in the world */ EnemyData.EnemyTag = "simulated:enemy";
-/** The tag used to identify protected entities in the world */ EnemyData.ProtectedTag = "simulated:protected";
+/** The tag used to identify enemies in the world */ EnemyData.EnemyTag = "spui:enemy";
+/** The tag used to identify protected entities in the world */ EnemyData.ProtectedTag = "spui:protected";
 /** The radius within which to search for nearby enemies */ EnemyData.EnemySearchRadius = 20;
 /**
  * Types that are never valid combat targets: pickups, projectiles, effects,

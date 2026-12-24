@@ -8,7 +8,6 @@ BoredProcedureData.Priority = 0;
     wander: 1
 };
 /** Probability of sprinting during a WanderStep. */ BoredProcedureData.WanderSprintChance = 0.5;
-/** Probability of crouching during a JumpStep. */ BoredProcedureData.JumpCrouchChance = 0.3;
 /** Probability of punching during a JumpStep. */ BoredProcedureData.JumpSwingChance = 0.3;
 /** The distance within which PathToPlayer completes */ BoredProcedureData.PathToPlayerWithinRadius = 3;
 export { BoredProcedureData as default };

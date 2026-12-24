@@ -13,7 +13,7 @@ const STRAY_ITEM_SCORE_FACTOR = 0.9;
 const STRAY_ITEM_RADIUS = 16;
 /** Scanning every tick is wasteful, so the result is reused briefly. */
 const STRAY_SCAN_INTERVAL = 10;
-const IGNORED_TAGS = ["simulated:thrown", "simulated:clutter"];
+const IGNORED_TAGS = ["spui:thrown", "spui:clutter"];
 export class PickupRoutine extends Routine {
     computeScore() {
         if (this.inactiveTicks < PickupRoutineData.CooldownTicks) return 0;

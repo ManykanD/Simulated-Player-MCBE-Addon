@@ -2,16 +2,12 @@ import MineBlocksProcedureData from "../../data/player-brain/procedures/MineBloc
 import { Procedure } from "../Procedure.js";
 import { LocationVar } from "../context/LocationVar.js";
 import SPBData from "../../data/SPBData.js";
-import FeatureCacheData from "../../data/FeatureCacheData.js";
 import MiningHelper from "../../helpers/MiningHelper.js";
 import V3 from "../../helpers/vectors/V3.js";
 import RotationHelper from "../../helpers/RotationHelper.js";
 import BlockUtils from "../../utils/BlockUtils.js";
 import { MineBlockProcedure } from "./MineBlockProcedure.js";
 import { PathToNodeProcedure } from "./PathToNodeProcedure.js";
-const LEAF_TYPES = new Set(FeatureCacheData.TreeLeafTypes);
-/** Times the same blocking leaf may be targeted before falling back to the old behaviour. */
-const MAX_LEAF_ATTEMPTS = 3;
 const registry = [
     MineBlockProcedure,
     PathToNodeProcedure
@@ -23,36 +19,6 @@ export class MineBlocksProcedure extends Procedure {
     setOwnDroppedItems(value) {
         this.ownDroppedItems = value;
     }
-    /** When true, leaves between the bot and the next block are broken first (used for trees). */
-    setClearLeaves(value) {
-        this.clearLeaves = value;
-    }
-    /** The first leaf block between the bot's eyes and this block, or null. */
-    findBlockingLeaf(block) {
-        const loc = this.context.getValue(LocationVar);
-        const eye = { x: loc.x, y: loc.y + SPBData.EyeLevel, z: loc.z };
-        const c = { x: block.location.x + 0.5, y: block.location.y + 0.5, z: block.location.z + 0.5 };
-        const dx = c.x - eye.x, dy = c.y - eye.y, dz = c.z - eye.z;
-        const dist = Math.hypot(dx, dy, dz);
-        if (dist === 0) return null;
-        let hit;
-        try {
-            hit = (block.dimension ?? overworld).getBlockFromRay(eye, { x: dx / dist, y: dy / dist, z: dz / dist }, {
-                includeLiquidBlocks: false,
-                includePassableBlocks: false,
-                maxDistance: dist + 1
-            });
-        } catch { return null; }
-        const hb = hit?.block;
-        if (!hb?.isValid) return null;
-        const same = hb.location.x === block.location.x && hb.location.y === block.location.y && hb.location.z === block.location.z;
-        if (same || !LEAF_TYPES.has(hb.typeId)) return null;
-        // Give up on a leaf that keeps failing so the bot falls back to mining the log directly.
-        const key = hb.location.x + "," + hb.location.y + "," + hb.location.z;
-        const attempts = (this.leafAttempts.get(key) ?? 0) + 1;
-        this.leafAttempts.set(key, attempts);
-        return attempts > MAX_LEAF_ATTEMPTS ? null : hb;
-    }
     setBlocks(blocks, force = false) {
         if (this.isActive && !force) return;
         this.blocks = blocks;
@@ -62,7 +28,6 @@ export class MineBlocksProcedure extends Procedure {
                 this.targetBlock = null;
         this.lastMinedBlock = null;
         this.minedLocations.clear();
-        this.leafAttempts.clear();
         if (memory) this.restoreMemory(memory);
         this.purgeInvalidBlocks();
         if (!this.blocks.length && !this.targetBlock) return this.broadcastSignal("onComplete");
@@ -118,10 +83,7 @@ export class MineBlocksProcedure extends Procedure {
         else if (this.targetBlock?.isAir) this.setNextTargetBlock();
     }
     setNextTargetBlock() {
-        const nextBlock = this.selectNextBlock();
-        // A leaf in the way is mined first; the block stays in this.blocks and is picked next.
-        const leaf = nextBlock && this.clearLeaves ? this.findBlockingLeaf(nextBlock) : null;
-        this.setTargetBlock(leaf ?? nextBlock);
+        this.setTargetBlock(this.selectNextBlock());
     }
     setTargetBlock(block) {
         this.targetBlock = block;
@@ -202,8 +164,6 @@ export class MineBlocksProcedure extends Procedure {
         this.lastMinedBlock = null;
         this.canPlaceBlocks = true;
         this.ownDroppedItems = false;
-        this.clearLeaves = false;
-        this.leafAttempts = new Map();
     }
 }
 MineBlocksProcedure.definition = {

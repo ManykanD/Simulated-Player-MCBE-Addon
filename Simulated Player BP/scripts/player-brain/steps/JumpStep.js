@@ -6,21 +6,16 @@ import { ExitType } from "../../state-skeleton/Types.js";
 import { PlayerActions } from "./PlayerActions.js";
 
 export class JumpStep extends Step {
-    setShouldCrouch(shouldCrouch) {
-        this.shouldCrouch = shouldCrouch;
-    }
     setShouldSwing(shouldSwing) {
         this.shouldSwing = shouldSwing;
     }
     onEnter() {
         this.jumpsPerformed = 0;
         this.lastJumpTick = 0;
-        if (this.shouldCrouch) PlayerActions.setSneaking(this.context, true);
         this.performJump();
     }
-    onExit(exitType) {
-        if (exitType !== ExitType.Standard) return;
-        PlayerActions.setSneaking(this.context, false);
+    onExit(_exitType) {
+        return;
     }
     onActiveTick() {
         if (system.currentTick - this.lastJumpTick < JumpStepData.TimeBetweenJumps) return;
@@ -40,7 +35,6 @@ export class JumpStep extends Step {
     }
     constructor(...args) {
         super(...args);
-        this.shouldCrouch = false;
         this.shouldSwing = false;
         this.jumpsPerformed = 0;
         this.lastJumpTick = 0;

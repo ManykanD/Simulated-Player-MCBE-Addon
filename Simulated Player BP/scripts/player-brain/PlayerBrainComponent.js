@@ -27,6 +27,25 @@ export class PlayerBrainComponent extends StateComponent {
         return RootState.definition.registry ?? [];
     }
 
+    static _brains = new Set();
+    static _tickerId = null;
+    static _phaseCounter = 0;
+
+    static _register(brain) {
+        if (brain._tickPhase === undefined) brain._tickPhase = PlayerBrainComponent._phaseCounter++;
+        PlayerBrainComponent._brains.add(brain);
+        if (PlayerBrainComponent._tickerId !== null) return;
+        PlayerBrainComponent._tickerId = system.runInterval(() => {
+            for (const entry of [...PlayerBrainComponent._brains]) {
+                if (!entry?._dead) entry._preProcess();
+            }
+        }, 1);
+    }
+
+    static _unregister(brain) {
+        PlayerBrainComponent._brains.delete(brain);
+    }
+
     constructor(entity, options = {}) {
         // `entity` is the native engine object supplied by MobComponentManager.
         // The application-level ArtificialPlayer wrapper is a separate controller.
@@ -77,8 +96,8 @@ export class PlayerBrainComponent extends StateComponent {
         this.featureReacherEmitter = new FeatureReacherEmitterComponent(entity);
         this.start();
 
-        // Each brain schedules its own tick every game tick, like AI Players.
-        this._runner = system.runTimeout(() => this._preProcess(), 1);
+        // Share one game-tick loop for every brain to avoid one timer per bot.
+        PlayerBrainComponent._register(this);
     }
 
     _subscribeAfterEvent(eventName, callback) {
@@ -128,16 +147,13 @@ export class PlayerBrainComponent extends StateComponent {
         }
     }
 
-    /** AI Players' preProcess: think, then schedule the next think. */
+    /** AI Players' preProcess: think once for the shared brain tick. */
     _preProcess() {
         if (this._dead) return;
         try {
             if (this.entity?.isValid) this.process();
         } catch (error) {
             console.warn(`[PlayerBrainComponent] ${error}`);
-        }
-        if (!this._dead) {
-            this._runner = system.runTimeout(() => this._preProcess(), 1);
         }
     }
 
@@ -148,6 +164,11 @@ export class PlayerBrainComponent extends StateComponent {
         this.enterDepth = 0;
         this.featureScanner?.tick();
         this.context?.tick?.();
+        this.updateSwimming();
+        // Routine scores are the costly part of a brain tick. With many bots,
+        // recompute them less often but keep the active state ticking each tick.
+        const brainCount = PlayerBrainComponent._brains.size;
+        this.scoreStride = brainCount > 8 ? 3 : brainCount > 4 ? 2 : 1;
         this.root.activeTick();
         this.ticks++;
         this.lastError = null;
@@ -169,6 +190,8 @@ export class PlayerBrainComponent extends StateComponent {
 
     destroy() {
         this._dead = true;
+        PlayerBrainComponent._unregister(this);
+        this._swimming = false;
         try { system.clearRun(this._runner); } catch {}
         for (const unsubscribe of this._eventUnsubscribers ?? []) {
             try { unsubscribe(); } catch {}
@@ -187,6 +210,24 @@ export class PlayerBrainComponent extends StateComponent {
         try { (this.entity ?? this.controller)?.stopMoving?.(); } catch {}
         try { (this.entity ?? this.controller)?.stopBreakingBlock?.(); } catch {}
         try { (this.entity ?? this.controller)?.stopUsingItem?.(); } catch {}
+        try { (this.controller?.entity === this.entity ? this.controller : this.entity)?.stopSwimming?.(); } catch {}
+        this._swimming = false;
+    }
+
+    /** AI Players' water detector: swim only while the body is in water. */
+    updateSwimming() {
+        const entity = this.entity;
+        if (!entity?.isValid) return;
+        const controller = this.controller?.entity === entity ? this.controller : entity;
+        let inWater = false;
+        try { inWater = entity.isInWater === true; } catch { inWater = false; }
+        if (inWater) {
+            if (this._swimming) return;
+            try { controller?.swim?.(); this._swimming = true; } catch {}
+        } else if (this._swimming || entity.isSwimming === true) {
+            try { controller?.stopSwimming?.(); } catch {}
+            this._swimming = false;
+        }
     }
 
     pause() { this.isPaused = true; this.releaseBody(); return this; }

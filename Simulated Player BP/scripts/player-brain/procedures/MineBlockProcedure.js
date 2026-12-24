@@ -52,8 +52,7 @@ export class MineBlockProcedure extends Procedure {
 
         const defaultItem = new ItemStack(MineBlockProcedureData.DefaultItemIdentifier);
         const foundTool = InventoryHelper.getBestAvailableToolForBlock(this.block, this.context.entity);
-        const hasTool = Boolean(foundTool?.typeId && foundTool.typeId !== "minecraft:air");
-        const miningTool = hasTool ? foundTool : defaultItem;
+        const miningTool = foundTool ?? defaultItem;
         const canHarvestBlock = BlockUtils.canHarvestBlockWithTool(this.block, miningTool);
         const miningDuration = BlockUtils.computeBreakDuration(this.block, miningTool, canHarvestBlock);
         if (miningDuration < 0) {
@@ -76,21 +75,17 @@ export class MineBlockProcedure extends Procedure {
             this._taskStarted = true;
         }
 
-        // Configure the break step before entering either child. A real tool
-        // is selected from the native Player inventory; with no tool, skip the
-        // swap procedure entirely so the virtual hotbar is never consulted.
+        // Match AI Players: always run SwapToItemProcedure with the best tool
+        // or the default air item, which selects an empty hand after the last
+        // stack. BreakBlockStep itself does not change the held slot.
         const breakStep = this.getSubstate(BreakBlockStep);
         breakStep.setBlock(this.block);
         breakStep.setDropLoot(canHarvestBlock);
         breakStep.setBreakDuration(miningDuration);
 
-        if (hasTool) {
-            const swap = this.getSubstate(SwapToItemProcedure);
-            swap.setItem(foundTool);
-            this.setSubstate(swap);
-        } else {
-            this.setSubstate(breakStep);
-        }
+        const swap = this.getSubstate(SwapToItemProcedure);
+        swap.setItem(miningTool);
+        this.setSubstate(swap);
     }
 
     restoreMemory(memory) {
@@ -142,7 +137,7 @@ export class MineBlockProcedure extends Procedure {
     }
 
     tagDroppedItemsAsOwned(block) {
-        const ownerTag = `simulated:owner.${this.context.entity.nameTag}`;
+        const ownerTag = `spui:owner.${this.context.entity.nameTag}`;
         let items = [];
         try {
             items = block.dimension.getEntities({

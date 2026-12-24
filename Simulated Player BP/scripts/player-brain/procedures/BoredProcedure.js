@@ -45,7 +45,6 @@ export class BoredProcedure extends Procedure {
         const bigBrain = this.context.stateComponent;
         if (bigBrain.isAllowedToJump?.() === false) return this.startWander();
         const jumpStep = this.getSubstate(JumpStep);
-        jumpStep.setShouldCrouch(Math.random() < BoredProcedureData.JumpCrouchChance);
         jumpStep.setShouldSwing(Math.random() < BoredProcedureData.JumpSwingChance);
         this.setSubstate(jumpStep);
     }

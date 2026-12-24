@@ -90,7 +90,6 @@ export class GoMineVeinProcedure extends Procedure {
         const mineBlocks = this.getSubstate(MineBlocksProcedure);
         mineBlocks.setBlocks(this.targetVeinBlocks);
         mineBlocks.setOwnDroppedItems(true);
-        mineBlocks.setClearLeaves(this.targetVein.type === "tree");
         this.setSubstate(mineBlocks);
     }
     constructor(...args){

@@ -3,10 +3,10 @@ import TryPickupItemsProcedureData from "../../data/player-brain/procedures/TryP
 import V3 from "../../helpers/vectors/V3.js";
 import { Step } from "../Step.js";
 import { PlayerActions } from "./PlayerActions.js";
+import Navigation from "../../library/Navigation.js";
 
-const NAVIGATION_GROUP = "procedure:path_to_target";
 const DROP_SEARCH_RADIUS = 16;
-const IGNORED_ITEM_TAGS = ["simulated:thrown", "simulated:clutter"];
+const IGNORED_ITEM_TAGS = ["spui:thrown", "spui:clutter"];
 /** Re-issue navigation at the path procedure's cadence. */
 const NAV_REFRESH_INTERVAL = 10;
 /** How often to check that the bot actually moves toward the drop. */
@@ -60,6 +60,7 @@ export class PickupItemsStep extends Step {
         }
 
         this.refreshNavigation();
+        Navigation.for(this.context)?.tick();
         this.checkStuck();
     }
 
@@ -113,45 +114,22 @@ export class PickupItemsStep extends Step {
         this.startNavigation(this.targetDrop, false);
     }
 
-    /** Walk to the drop with the same navigation adapter as PathToTargetProcedure. */
+    /** Walk to the drop with the shared Grid Navigation library. */
     startNavigation(drop, force) {
         const entity = this.entity;
         if (!entity?.isValid || !drop?.isValid) return;
         const goal = drop.location;
-        const group = entity.getMobComponent?.("GroupComponent");
-        if (group?.groups?.has?.(NAVIGATION_GROUP)) {
-            group.add(NAVIGATION_GROUP, {
-                target: drop,
-                goal: goal ? { x: goal.x, y: goal.y, z: goal.z } : null,
-                speed: 1,
-                force
-            });
-            return;
-        }
-
-        // Fallback for entities without the script-side group adapter.
-        const controller = this.context.controller?.entity === entity
-            ? this.context.controller
-            : entity;
-        try {
-            if (typeof controller.navigateToEntity === "function") {
-                controller.navigateToEntity(drop, 1);
-                return;
-            }
-        } catch {}
-        try {
-            if (goal && typeof controller.navigateToLocation === "function") {
-                controller.navigateToLocation({ x: goal.x, y: goal.y, z: goal.z }, 1);
-            }
-        } catch {}
+        if (!goal) return;
+        const navigation = Navigation.for(this.context);
+        if (!navigation) return;
+        navigation.setGoal(
+            { x: goal.x, y: goal.y, z: goal.z },
+            { dimension: entity.dimension, withinRadius: 1.5, speed: 1, force }
+        );
     }
 
     stopNavigation() {
-        const entity = this.entity;
-        try { entity?.getMobComponent?.("GroupComponent")?.remove?.(NAVIGATION_GROUP); } catch {}
-        const controller = this.context.controller?.entity === entity ? this.context.controller : entity;
-        try { controller?.stopMoving?.(); } catch {}
-        if (controller !== entity) { try { entity?.stopMoving?.(); } catch {} }
+        try { Navigation.for(this.context)?.stop(); } catch {}
     }
 
     checkStuck() {

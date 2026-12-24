@@ -44,8 +44,8 @@ class VirtualInventoryComponent extends AbstractMobComponent {
             // Prevent pick up while dying
             const health = this.entity.getComponent(EntityComponentTypes.Health)?.currentValue;
             if (health === 0) event.cancel = true;
-            // Prevent pick up if it has simulated:thrown tag
-            const isThrown = event.item?.hasTag?.("simulated:thrown") === true;
+            // Prevent pick up if it has spui:thrown tag
+            const isThrown = event.item?.hasTag?.("spui:thrown") === true;
             if (isThrown) event.cancel = true;
         } catch {
             // A removed entity or item cannot block the pickup.
@@ -258,7 +258,7 @@ class VirtualInventoryComponent extends AbstractMobComponent {
     }
     constructor(entity){
         super(entity, 1);
-        this.ownerTag = `simulated:owner.${entity.nameTag}`;
+        this.ownerTag = `spui:owner.${entity.nameTag}`;
         this.lastKnownLocation = null;
         this.lastKnownDimension = null;
         this.slots = new Array(InventoryData.MaxInventorySlots).fill(undefined);

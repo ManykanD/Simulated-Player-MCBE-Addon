@@ -3,7 +3,7 @@ import PickupRoutineData from "../../data/player-brain/routines/PickupRoutineDat
 import EntityContextVar from "../../state-skeleton/EntityContextVar.js";
 export class NearbyOwnedItemsVar extends EntityContextVar {
     computeValue() {
-        const ownerTag = `simulated:owner.${this.entity.nameTag}`;
+        const ownerTag = `spui:owner.${this.entity.nameTag}`;
         return this.entity.dimension.getEntities({
             location: this.entity.location,
             type: "minecraft:item",

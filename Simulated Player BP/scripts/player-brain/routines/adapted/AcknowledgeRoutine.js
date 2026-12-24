@@ -4,7 +4,6 @@ import { NearestPlayerInLineOfSightVar } from "../../context/NearestPlayerInLine
 import { NearestPlayerJumpingVar } from "../../context/NearestPlayerJumpingVar.js";
 import { NearestPlayerSneakingVar } from "../../context/NearestPlayerSneakingVar.js";
 import { NearestPlayerVar } from "../../context/NearestPlayerVar.js";
-import { CrouchStep } from "../../steps/CrouchStep.js";
 import { EmoteStep } from "../../steps/EmoteStep.js";
 import { JumpStep } from "../../steps/JumpStep.js";
 import SPBData from "../../../data/SPBData.js";
@@ -15,14 +14,11 @@ import { CoopRoutine } from "./CoopRoutine.js";
 import { DejectionRoutine } from "./DejectionRoutine.js";
 import { MathUtil } from "../../../utils/MathUtil.js";
 const registry = [
-    CrouchStep,
     JumpStep,
     EmoteStep
 ];
 const acknowledgeActions = [
-    "Crouch",
     "Jump",
-    "CrouchJump",
     "Emote"
 ];
 export class AcknowledgeRoutine extends Routine {
@@ -89,7 +85,7 @@ export class AcknowledgeRoutine extends Routine {
             this.currentScore += AcknowledgeRoutineData.ScoreToIncreasePerCrouch;
             this.retriggerCoopModeScore += AcknowledgeRoutineData.ScoreToIncreasePerCrouch;
             this.playerStartedCrouching = false;
-            this.lastPlayerAction = "Crouch";
+            this.lastPlayerAction = "Jump";
         }
     }
     checkForPlayerJump(isPlayerLooking) {
@@ -104,11 +100,7 @@ export class AcknowledgeRoutine extends Routine {
                 this.retriggerCoopModeScore += AcknowledgeRoutineData.ScoreToIncreasePerJump;
             }
             this.playerStartedJumping = false;
-            if (this.playerStartedCrouching) {
-                this.lastPlayerAction = "CrouchJump";
-            } else {
-                this.lastPlayerAction = "Jump";
-            }
+            this.lastPlayerAction = "Jump";
         }
     }
     onEnter(_memory) {
@@ -145,15 +137,7 @@ export class AcknowledgeRoutine extends Routine {
     setSubstateByAction(action) {
         const jumpStep = this.getSubstate(JumpStep);
         switch(action){
-            case "Crouch":
-                this.setSubstate(this.getSubstate(CrouchStep));
-                break;
             case "Jump":
-                jumpStep.setShouldCrouch(false);
-                this.setSubstate(jumpStep);
-                break;
-            case "CrouchJump":
-                jumpStep.setShouldCrouch(true);
                 this.setSubstate(jumpStep);
                 break;
             case "Emote":
@@ -162,7 +146,7 @@ export class AcknowledgeRoutine extends Routine {
         }
     }
     isJumpAction(action) {
-        return action === "Jump" || action === "CrouchJump";
+        return action === "Jump";
     }
     setRandomSubstate(isAllowedToJump) {
         const validActions = acknowledgeActions.filter((action)=>{

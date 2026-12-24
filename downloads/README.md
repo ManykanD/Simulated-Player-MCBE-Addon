@@ -4,6 +4,7 @@
 
 ## Version history
 
+- [v1.0.59](Simulated_Player-v1.0.59.mcaddon)
 - [v1.0.58](Simulated_Player-v1.0.58.mcaddon)
 - [v1.0.57](Simulated_Player-v1.0.57.mcaddon)
 - [v1.0.56](Simulated_Player-v1.0.56.mcaddon)

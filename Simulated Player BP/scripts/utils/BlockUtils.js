@@ -4,7 +4,7 @@ import BlockHardnessData from "../data/BlockHardnessData.js";
 import BlockMiningData from "../data/BlockMiningData.js";
 import BlockPlacementData from "../data/BlockPlacementData.js";
 import { InventoryData } from "../data/InventoryData.js";
-import V3 from "../helpers/Vectors/V3.js";
+import V3 from "../helpers/vectors/V3.js";
 class BlockUtils {
     /**
      * Checks if a block is visible from a certain point.
@@ -186,16 +186,22 @@ class BlockUtils {
      * @param tool The tool being used.
      * @returns True if the block can be successfully harvested with the specified tool, false otherwise.
      */ static canHarvestBlockWithTool(block, tool) {
-        // Blocks which have the `is_pickaxe_item_destructible` tag but can be mined with any tool
+        // Blocks which have the `is_pickaxe_item_destructible` tag but can be mined with any tool.
         const isPickaxeExempt = BlockMiningData.PickaxeExemptions.has(block?.typeId);
         if (isPickaxeExempt) return true;
-        // Empty hand, or a slot cleared between planning and use: nothing to harvest
-        // a tool-tier block with. Return false instead of reading into undefined.
-        if (!tool?.type?.id) return false;
-        const toolIndex = InventoryData.ToolPriority.findIndex((tier)=>tool.type.id.includes(tier));
-        const effectiveToolIndex = toolIndex === -1 ? InventoryData.ToolPriority.length : toolIndex;
-        for (const [tag, requiredTier] of InventoryData.TierTags){
-            if (!block.hasTag(tag)) continue;
+
+        // Blocks without a minimum tool-tier tag can be harvested by hand.
+        // Only require a tool after confirming that this block has a tier gate.
+        const toolId = tool?.type?.id ?? null;
+        const toolIndex = toolId
+            ? InventoryData.ToolPriority.findIndex((tier) => toolId.includes(tier))
+            : -1;
+        const effectiveToolIndex = toolIndex === -1
+            ? InventoryData.ToolPriority.length
+            : toolIndex;
+
+        for (const [tag, requiredTier] of InventoryData.TierTags) {
+            if (!block?.hasTag?.(tag)) continue;
             if (effectiveToolIndex > InventoryData.ToolPriority.indexOf(requiredTier)) return false;
         }
         return true;

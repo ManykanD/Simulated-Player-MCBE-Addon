@@ -1,5 +1,6 @@
 import { DebugTimer } from "./DebugTimer.js";
 import { CustomEvents } from "./CustomEvents.js";
+import { invalidatePlayerInventory } from "../inventory/PlayerInventoryCache.js";
 /* eslint-disable max-lines */ import { Block, EnchantmentTypes, EquipmentSlot, ItemStack, Player } from "@minecraft/server";
 class _InventoryUtil {
     /**
@@ -163,6 +164,7 @@ class _InventoryUtil {
             for(let i = 0; i < inventory.size; i++){
                 inventory.setItem(i, undefined);
             }
+            invalidatePlayerInventory(entity);
         }
         // Clear equipment
         const equipment = _InventoryUtil.getEquipment(entity);
@@ -204,7 +206,10 @@ class _InventoryUtil {
      */ static clearInventorySlot(entity, slot) {
         DebugTimer.countStart("InventoryUtil.clearInventorySlot");
         const inventory = this.getContainer(entity);
-        if (inventory) inventory.setItem(slot, undefined);
+        if (inventory) {
+            inventory.setItem(slot, undefined);
+            invalidatePlayerInventory(entity);
+        }
         DebugTimer.countEnd();
     }
     /**
@@ -262,6 +267,7 @@ class _InventoryUtil {
         if (inventory) {
             if (lockMode) itemStack.lockMode = lockMode;
             inventory.setItem(slot, itemStack);
+            invalidatePlayerInventory(entity);
             if (entity instanceof Player) this.onPlayerGivenItem(entity, itemStack);
         }
         DebugTimer.countEnd();
@@ -280,6 +286,7 @@ class _InventoryUtil {
         if (inventory) {
             if (itemStack && lockMode) itemStack.lockMode = lockMode;
             inventory.setItem(player.selectedSlotIndex, itemStack);
+            invalidatePlayerInventory(player);
             if (itemStack) this.onPlayerGivenItem(player, itemStack);
         }
         DebugTimer.countEnd();
@@ -337,6 +344,7 @@ class _InventoryUtil {
                 itemStack.amount = remaining;
                 inventory.addItem(itemStack);
             }
+            invalidatePlayerInventory(target);
             if (target instanceof Player) this.onPlayerGivenItem(target, itemStack);
             DebugTimer.countEnd();
         }
@@ -388,6 +396,7 @@ class _InventoryUtil {
         } else {
             inventory.moveItem(fromSlot, toSlot, toContainer);
         }
+        invalidatePlayerInventory(entity);
         DebugTimer.countEnd();
         return true;
     }

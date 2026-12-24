@@ -130,6 +130,15 @@ export class BedHelper {
         try { bed = dimension.getBlock({ x, y, z }); } catch { return null; }
         if (!this.isBedType(bed?.typeId)) return null;
 
+        // Like AI Players: stand on the bed when there is room for head and feet.
+        try {
+            const feet = dimension.getBlock({ x, y: y + 1, z });
+            const head = dimension.getBlock({ x, y: y + 2, z });
+            if (feet?.isAir && head?.isAir) {
+                return { dimension, x: x + 0.5, y: y + 1, z: z + 0.5 };
+            }
+        } catch { /* fall through to side spots */ }
+
         for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
             const feetLocation = { x: x + dx, y, z: z + dz };
             let feet, head, ground;

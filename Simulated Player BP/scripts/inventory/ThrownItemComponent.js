@@ -1,17 +1,17 @@
 import { system } from "@minecraft/server";
 import { InventoryData } from "../data/InventoryData.js";
-import AbstractMobComponent from "../MobComponents/AbstractMobComponent.js";
+import AbstractMobComponent from "../mob-components/AbstractMobComponent.js";
 class ThrownItemComponent extends AbstractMobComponent {
     constructor(entity){
         super(entity);
         // Don't remove thrown tag from clutter, so the AIP doesn't pick them up
         if (!entity?.isValid) return;
-        if (entity.hasTag("simulated:clutter")) return;
-        const wasThrownByAIP = entity.hasTag("simulated:thrown");
+        if (entity.hasTag("spui:clutter")) return;
+        const wasThrownByAIP = entity.hasTag("spui:thrown");
         if (!wasThrownByAIP) return;
         system.runTimeout(()=>{
             if (!this.entity.isValid) return;
-            this.entity.removeTag("simulated:thrown");
+            this.entity.removeTag("spui:thrown");
         }, InventoryData.ThrownItemCooldown);
     }
 }

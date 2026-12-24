@@ -1,4 +1,4 @@
-import { ItemStack, system } from "@minecraft/server";
+import { system } from "@minecraft/server";
 import { NearestHomeVar } from "../context/NearestHomeVar.js";
 import { PathToNodeProcedure } from "./PathToNodeProcedure.js";
 import { SwapToItemProcedure } from "./SwapToItemProcedure.js";
@@ -108,7 +108,7 @@ export class GoUseChestProcedure extends Procedure {
     }
     swapToEmptyHand() {
         const swap = this.getSubstate(SwapToItemProcedure);
-        swap.setItem(new ItemStack("minecraft:air"));
+        swap.setEmptyHand();
         swap.setShouldScroll(false);
         this.setSubstate(swap);
     }

@@ -1,4 +1,3 @@
-import { ItemStack } from "@minecraft/server";
 import { HealthVar } from "../../context/HealthVar.js";
 import { HungerVar } from "../../context/HungerVar.js";
 import { SwapToItemProcedure } from "../../procedures/SwapToItemProcedure.js";
@@ -101,7 +100,7 @@ export class EatRoutine extends Routine {
         if (!this.currentFoodItem) return false;
         if (this.currentFoodItem.amount > 1) return false;
         const swapToItemProcedure = this.getSubstate(SwapToItemProcedure);
-        swapToItemProcedure.setItem(new ItemStack("minecraft:air"));
+        swapToItemProcedure.setEmptyHand();
         swapToItemProcedure.setShouldScroll(false);
         swapToItemProcedure.setWarmupDuration(0);
         swapToItemProcedure.setHoldDuration(0);

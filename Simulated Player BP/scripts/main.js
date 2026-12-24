@@ -50,9 +50,10 @@ system.run(() => {
     } catch { /* dimensions may not be ready yet */ }
 });
 
-// NOTE: brains are ticked by ArtificialPlayer's own game loop (ArtificialPlayer.#startLoop), one
-// brain per bot. There is deliberately no second driver here: two loops ticking
-// the same brain would double every action.
+// NOTE: each brain ticks itself once per game tick, like AI Players'
+// BigBrainComponent (StateComponent -> AbstractMobComponent process loop).
+// There is deliberately no second driver here: two loops ticking the same brain
+// would double every action.
 
 // [label shown in the dropdown, GameMode value]
 const MODES = [

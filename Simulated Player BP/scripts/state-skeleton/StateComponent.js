@@ -1,6 +1,7 @@
 import { system } from '@minecraft/server';
 import { ExitType } from './Types.js';
 import StateUtils from './StateUtils.js';
+import AbstractMobComponent from '../mob-components/AbstractMobComponent.js';
 
 /**
  * Drives one state tree for one entity (one brain per mob/ player).
@@ -11,13 +12,16 @@ import StateUtils from './StateUtils.js';
  *  - hand out the `isEnterBlocked` guard that stops onEnter -> enter -> onEnter recursion
  *  - queue re-entrant `enter()` calls instead of silently dropping them (see Abstract.enter)
  */
-export class StateComponent {
+export class StateComponent extends AbstractMobComponent {
     /**
      * @param {import('@minecraft/server').Entity} entity
      * @param {new (context: any, parentAddress?: string) => any} RootStateClass
      * @param {import('./EntityContext.js').EntityContext} context
      */
     constructor(entity, RootStateClass, context) {
+        // AI Players' StateComponent ticks once per game tick through
+        // AbstractMobComponent (processInterval = 1).
+        super(entity, 1);
         this.entity = entity;
         this.RootStateClass = RootStateClass;
         this.context = context;
@@ -118,13 +122,18 @@ export class StateComponent {
         this.root.enter();
     }
 
-    /** Tick the brain when the ArtificialPlayer scheduler requests a processing cycle. */
-    tick() {
+    /** One game tick, matching AI Players' StateComponent.process(). */
+    process() {
         if (!this.isRunning || !this.root) return;
         this.isEnterBlocked = false;
         this.enterDepth = 0;
         this.context.tick();
         this.root.activeTick();
+    }
+
+    /** Keep the old manual tick entry point as an alias for process(). */
+    tick() {
+        this.process();
     }
 
     /** Stop the tree and let every state run its exit path. */

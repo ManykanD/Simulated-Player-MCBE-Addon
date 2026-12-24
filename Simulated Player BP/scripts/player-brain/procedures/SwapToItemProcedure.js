@@ -1,4 +1,4 @@
-import { EquipmentSlot } from "@minecraft/server";
+import { EquipmentSlot, ItemStack } from "@minecraft/server";
 import { EquipItemStep } from "../steps/EquipItemStep.js";
 import { PlayerActions } from "../steps/PlayerActions.js";
 import SwapToItemProcedureData from "../../data/player-brain/procedures/SwapToItemProcedureData.js";
@@ -11,7 +11,13 @@ const registry = [
 export class SwapToItemProcedure extends Procedure {
     setItem(item) {
         if (this.isActive) return;
+        this.emptyHand = false;
         this.item = item;
+    }
+    setEmptyHand() {
+        if (this.isActive) return;
+        this.item = null;
+        this.emptyHand = true;
     }
     setShouldScroll(shouldScroll) {
         if (this.isActive) return;
@@ -26,14 +32,26 @@ export class SwapToItemProcedure extends Procedure {
         this.warmupDuration = duration;
     }
     onEnter() {
+        const isPlayer = this.context.entity?.typeId === "minecraft:player";
+
+        if (this.emptyHand) {
+            if (isPlayer) {
+                if (PlayerActions.selectEmptyHand(this.context) >= 0) {
+                    return this.broadcastSignal("onComplete");
+                }
+                return this.broadcastSignal("onFailure");
+            }
+            // The custom AIP uses a virtual hotbar. AI Players represents an
+            // empty hand with the default air item.
+            this.item = new ItemStack("minecraft:air");
+            this.emptyHand = false;
+        }
         if (!this.item) return this.broadcastSignal("onComplete");
 
         // A simulated player is a real minecraft:player. Never fall back to
-        // VirtualHotbarComponent for it: read/select only from its native
-        // inventory container.
-        if (this.context.entity?.typeId === "minecraft:player") {
-            // Air is not an inventory item. It means the bot should leave its
-            // hand empty after using the last stack.
+        // VirtualHotbarComponent for it: select a real inventory slot from its
+        // native container instead of using a fake air item.
+        if (isPlayer) {
             if (this.item.typeId === "minecraft:air") {
                 if (PlayerActions.selectEmptyHand(this.context) >= 0) {
                     return this.broadcastSignal("onComplete");
@@ -115,6 +133,7 @@ export class SwapToItemProcedure extends Procedure {
     constructor(...args){
         super(...args);
         this.item = null;
+        this.emptyHand = false;
         this.slotQueue = [];
         this.shouldScroll = true;
         this.holdDuration = null;

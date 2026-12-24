@@ -83,7 +83,7 @@ export class BuildBlockProcedure extends Procedure {
             if (this.removeFromInventory && !hasItem) {
                 //Stop holding item if we have no more
                 const swapToItem = this.getSubstate(SwapToItemProcedure);
-                swapToItem.setItem(new ItemStack("minecraft:air"));
+                swapToItem.setEmptyHand();
                 swapToItem.setShouldScroll(false);
                 swapToItem.setWarmupDuration(0);
                 this.setSubstate(swapToItem);

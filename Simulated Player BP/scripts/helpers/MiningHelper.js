@@ -1,5 +1,3 @@
-import { ItemStack } from "@minecraft/server";
-import MineBlockProcedureData from "../data/player-brain/procedures/MineBlockProcedureData.js";
 import BlockMiningData from "../data/BlockMiningData.js";
 import InventoryHelper from "../inventory/InventoryHelper.js";
 import BlockUtils from "../utils/BlockUtils.js";
@@ -11,8 +9,7 @@ class MiningHelper {
      */ static isMineableByAIP(block, entity) {
         if (!BlockUtils.isMineable(block)) return false;
         if (BlockMiningData.RestrictedBlocks.has(block.typeId)) return false;
-        const defaultItem = new ItemStack(MineBlockProcedureData.DefaultItemIdentifier);
-        const bestTool = InventoryHelper.getBestAvailableToolForBlock(block, entity) ?? defaultItem;
+        const bestTool = InventoryHelper.getBestAvailableToolForBlock(block, entity);
         const canHarvestBlock = BlockUtils.canHarvestBlockWithTool(block, bestTool);
         const miningDuration = BlockUtils.computeBreakDuration(block, bestTool, canHarvestBlock);
         if (miningDuration < 0) return false; // Mining duration less than 0 means the block can never be mined, e.g. bedrock

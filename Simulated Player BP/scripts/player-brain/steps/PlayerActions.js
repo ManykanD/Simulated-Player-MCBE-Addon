@@ -222,27 +222,6 @@ export class PlayerActions {
         return { x: loc.x, y: loc.y, z: loc.z };
     }
 
-    /**
-     * Play Minecraft's native third-person player arm swing after a successful
-     * block placement. The vanilla player animation reads public variable.attack_time;
-     * this stop expression drives it through one swing and resets it at the end.
-     * @returns {boolean} Whether the native animation request was accepted.
-     */
-    static playBlockPlacementAnimation(context) {
-        const entity = this.entity(context);
-        if (!entity?.isValid || typeof entity.playAnimation !== "function") return false;
-        try {
-            entity.playAnimation("animation.player.attack.rotations", {
-                blendOutTime: 0.08,
-                stopExpression:
-                    "v.attack_time = query.anim_time < 0.36 ? math.clamp(query.anim_time / 0.36, 0.0, 1.0) : 0.0; query.anim_time >= 0.36;"
-            });
-            return true;
-        } catch {
-            return false;
-        }
-    }
-
     static setSneaking(context, value) {
         try {
             const bot = this.bot(context);

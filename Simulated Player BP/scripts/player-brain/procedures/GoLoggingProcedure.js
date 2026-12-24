@@ -166,15 +166,6 @@ export class GoLoggingProcedure extends Procedure {
         return null;
     }
 
-    hasLoggingTool() {
-        try {
-            const inv = this.context.entity.getMobComponent?.("VirtualInventoryComponent");
-            if (!inv) return true;
-            const axes = ["minecraft:wooden_axe", "minecraft:stone_axe", "minecraft:iron_axe", "minecraft:golden_axe", "minecraft:diamond_axe", "minecraft:netherite_axe"];
-            return axes.some((id) => inv.hasItemType?.(id));
-        } catch { return true; }
-    }
-
     chooseNextVein() {
         const lookedAt = this.getLookedAtTree();
         if (lookedAt) {

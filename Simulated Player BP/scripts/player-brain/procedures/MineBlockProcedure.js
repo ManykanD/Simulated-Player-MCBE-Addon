@@ -1,4 +1,3 @@
-import { ItemStack } from "@minecraft/server";
 import { TryPickupItemsProcedure } from "./TryPickupItemsProcedure.js";
 import MineBlockProcedureData from "../../data/player-brain/procedures/MineBlockProcedureData.js";
 import BlockMiningData from "../../data/BlockMiningData.js";
@@ -50,11 +49,9 @@ export class MineBlockProcedure extends Procedure {
             return;
         }
 
-        const defaultItem = new ItemStack(MineBlockProcedureData.DefaultItemIdentifier);
         const foundTool = InventoryHelper.getBestAvailableToolForBlock(this.block, this.context.entity);
-        const miningTool = foundTool ?? defaultItem;
-        const canHarvestBlock = BlockUtils.canHarvestBlockWithTool(this.block, miningTool);
-        const miningDuration = BlockUtils.computeBreakDuration(this.block, miningTool, canHarvestBlock);
+        const canHarvestBlock = BlockUtils.canHarvestBlockWithTool(this.block, foundTool);
+        const miningDuration = BlockUtils.computeBreakDuration(this.block, foundTool, canHarvestBlock);
         if (miningDuration < 0) {
             this.broadcastSignal("onFailure");
             return;
@@ -76,15 +73,17 @@ export class MineBlockProcedure extends Procedure {
         }
 
         // Match AI Players: always run SwapToItemProcedure with the best tool
-        // or the default air item, which selects an empty hand after the last
-        // stack. BreakBlockStep itself does not change the held slot.
+        // or an empty hand. A simulated player picks a real inventory slot;
+        // it never creates a fake minecraft:air item. BreakBlockStep itself
+        // does not change the held slot.
         const breakStep = this.getSubstate(BreakBlockStep);
         breakStep.setBlock(this.block);
         breakStep.setDropLoot(canHarvestBlock);
         breakStep.setBreakDuration(miningDuration);
 
         const swap = this.getSubstate(SwapToItemProcedure);
-        swap.setItem(miningTool);
+        if (foundTool) swap.setItem(foundTool);
+        else swap.setEmptyHand();
         this.setSubstate(swap);
     }
 

@@ -1,4 +1,3 @@
-import { ItemStack } from "@minecraft/server";
 import { ThrowItemStep } from "../steps/ThrowItemStep.js";
 import ThrowItemProcedureData from "../../data/player-brain/procedures/ThrowItemProcedureData.js";
 import VirtualInventoryComponent from "../../inventory/VirtualInventoryComponent.js";
@@ -38,7 +37,7 @@ export class ThrowItemProcedure extends Procedure {
             this.hasThrown = true;
             // Re-enter SwapToItemProcedure to select the now-empty slot (shows air)
             const swapToItem = this.getSubstate(SwapToItemProcedure);
-            swapToItem.setItem(new ItemStack("minecraft:air"));
+            swapToItem.setEmptyHand();
             swapToItem.setShouldScroll(false);
             this.setSubstate(swapToItem);
         } else if (state.is(SwapToItemProcedure) && this.hasThrown) {

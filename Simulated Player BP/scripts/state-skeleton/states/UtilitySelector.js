@@ -1,4 +1,3 @@
-import { system } from "@minecraft/server";
 import Composite from "./Composite.js";
 
 /**
@@ -8,12 +7,7 @@ import Composite from "./Composite.js";
  */
 class UtilitySelector extends Composite {
     activeTick() {
-        const brain = this.context?.brain;
-        const stride = brain?.scoreStride ?? 1;
-        const phase = brain?._tickPhase ?? 0;
-        if (stride <= 1 || (system.currentTick + phase) % stride === 0) {
-            this.transitionToBetterState();
-        }
+        this.transitionToBetterState();
         super.activeTick();
     }
 

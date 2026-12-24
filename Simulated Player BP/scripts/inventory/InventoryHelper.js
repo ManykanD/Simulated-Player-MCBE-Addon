@@ -1,4 +1,4 @@
-import { Entity, EquipmentSlot, ItemStack } from "@minecraft/server";
+import { Entity, EquipmentSlot } from "@minecraft/server";
 import { InventoryData } from "../data/InventoryData.js";
 import VirtualInventoryComponent from "./VirtualInventoryComponent.js";
 import { InventoryUtil } from "../utils/InventoryUtil.js";
@@ -50,7 +50,7 @@ class InventoryHelper {
     static getBestAvailableWeapon(source) {
         const bestSword = InventoryHelper.getBestAvailableSword(source);
         const bestAxe = InventoryHelper.getBestAvailableAxe(source);
-        return bestSword ?? bestAxe ?? new ItemStack("minecraft:air");
+        return bestSword ?? bestAxe ?? null;
     }
     static getBestAvailableToolForBlock(block, entity) {
         if (block.hasTag("minecraft:is_axe_item_destructible")) {

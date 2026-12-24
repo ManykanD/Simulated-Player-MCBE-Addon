@@ -21,11 +21,12 @@ export class HuntProcedure extends Procedure {
     trySwapToBestWeapon() {
         const bestWeapon = InventoryHelper.getBestAvailableWeapon(this.context.entity);
         const currentWeapon = VirtualEquipmentComponent.get(this.context.entity).getSlot(EquipmentSlot.Mainhand);
-        if (bestWeapon.typeId !== currentWeapon?.typeId) this.swapToItem(bestWeapon);
+        if ((bestWeapon?.typeId ?? null) !== (currentWeapon?.typeId ?? null)) this.swapToItem(bestWeapon);
     }
     swapToItem(item) {
         const swapToItem = this.getSubstate(SwapToItemProcedure);
-        swapToItem.setItem(item);
+        if (item) swapToItem.setItem(item);
+        else swapToItem.setEmptyHand();
         swapToItem.setHoldDuration(0);
         this.setSubstate(swapToItem);
     }

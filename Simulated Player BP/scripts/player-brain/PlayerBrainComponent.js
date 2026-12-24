@@ -9,6 +9,7 @@ import FeatureCache from '../feature-cache/FeatureCache.js';
 import FeatureScanner from '../feature-cache/FeatureScanner.js';
 import FeatureReacherEmitterComponent from '../feature-cache/feature-reacher/FeatureReacherEmitterComponent.js';
 import { TaskManager } from '../systems/TaskManager.js';
+import SPBData from '../data/SPBData.js';
 
 /**
  * The brain. Same job as AI Players' BigBrainComponent.
@@ -25,25 +26,6 @@ import { TaskManager } from '../systems/TaskManager.js';
 export class PlayerBrainComponent extends StateComponent {
     static get routineRegistry() {
         return RootState.definition.registry ?? [];
-    }
-
-    static _brains = new Set();
-    static _tickerId = null;
-    static _phaseCounter = 0;
-
-    static _register(brain) {
-        if (brain._tickPhase === undefined) brain._tickPhase = PlayerBrainComponent._phaseCounter++;
-        PlayerBrainComponent._brains.add(brain);
-        if (PlayerBrainComponent._tickerId !== null) return;
-        PlayerBrainComponent._tickerId = system.runInterval(() => {
-            for (const entry of [...PlayerBrainComponent._brains]) {
-                if (!entry?._dead) entry._preProcess();
-            }
-        }, 1);
-    }
-
-    static _unregister(brain) {
-        PlayerBrainComponent._brains.delete(brain);
     }
 
     constructor(entity, options = {}) {
@@ -68,6 +50,10 @@ export class PlayerBrainComponent extends StateComponent {
         this.lastFailure = null;
         this.ticks = 0;
         this._overlayAt = 0;
+        this._swimming = false;
+        this._outOfWaterTime = 0;
+        this._pathingInWaterTime = 0;
+        this._hasMalfunctioned = false;
 
         // Match AI Players' BigBrainComponent event listener contract.
         this.entityDieListeners = new Set();
@@ -95,9 +81,6 @@ export class PlayerBrainComponent extends StateComponent {
         // so use the adapted emitter that scans the same nearby feature types.
         this.featureReacherEmitter = new FeatureReacherEmitterComponent(entity);
         this.start();
-
-        // Share one game-tick loop for every brain to avoid one timer per bot.
-        PlayerBrainComponent._register(this);
     }
 
     _subscribeAfterEvent(eventName, callback) {
@@ -147,16 +130,6 @@ export class PlayerBrainComponent extends StateComponent {
         }
     }
 
-    /** AI Players' preProcess: think once for the shared brain tick. */
-    _preProcess() {
-        if (this._dead) return;
-        try {
-            if (this.entity?.isValid) this.process();
-        } catch (error) {
-            console.warn(`[PlayerBrainComponent] ${error}`);
-        }
-    }
-
     process() {
         if (!this.isRunning || !this.root || !this.entity?.isValid || this.isPaused) return;
         // Reset re-entrant state guards before advancing the tree.
@@ -165,10 +138,6 @@ export class PlayerBrainComponent extends StateComponent {
         this.featureScanner?.tick();
         this.context?.tick?.();
         this.updateSwimming();
-        // Routine scores are the costly part of a brain tick. With many bots,
-        // recompute them less often but keep the active state ticking each tick.
-        const brainCount = PlayerBrainComponent._brains.size;
-        this.scoreStride = brainCount > 8 ? 3 : brainCount > 4 ? 2 : 1;
         this.root.activeTick();
         this.ticks++;
         this.lastError = null;
@@ -190,9 +159,10 @@ export class PlayerBrainComponent extends StateComponent {
 
     destroy() {
         this._dead = true;
-        PlayerBrainComponent._unregister(this);
         this._swimming = false;
-        try { system.clearRun(this._runner); } catch {}
+        this._outOfWaterTime = 0;
+        this._pathingInWaterTime = 0;
+        this._hasMalfunctioned = false;
         for (const unsubscribe of this._eventUnsubscribers ?? []) {
             try { unsubscribe(); } catch {}
         }
@@ -204,6 +174,7 @@ export class PlayerBrainComponent extends StateComponent {
         try { this.featureReacherEmitter?.destroy?.(); } catch {}
         this.featureReacherEmitter = null;
         this.featureScanner = null;
+        super.destroy();
     }
 
     releaseBody() {
@@ -212,21 +183,51 @@ export class PlayerBrainComponent extends StateComponent {
         try { (this.entity ?? this.controller)?.stopUsingItem?.(); } catch {}
         try { (this.controller?.entity === this.entity ? this.controller : this.entity)?.stopSwimming?.(); } catch {}
         this._swimming = false;
+        this._outOfWaterTime = 0;
+        this._pathingInWaterTime = 0;
+        this._hasMalfunctioned = false;
     }
 
-    /** AI Players' water detector: swim only while the body is in water. */
+    /** AI Players' MovementComponent water detector and timeouts. */
     updateSwimming() {
         const entity = this.entity;
         if (!entity?.isValid) return;
         const controller = this.controller?.entity === entity ? this.controller : entity;
         let inWater = false;
         try { inWater = entity.isInWater === true; } catch { inWater = false; }
+
         if (inWater) {
+            if (this._isInPathingStep()) this._pathingInWaterTime++;
+            this._outOfWaterTime = 0;
+            if (!this._hasMalfunctioned && this._pathingInWaterTime > SPBData.InWaterTimeout) {
+                this.tryTeleportToNearestPlayer();
+                this._hasMalfunctioned = true;
+            }
+        } else {
+            this._outOfWaterTime++;
+            this._pathingInWaterTime = 0;
+        }
+
+        const keepSwimming = inWater || (this._swimming && this._outOfWaterTime <= SPBData.OutOfWaterTimeout);
+        if (keepSwimming) {
             if (this._swimming) return;
+            this._pathingInWaterTime = 0;
+            this._hasMalfunctioned = false;
             try { controller?.swim?.(); this._swimming = true; } catch {}
         } else if (this._swimming || entity.isSwimming === true) {
             try { controller?.stopSwimming?.(); } catch {}
             this._swimming = false;
+            this._outOfWaterTime = 0;
+            this._pathingInWaterTime = 0;
+            this._hasMalfunctioned = false;
+        }
+    }
+
+    _isInPathingStep() {
+        try {
+            return SPBData.StepsWithPathing.some((step) => this.hasActiveState?.(step));
+        } catch {
+            return false;
         }
     }
 

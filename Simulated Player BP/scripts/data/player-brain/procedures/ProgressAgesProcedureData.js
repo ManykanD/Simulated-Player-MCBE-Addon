@@ -3,7 +3,7 @@ class ProgressAgesProcedureData {
 }
 ProgressAgesProcedureData.Priority = 0;
 /** The number of ticks before trying to go home or use tables once a feature has been completed */ ProgressAgesProcedureData.DefaultGoHomeOrTablesInterval = 2 * 60 * TicksPerSecond;
-/** The number of ticks between each check of whether to update/downgrade age, or craft a missing pickaxe if necessary */ ProgressAgesProcedureData.InventoryCheckInterval = 1;
+/** The number of ticks between each check of whether to update/downgrade age, or craft a missing pickaxe if necessary */ ProgressAgesProcedureData.InventoryCheckInterval = 1 * TicksPerSecond;
 /** Mapping of ingredients to their corresponding feature types */ ProgressAgesProcedureData.IngredientToFeatureType = {
     "minecraft:coal": "coal",
     "minecraft:copper_ingot": "copper",

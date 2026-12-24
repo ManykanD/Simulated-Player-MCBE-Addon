@@ -4,7 +4,7 @@ import Volume from "../../../helpers/vectors/Volume.js";
 class GoLoggingProcedureData {
 }
 GoLoggingProcedureData.Priority = 0;
-/** How often (in ticks) GoLoggingProcedure checks whether to swap to a nearer tree */ GoLoggingProcedureData.SwapCheckInterval = 1;
+/** How often (in ticks) GoLoggingProcedure checks whether to swap to a nearer tree */ GoLoggingProcedureData.SwapCheckInterval = 2 * TicksPerSecond;
 /** The volume around the entity's position to pick random points from when no trees are found */ GoLoggingProcedureData.RandomSearchVolume = new Volume(new V3(-32, -4, -32), new V3(32, 4, 32));
 /** The length in the entities view direction to offset the random search volume */ GoLoggingProcedureData.RandomOffsetInViewDirection = 16;
 export { GoLoggingProcedureData as default };

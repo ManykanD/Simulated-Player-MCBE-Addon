@@ -3,7 +3,7 @@ class GoMineVeinProcedureData {
 }
 GoMineVeinProcedureData.Priority = 0;
 /** How close the entity must get to the vein root before mining begins */ GoMineVeinProcedureData.WithinRadius = 2;
-/** How often (in ticks) to check if any vein blocks are already highlightable */ GoMineVeinProcedureData.HighlightCheckInterval = 1;
+/** How often (in ticks) to check if any vein blocks are already highlightable */ GoMineVeinProcedureData.HighlightCheckInterval = 1 * TicksPerSecond;
 /** The maximum distance at which a block can be highlighted */ GoMineVeinProcedureData.HighlightReachDistance = 2;
 export { GoMineVeinProcedureData as default };
 

@@ -22,7 +22,7 @@ class FeatureReacherEmitterComponent extends AbstractMobComponent {
         this.hasFeatureTypes = hasFeatureTypes;
         if (!this.hasFeatureTypes) return;
         if (didGainFeatureTypes) return this.emitReachers(featureTypes);
-        if (system.currentTick % FeatureCacheData.FeatureReacherEmitterInterval === 0) this.emitReachers(featureTypes);
+        if (this.isCurrentTickNth(FeatureCacheData.FeatureReacherEmitterInterval)) this.emitReachers(featureTypes);
     }
     purgeExpiredFeatures() {
         const expirationTime = system.currentTick - FeatureCacheData.ReachableFeatureExpiration;
@@ -86,7 +86,7 @@ class FeatureReacherEmitterComponent extends AbstractMobComponent {
         return features;
     }
     constructor(entity){
-        super(entity, 5);
+        super(entity, 1);
         this.allFeatureReacherTypes = [
             "coal",
             "copper",

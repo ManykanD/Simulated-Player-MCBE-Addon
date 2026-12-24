@@ -364,6 +364,9 @@ export class ArtificialPlayer {
 
             for (let i = active.length - 1; i >= 0; i--) {
                 const sp = active[i];
+                // Stable per-bot phase from the AI Players-style intId hash, so
+                // safe-spot and auto-jump work do not bunch on one tick.
+                const phase = sp.#brain?.intId ?? i;
                 // A dead bot is handled by the respawn path, not dropped: its body
                 // stops reporting valid the moment it dies.
                 if (sp.#deadSince !== null) {
@@ -375,13 +378,13 @@ export class ArtificialPlayer {
                     active.splice(i, 1);
                     continue;
                 }
-                if ((tick + i) % 20 === 0) sp.#rememberSafeSpot();
+                if ((tick + phase) % 20 === 0) sp.#rememberSafeSpot();
 
                 // Each brain ticks itself every game tick, like AI Players.
                 // This loop only handles jump and safe-spot upkeep.
                 const brainPaused = sp.#brain?.isPaused === true;
                 const autoJumpOn = (sp.#autoJump ?? ArtificialPlayer.features.autoJump) && !brainPaused;
-                if (autoJumpOn && (tick + i) % jumpInterval === 0) sp.#hopObstacle();
+                if (autoJumpOn && (tick + phase) % jumpInterval === 0) sp.#hopObstacle();
             }
         }, 1);
     }

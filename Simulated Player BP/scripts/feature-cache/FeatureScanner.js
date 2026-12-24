@@ -2,6 +2,7 @@ import { system, world } from "@minecraft/server";
 import FeatureCacheData from "../data/FeatureCacheData.js";
 import FeatureCache from "./FeatureCache.js";
 import V3 from "../helpers/vectors/V3.js";
+import { MathUtil } from "../utils/MathUtil.js";
 
 /**
  * Keeps the shared feature cache warm around a simulated player.
@@ -14,7 +15,9 @@ export class FeatureScanner {
         this.entity = entity;
         // Use world ticks rather than process-call counts: the brain may be
         // intentionally throttled, but feature scan cadence is time-based.
-        this.nextScanTick = system.currentTick;
+        // Stagger scans per bot (same idea as AI Players isCurrentTickNth) so
+        // many bots do not queue nearby subchunks on the same tick.
+        this.nextScanTick = system.currentTick + MathUtil.hashPositiveInt(entity.id ?? "") % FeatureCacheData.ScanInterval;
         this.lastSubchunkKey = null;
         this.queueJobId = null;
     }

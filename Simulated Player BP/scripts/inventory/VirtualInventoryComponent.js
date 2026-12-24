@@ -75,7 +75,7 @@ class VirtualInventoryComponent extends AbstractMobComponent {
     }
     process() {
         this.rememberDeathLocation();
-        if (system.currentTick % VirtualInventoryComponent.InvalidationInterval === 0) this.refreshSlots();
+        if (this.isCurrentTickNth(VirtualInventoryComponent.InvalidationInterval)) this.refreshSlots();
         if (this.hasChangedThisTick) {
             this.hasChangedThisTick = false;
             CustomEvents.emit("AIPInventoryChanged", this.entity);

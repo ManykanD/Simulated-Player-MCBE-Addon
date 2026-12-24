@@ -12,6 +12,7 @@ import { PathToTargetProcedure } from "./PathToTargetProcedure.js";
 import { EntityUtil } from "../../utils/EntityUtil.js";
 import EntityStore from "../../store/EntityStore.js";
 import { findStandableNear } from "../../utils/StandablePosition.js";
+import { createPathNode } from "../support/PathNode.js";
 export let showPathNodes = true;
 export function setShowPathNodes(value) { showPathNodes = value; }
 function applyNodeVisibility(node) {
@@ -119,7 +120,12 @@ export class PathToNodeProcedure extends Procedure {
         PathToNodeProcedure.globalNodeIndex++;
         PathToNodeProcedure.globalNodeIndex %= PathToNodeProcedureData.MaxNodeIndex + 1;
         this.nodeIndex = PathToNodeProcedure.globalNodeIndex;
-        if (!location.isLoaded()) return;
+        if (!location.isLoaded()) {
+            // Far targets (for example home) sit in unloaded chunks. Keep a
+            // script node so navigation can still walk toward the location.
+            this.primaryNode = createPathNode(location, location.dimension);
+            return;
+        }
         const node = EntityUtil.spawnEntity("spui:node", this.getMarkerSpawnLocation(location), location.dimension);
         EntityStore.setOwner(node, this.context.entity);
         node.setProperty("spui:node", this.nodeIndex);

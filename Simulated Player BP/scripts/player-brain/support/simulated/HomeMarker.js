@@ -1,9 +1,58 @@
 import { world } from "@minecraft/server";
 
 export const HOME_MARKER_TYPE = "spui:home_marker";
+const HOME_RECORD_KEY = "spui:home_record";
+
+/** Saved home location so bots can find home even when its chunk is unloaded. */
+export function getHomeRecord() {
+    try {
+        const raw = world.getDynamicProperty(HOME_RECORD_KEY);
+        if (typeof raw !== "string" || raw.length === 0) return null;
+        const record = JSON.parse(raw);
+        if (!record || typeof record.dimension !== "string") return null;
+        if (!Number.isFinite(record.x) || !Number.isFinite(record.y) || !Number.isFinite(record.z)) return null;
+        return record;
+    } catch {
+        return null;
+    }
+}
+
+function saveHomeRecord(ownerId, location, dimensionId) {
+    try {
+        world.setDynamicProperty(HOME_RECORD_KEY, JSON.stringify({
+            ownerId: ownerId ?? null,
+            dimension: dimensionId,
+            x: location.x,
+            y: location.y,
+            z: location.z
+        }));
+    } catch { /* dynamic properties unavailable */ }
+}
+
+export function clearHomeRecord(ownerId = null) {
+    try {
+        const record = getHomeRecord();
+        if (ownerId && record?.ownerId && record.ownerId !== ownerId) return false;
+        world.setDynamicProperty(HOME_RECORD_KEY, undefined);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+function recordAsHome(record, dimension) {
+    return {
+        id: "spui:home_record",
+        location: { x: record.x, y: record.y, z: record.z },
+        dimension,
+        isValid: true,
+        isStoredHome: true
+    };
+}
 
 /**
  * Entity-backed shared home marker, matching the AI Players home system.
+ * Falls back to the saved record when the marker's chunk is not loaded.
  * @param {any} [reference] Optional location (with x/y/z) or dimension to search near.
  */
 export function getHome(reference) {
@@ -37,7 +86,17 @@ export function getHome(reference) {
             }
         }
     }
-    return best;
+    if (best) return best;
+
+    const record = getHomeRecord();
+    if (!record) return null;
+    const referenceDimension = reference?.dimension?.id ?? (typeof reference === "string" ? reference : null);
+    if (referenceDimension && record.dimension !== referenceDimension) return null;
+    try {
+        return recordAsHome(record, world.getDimension(record.dimension));
+    } catch {
+        return null;
+    }
 }
 
 export function setHome(ownerId, location, dimension) {
@@ -54,6 +113,7 @@ export function setHome(ownerId, location, dimension) {
     try { marker.addTag("spui:home"); } catch {}
     try { marker.addTag("spui:home_owner:" + ownerId); } catch {}
     try { marker.addTag("simulated:protected"); } catch {}
+    saveHomeRecord(ownerId, markerLocation, dimension.id);
     return marker;
 }
 
@@ -73,5 +133,6 @@ export function clearHome(ownerId) {
             try { marker.remove(); removed = true; } catch {}
         }
     }
+    clearHomeRecord(ownerId);
     return removed;
 }

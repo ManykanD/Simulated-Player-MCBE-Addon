@@ -24,7 +24,7 @@ export class GoHomeProcedure extends Procedure {
         this.navigateToHome(nearestHome.entity);
     }
     navigateToHome(entity) {
-        const homeLocation = V3.fromEntity(entity, overworld);
+        const homeLocation = V3.fromEntity(entity, entity.dimension ?? overworld);
         const pathToNode = this.getSubstate(PathToNodeProcedure);
         pathToNode.setPrimaryLocation(homeLocation);
         pathToNode.setWithinRadius(GoHomeProcedureData.HomeWithinRadius);

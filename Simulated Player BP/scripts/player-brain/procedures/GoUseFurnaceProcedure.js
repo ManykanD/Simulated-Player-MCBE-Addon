@@ -360,7 +360,8 @@ export class GoUseFurnaceProcedure extends Procedure {
         const radius = GoUseFurnaceProcedureData.FurnaceSearchRadius;
         const filter = {
             includeTypes: [
-                GoUseFurnaceProcedure.furnaceId
+                GoUseFurnaceProcedure.furnaceId,
+                GoUseFurnaceProcedure.litFurnaceId
             ]
         };
         const blocks = BlockUtils.getBlocksInVolume(entityLocation, radius, filter);
@@ -386,7 +387,7 @@ export class GoUseFurnaceProcedure extends Procedure {
     }
     handleAfterPathing() {
         //Make sure the furnace is still valid and not lit by another player
-        if (!this.furnace || this.furnace.type.id !== GoUseFurnaceProcedure.furnaceId) {
+        if (!GoUseFurnaceProcedure.isFurnace(this.furnace)) {
             this.furnace = null;
             this.ensureFurnace();
             return;

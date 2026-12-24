@@ -37,6 +37,7 @@ import { ReachableLapisFeatureVar } from "./reachable-feature/ReachableLapisFeat
 import { ReachableRedstoneFeatureVar } from "./reachable-feature/ReachableRedstoneFeatureVar.js";
 import { ReachableStoneFeatureVar } from "./reachable-feature/ReachableStoneFeatureVar.js";
 import { WaterSurfaceLevelVar } from "./WaterSurfaceLevelVar.js";
+import Navigation from "../../library/Navigation.js";
 
 /**
  * Same job as AI Players' BigBrainContext: the readings the routines score on.
@@ -65,4 +66,10 @@ export class BrainContext extends EntityContext {
             }
         }
     }
+
+    /** Public grid-based navigator for this bot (same instance as bot.navigation). */
+    get navigation() { return Navigation.for(this); }
+
+    /** Public Grid instance; its nodes and helpers are available to the brain. */
+    get grid() { return this.navigation?.grid ?? null; }
 }

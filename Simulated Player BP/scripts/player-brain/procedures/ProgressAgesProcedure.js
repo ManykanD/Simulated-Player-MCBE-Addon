@@ -120,7 +120,6 @@ export class ProgressAgesProcedure extends Procedure {
         }
     }
     removeQueuedItemsAlreadyOwned() {
-        if (this.isInEvergreenAge()) return false;
         let hasRemovedItems = false;
         const craftItemsProcedure = this.craftItemsProcedure;
         const activeItemId = craftItemsProcedure.isActive ? craftItemsProcedure.itemQueue[0]?.id : null;
@@ -287,9 +286,12 @@ export class ProgressAgesProcedure extends Procedure {
         for (const item of currentAgeRequirements){
             const currentCount = virtualInventory.countItemType(item.id);
             if (this.craftItemsProcedure.hasItemInQueue(item.id)) continue;
-            if (!isEvergreen && currentCount >= item.amount) continue;
+            // Never re-queue something the bot already owns. Evergreen age
+            // previously ignored owned blocks, so a bot at home queued the same
+            // block again after every craft and looped chest/table/furnace.
+            if (currentCount >= item.amount) continue;
             if (!isEvergreen && this.hasBetterGear(item.id, bestGear)) continue;
-            const queueAmount = isEvergreen ? item.amount : item.amount - currentCount;
+            const queueAmount = item.amount - currentCount;
             this.craftItemsProcedure.addItemToQueue(item.id, queueAmount);
         }
     }

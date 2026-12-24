@@ -13,6 +13,7 @@ import { PlayerBrainComponent } from '../player-brain/PlayerBrainComponent.js';
 import { sortInventory as sortContainer } from '../player-brain/steps/helpers.js';
 import BedHelper from '../helpers/BedHelper.js';
 import { getHome } from '../player-brain/support/simulated/HomeMarker.js';
+import Navigation from '../library/Navigation.js';
 
 // NOTE: only runtime values are imported above. Interfaces (Vector3, RGB, DimensionLocation,
 // PlayerSkinData, PlayerPersonaPiece...) have no runtime export, so they are referenced as JSDoc types only.
@@ -930,6 +931,12 @@ export class ArtificialPlayer {
      * @returns {import('@minecraft/server').Player}
      */
     get entity() { return this.#b(); }
+
+    /** Public grid-based navigator for this bot. */
+    get navigation() { return Navigation.for(this); }
+
+    /** Public Grid instance; its nodes are available to the brain. */
+    get grid() { return this.navigation?.grid ?? null; }
 
     /** The player that created this bot, if any. */
     get owner() { return this.#owner; }

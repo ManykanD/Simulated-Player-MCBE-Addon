@@ -3,6 +3,7 @@ import { LocationVar } from "../context/LocationVar.js";
 import SPBData from "../../data/SPBData.js";
 import PathToTargetProcedureData from "../../data/player-brain/procedures/PathToTargetProcedureData.js";
 import V3 from "../../helpers/vectors/V3.js";
+import Navigation from "../../library/Navigation.js";
 import { Procedure } from "../Procedure.js";
 import { NavigateToTargetStep } from "../steps/NavigateToTargetStep.js";
 import { RecoverPathProcedure } from "./RecoverPathProcedure.js";
@@ -51,43 +52,36 @@ export class PathToTargetProcedure extends Procedure {
         const entity = this.context.entity;
         if (!entity?.isValid) return;
         const group = entity.getMobComponent?.("GroupComponent");
+        const navigation = Navigation.for(this.context);
         if (!this.target?.isValid) {
-            try { group?.remove?.(NAVIGATION_GROUP); } catch {}
-            try { entity.stopMoving?.(); } catch {}
+            if (group?.groups?.has?.(NAVIGATION_GROUP)) {
+                try { group.remove(NAVIGATION_GROUP); } catch {}
+            }
+            navigation?.stop();
             return;
         }
 
-        const goal = this.target.location;
-        // GroupComponent is the SimulatedPlayer adapter: it requests native
-        // navigation, tries a nearby standable point when the target is inside
-        // a solid block, and reissues a stopped path through its watchdog.
+        // Do not let the old group adapter drive the body at the same time.
         if (group?.groups?.has?.(NAVIGATION_GROUP)) {
-            group.add(NAVIGATION_GROUP, {
-                target: this.target,
-                goal: goal ? { x: goal.x, y: goal.y, z: goal.z } : null,
+            try { group.remove(NAVIGATION_GROUP); } catch {}
+        }
+
+        this.setNavigationGoal(navigation, force);
+    }
+
+    setNavigationGoal(navigation, force = false) {
+        const goal = this.target?.location;
+        if (!navigation || !goal) return;
+        const dimension = this.target.dimension ?? this.target.location?.dimension ?? this.context.entity.dimension;
+        navigation.setGoal(
+            { x: goal.x, y: goal.y, z: goal.z },
+            {
+                dimension,
+                withinRadius: this.withinRadius ?? PathToTargetProcedureData.DefaultWithinRadius,
                 speed: 1,
                 force
-            });
-            return;
-        }
-
-        // Fallback for entities without the script-side group adapter.
-        // The context still contains the raw native entity; only movement calls
-        // are delegated to the ArtificialPlayer adapter when one is attached.
-        const controller = this.context.controller?.entity === entity
-            ? this.context.controller
-            : entity;
-        try {
-            if (typeof controller.navigateToEntity === "function") {
-                controller.navigateToEntity(this.target, 1);
-                return;
             }
-        } catch {}
-        try {
-            if (goal && typeof controller.navigateToLocation === "function") {
-                controller.navigateToLocation({ x: goal.x, y: goal.y, z: goal.z }, 1);
-            }
-        } catch {}
+        );
     }
 
     refreshNavigation() {
@@ -110,12 +104,18 @@ export class PathToTargetProcedure extends Procedure {
         this.targetLocation = V3.fromEntity(this.target, overworld);
         if (this.distanceToTarget(0) <= this.withinRadius) return this.onReachTarget();
         if (this.distanceToTarget(SPBData.WaistLevel) <= this.withinRadius) return this.onReachTarget();
+        if (this.currentSubstate?.is(NavigateToTargetStep)) {
+            const navigation = Navigation.for(this.context);
+            this.setNavigationGoal(navigation, false);
+            navigation?.tick();
+        }
         this.handleStuckCheck();
     }
 
     onExit() {
         const entity = this.context.entity;
         try { entity?.getMobComponent?.("GroupComponent")?.remove?.(NAVIGATION_GROUP); } catch {}
+        try { Navigation.for(this.context)?.stop(); } catch {}
         const controller = this.context.controller?.entity === entity ? this.context.controller : entity;
         try { controller?.stopMoving?.(); } catch {}
         if (controller !== entity) { try { entity?.stopMoving?.(); } catch {} }

@@ -119,11 +119,14 @@ export default class Grid {
 
     /**
      * Flood outwards from `start` in cost order and return the first (cheapest)
-     * reachable node that satisfies `accept`, or null.
+     * reachable node that satisfies `accept`, or null. When `closestTo` is set
+     * and no node matches `accept`, the explored node closest to that point is
+     * returned so callers can still move toward a distant goal.
      */
     search(start, accept, {
         maxNodes = 225 * Grid.simulationDistanceChunks,
         radius = Grid.simulationDistanceBlocks,
+        closestTo = null,
     } = {}) {
         this.clear();
         const origin = floor(start);
@@ -131,13 +134,25 @@ export default class Grid {
         if (!Grid.canStand(this.dimension, origin.x, origin.y, origin.z)) origin.y += 1;
         const open = [this.addNode(origin)];
         const closed = new Set();
+        let closest = null;
+        let closestDistance = Infinity;
         while (open.length && closed.size < maxNodes) {
             let best = 0;
             for (let i = 1; i < open.length; i++) if (open[i].cost < open[best].cost) best = i;
             const node = open.splice(best, 1)[0];
             if (closed.has(node.id)) continue;
             closed.add(node.id);
-            if (accept(node.cell)) return node;
+            if (accept?.(node.cell)) return node;
+            if (closestTo) {
+                const cx = node.cell.x + 0.5 - closestTo.x;
+                const cy = node.cell.y - closestTo.y;
+                const cz = node.cell.z + 0.5 - closestTo.z;
+                const distance = cx * cx + cy * cy + cz * cz;
+                if (distance < closestDistance) {
+                    closestDistance = distance;
+                    closest = node;
+                }
+            }
             for (const move of this.moves(node.cell)) {
                 if (Math.abs(move.cell.x - origin.x) > radius || Math.abs(move.cell.z - origin.z) > radius) continue;
                 const cost = node.cost + move.cost;
@@ -153,7 +168,21 @@ export default class Grid {
                 this.connectNodes(node.id, next.id, move.cost, move.action);
             }
         }
-        return null;
+        return closest;
+    }
+
+    /**
+     * Search toward a target, accepting a standable cell close to it. If the
+     * target is outside the loaded area or blocked, return the reachable cell
+     * closest to it so long trips can be walked in segments.
+     */
+    searchToward(start, target, { tolerance = 2, vertical = 6, ...options } = {}) {
+        const accept = (cell) => {
+            const dx = cell.x + 0.5 - target.x;
+            const dz = cell.z + 0.5 - target.z;
+            return dx * dx + dz * dz <= tolerance * tolerance && Math.abs(cell.y - target.y) <= vertical;
+        };
+        return this.search(start, accept, { ...options, closestTo: target });
     }
 
     /** Route from the search start to a node, as world positions. */
@@ -223,3 +252,6 @@ export default class Grid {
         });
     }
 }
+
+// Public library access, matching the other script utilities on globalThis.
+globalThis.Grid = Grid;

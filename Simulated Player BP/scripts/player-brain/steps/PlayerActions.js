@@ -1,4 +1,5 @@
 import { Direction, EntityComponentTypes } from "@minecraft/server";
+import { invalidatePlayerInventory } from "../../inventory/PlayerInventoryCache.js";
 
 /**
  * The bridge between the brain's steps and the simulated player's own actions.
@@ -29,7 +30,7 @@ export class PlayerActions {
     }
 
     /** Move a stack between slots in the same container without Container.moveItem. */
-    static moveWithin(inventory, from, to) {
+    static moveWithin(inventory, from, to, entity = undefined) {
         const item = inventory.getItem(from);
         if (!item) throw new Error(`Cannot move an empty inventory slot: ${from}`);
         if (inventory.getItem(to)) throw new Error(`Cannot move into occupied inventory slot: ${to}`);
@@ -44,6 +45,7 @@ export class PlayerActions {
             }
             throw error;
         }
+        invalidatePlayerInventory(entity);
     }
 
     /** First empty hotbar slot, or -1. */
@@ -78,7 +80,7 @@ export class PlayerActions {
             // held stack in storage and leave the selected slot empty.
             for (let slot = 9; slot < (inventory.size ?? 36); slot++) {
                 if (inventory.getItem(slot)) continue;
-                this.moveWithin(inventory, selected, slot);
+                this.moveWithin(inventory, selected, slot, this.entity(context));
                 return selected;
             }
             return -1;
@@ -111,8 +113,9 @@ export class PlayerActions {
 
     /** Put a container slot into the player's hand. Returns the hotbar index or -1. */
     static selectSlot(context, slot) {
+        const entity = this.entity(context);
         const bot = this.bot(context);
-        const inventory = this.inventory(this.entity(context));
+        const inventory = this.inventory(entity);
         if (!bot || !inventory || typeof slot !== "number" || slot < 0) return -1;
         let target = slot;
         try {
@@ -123,10 +126,10 @@ export class PlayerActions {
                     // A full hotbar is normal once the bot carries building blocks.
                     // Make room by parking the least useful stack in the pack
                     // instead of mining with whatever happens to be in hand.
-                    free = this.makeHotbarRoom(inventory, bot.selectedSlotIndex);
+                    free = this.makeHotbarRoom(inventory, bot.selectedSlotIndex, entity);
                     if (free === undefined) return -1;
                 }
-                this.moveWithin(inventory, target, free);
+                this.moveWithin(inventory, target, free, entity);
                 target = free;
             }
             bot.selectedSlotIndex = target;
@@ -150,7 +153,7 @@ export class PlayerActions {
      * Frees one hotbar slot by moving the most expendable stack into the pack.
      * @returns The freed hotbar index, or undefined when nothing can be moved.
      */
-    static makeHotbarRoom(inventory, keepSlot) {
+    static makeHotbarRoom(inventory, keepSlot, entity = undefined) {
         const size = inventory.size ?? 36;
         let storage = -1;
         for (let index = 9; index < size; index++) {
@@ -170,7 +173,7 @@ export class PlayerActions {
             }
         }
         if (candidate < 0) return undefined;
-        this.moveWithin(inventory, candidate, storage);
+        this.moveWithin(inventory, candidate, storage, entity);
         return candidate;
     }
 
@@ -364,6 +367,7 @@ export class PlayerActions {
             } else {
                 inventory.setItem(from, undefined);
             }
+            invalidatePlayerInventory(entity);
         } catch {
             // The worn copy stays even if the slot cannot be rewritten.
         }

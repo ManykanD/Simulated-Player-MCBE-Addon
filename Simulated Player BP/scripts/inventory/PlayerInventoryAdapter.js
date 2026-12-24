@@ -1,5 +1,6 @@
 import { system } from "@minecraft/server";
 import { InventoryUtil } from "../utils/InventoryUtil.js";
+import { registerPlayerInventoryInvalidator } from "./PlayerInventoryCache.js";
 
 /**
  * The brain's inventory API, backed by a player's real container.
@@ -28,6 +29,9 @@ export class PlayerInventoryAdapter {
 
     constructor(entity) {
         this.entity = entity;
+        // Direct container writes elsewhere notify this adapter by entity id.
+        this._invalidateBound = () => this.invalidate();
+        registerPlayerInventoryInvalidator(entity?.id, this._invalidateBound);
     }
 
     /** Drop the tick snapshot so the next read scans the real container again. */

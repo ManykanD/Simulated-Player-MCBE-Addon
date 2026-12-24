@@ -8,6 +8,7 @@ import { world, system, DimensionTypes, GameMode } from '@minecraft/server';
 import { VectorN } from '../library/VectorN.js';
 import { harvest as harvestPersonaPieces, randomSkinData, randomHairAndEyeSkinData, seed as seedPersonaPieces } from '../library/PersonaAlt.js';
 import { getCraftable, craft, canCraft } from '../helpers/Recipe.js';
+import { invalidatePlayerInventoryById } from '../inventory/PlayerInventoryCache.js';
 import EnemyData from '../data/EnemyData.js';
 import { PlayerBrainComponent } from '../player-brain/PlayerBrainComponent.js';
 import { sortInventory as sortContainer } from '../player-brain/steps/helpers.js';
@@ -861,6 +862,7 @@ export class ArtificialPlayer {
             } else {
                 inventory.setItem(slot, undefined);
             }
+            invalidatePlayerInventoryById(body.id);
             return true;
         } catch {
             return false;
@@ -1117,7 +1119,9 @@ export class ArtificialPlayer {
         try {
             const container = this.inventory;
             if (!container) return 0;
-            return sortContainer(container);
+            const count = sortContainer(container);
+            invalidatePlayerInventoryById(this.id);
+            return count;
         } catch {
             return 0;
         }
@@ -1413,19 +1417,39 @@ export class ArtificialPlayer {
      * ------------------------------------------------------------------ */
 
     /** @param {ItemStack} itemStack @param {boolean} [selectSlot=false] @returns {boolean} */
-    giveItem(itemStack, selectSlot = false) { return this.#b().giveItem(itemStack, selectSlot); }
+    giveItem(itemStack, selectSlot = false) {
+        const result = this.#b().giveItem(itemStack, selectSlot);
+        invalidatePlayerInventoryById(this.id);
+        return result;
+    }
 
     /** @param {ItemStack} itemStack @param {number} slot @param {boolean} [selectSlot=false] @returns {boolean} */
-    setItem(itemStack, slot, selectSlot = false) { return this.#b().setItem(itemStack, slot, selectSlot); }
+    setItem(itemStack, slot, selectSlot = false) {
+        const result = this.#b().setItem(itemStack, slot, selectSlot);
+        invalidatePlayerInventoryById(this.id);
+        return result;
+    }
 
     /** Drop the selected item. @returns {boolean} */
-    dropSelectedItem() { return this.#b().dropSelectedItem(); }
+    dropSelectedItem() {
+        const result = this.#b().dropSelectedItem();
+        invalidatePlayerInventoryById(this.id);
+        return result;
+    }
 
     /** Use an item (not consumed). @param {ItemStack} itemStack @returns {boolean} */
-    useItem(itemStack) { return this.#b().useItem(itemStack); }
+    useItem(itemStack) {
+        const result = this.#b().useItem(itemStack);
+        invalidatePlayerInventoryById(this.id);
+        return result;
+    }
 
     /** @param {number} slot @returns {boolean} */
-    useItemInSlot(slot) { return this.#b().useItemInSlot(slot); }
+    useItemInSlot(slot) {
+        const result = this.#b().useItemInSlot(slot);
+        invalidatePlayerInventoryById(this.id);
+        return result;
+    }
 
     /**
      * @param {ItemStack} itemStack @param {Vector3} blockLocation

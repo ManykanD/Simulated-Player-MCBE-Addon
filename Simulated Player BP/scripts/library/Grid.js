@@ -39,6 +39,8 @@ export default class Grid {
         this.dimension = dimension;
         /** @type {Map<string, Node>} */
         this.nodes = new Map();
+        /** Block reads for the current search only. */
+        this.blockCache = new Map();
     }
 
     static toKey(v) { return `${Math.floor(v.x)},${Math.floor(v.y)},${Math.floor(v.z)}`; }
@@ -67,6 +69,26 @@ export default class Grid {
     }
 
     get size() { return this.nodes.size; }
+
+    /** Cached block read for the current search. */
+    blockAt(x, y, z) {
+        const key = `${x},${y},${z}`;
+        if (this.blockCache.has(key)) return this.blockCache.get(key);
+        const block = Grid.block(this.dimension, x, y, z);
+        this.blockCache.set(key, block);
+        return block;
+    }
+
+    /** Same rule as Grid.canStand, but reuses this search's block reads. */
+    canStandAt(x, y, z) {
+        const feet = this.blockAt(x, y, z);
+        const head = this.blockAt(x, y + 1, z);
+        const ground = this.blockAt(x, y - 1, z);
+        if (!Grid.isPassable(feet) || !Grid.isPassable(head) || !ground) return false;
+        if (feet.isLiquid) return true;
+        return !Grid.isPassable(ground) && !HAZARD.test(ground.typeId) && !TALL.test(ground.typeId);
+    }
+
     getNode(key) { return this.nodes.get(key); }
     getNodeAt(location) { return this.nodes.get(Grid.toKey(location)); }
     getNeighbors(key) {
@@ -94,23 +116,23 @@ export default class Grid {
 
     /** Cells reachable in one move from a cell. */
     moves({ x, y, z }) {
-        const d = this.dimension;
         const out = [];
-        const canJump = Grid.isPassable(Grid.block(d, x, y + 2, z));
+        const canJump = Grid.isPassable(this.blockAt(x, y + 2, z));
         for (const [dx, dz] of SIDES) {
             const nx = x + dx, nz = z + dz;
-            if (Grid.canStand(d, nx, y, nz)) {
-                const swim = Grid.block(d, nx, y, nz).isLiquid;
+            const feet = this.blockAt(nx, y, nz);
+            if (this.canStandAt(nx, y, nz)) {
+                const swim = feet.isLiquid;
                 out.push({ cell: { x: nx, y, z: nz }, cost: swim ? 3 : 1, action: swim ? 'swim' : 'walk' });
-            } else if (canJump && Grid.canStand(d, nx, y + 1, nz)) {
+            } else if (canJump && this.canStandAt(nx, y + 1, nz)) {
                 out.push({ cell: { x: nx, y: y + 1, z: nz }, cost: 2, action: 'jump' });
-            } else if (Grid.isPassable(Grid.block(d, nx, y, nz)) && Grid.isPassable(Grid.block(d, nx, y + 1, nz))) {
+            } else if (Grid.isPassable(feet) && Grid.isPassable(this.blockAt(nx, y + 1, nz))) {
                 for (let drop = 1; drop <= 3; drop++) {
-                    if (Grid.canStand(d, nx, y - drop, nz)) {
+                    if (this.canStandAt(nx, y - drop, nz)) {
                         out.push({ cell: { x: nx, y: y - drop, z: nz }, cost: 1 + drop, action: 'fall' });
                         break;
                     }
-                    if (!Grid.isPassable(Grid.block(d, nx, y - drop, nz))) break;
+                    if (!Grid.isPassable(this.blockAt(nx, y - drop, nz))) break;
                 }
             }
         }
@@ -129,16 +151,24 @@ export default class Grid {
         closestTo = null,
     } = {}) {
         this.clear();
+        this.blockCache.clear();
         const origin = floor(start);
         // Slabs and soul sand leave the feet inside the ground block.
-        if (!Grid.canStand(this.dimension, origin.x, origin.y, origin.z)) origin.y += 1;
+        if (!this.canStandAt(origin.x, origin.y, origin.z)) origin.y += 1;
+        const heuristic = closestTo ? (cell) => {
+            const hx = cell.x + 0.5 - closestTo.x;
+            const hy = cell.y - closestTo.y;
+            const hz = cell.z + 0.5 - closestTo.z;
+            return Math.sqrt(hx * hx + hy * hy + hz * hz);
+        } : null;
+        const priority = (node) => heuristic ? node.cost + heuristic(node.cell) : node.cost;
         const open = [this.addNode(origin)];
         const closed = new Set();
         let closest = null;
         let closestDistance = Infinity;
         while (open.length && closed.size < maxNodes) {
             let best = 0;
-            for (let i = 1; i < open.length; i++) if (open[i].cost < open[best].cost) best = i;
+            for (let i = 1; i < open.length; i++) if (priority(open[i]) < priority(open[best])) best = i;
             const node = open.splice(best, 1)[0];
             if (closed.has(node.id)) continue;
             closed.add(node.id);
@@ -237,7 +267,7 @@ export default class Grid {
         return this.search(from, (cell) => {
             const feet = Grid.center(cell);
             return !Grid.overlaps(feet, target) && Grid.placementFaces(this.dimension, feet, target).length > 0;
-        });
+        }, { closestTo: target });
     }
 
     /** Where to walk so the block at `target` can be mined. */
@@ -249,7 +279,7 @@ export default class Grid {
             const eye = { x: cell.x + 0.5, y: cell.y + EYE, z: cell.z + 0.5 };
             return Math.hypot(c.x - eye.x, c.y - eye.y, c.z - eye.z) <= reach
                 && Grid.canSee(this.dimension, eye, c, block);
-        });
+        }, { closestTo: c });
     }
 }
 

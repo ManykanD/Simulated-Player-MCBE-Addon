@@ -2,6 +2,7 @@ import { EquipmentSlot, ItemStack } from "@minecraft/server";
 import EquipItemStepData from "../../data/player-brain/steps/EquipItemStepData.js";
 import { Step } from "../Step.js";
 import { PlayerActions } from "./PlayerActions.js";
+import { invalidatePlayerInventory } from "../../inventory/PlayerInventoryCache.js";
 export class EquipItemStep extends Step {
     setItem(item) {
         this.item = item;
@@ -64,6 +65,7 @@ export class EquipItemStep extends Step {
             } else {
                 inventory.setItem(slot, undefined);
             }
+            invalidatePlayerInventory(entity);
         } catch {
             // The body keeps the item if the slot cannot be written.
         }
@@ -93,7 +95,7 @@ export class EquipItemStep extends Step {
             if (slot > 8) {
                 const free = [0, 1, 2, 3, 4, 5, 6, 7, 8].find((i) => !inventory.getItem(i));
                 if (free === undefined) return false;
-                PlayerActions.moveWithin(inventory, slot, free);
+                PlayerActions.moveWithin(inventory, slot, free, this.context.entity);
                 slot = free;
             }
             bot.selectedSlotIndex = slot;

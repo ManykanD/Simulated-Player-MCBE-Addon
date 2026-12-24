@@ -16,6 +16,7 @@ import {
     world, system, DimensionTypes,
     EntityComponentTypes, EquipmentSlot, ItemComponentTypes,
 } from '@minecraft/server';
+import { invalidatePlayerInventoryById } from '../inventory/PlayerInventoryCache.js';
 
 /** @typedef {import('classes/ArtificialPlayer.js').ArtificialPlayer} ArtificialPlayer */
 
@@ -399,6 +400,7 @@ class TargetWatch {
             const container = this.targetContainer;
             if (!container) return false;
             container.setItem(index, item);
+            invalidatePlayerInventoryById(this.targetId);
             return true;
         }
         const slot = EQUIPMENT_ORDER[index - PLAYER_SIZE];
@@ -498,7 +500,9 @@ function settle(session) {
 
     const targetContainer = watch.targetContainer;
     if (belongsToTarget && targetContainer && valid(watch.target)) {
-        reclaimCursor(session.viewer, targetContainer, watch.target.dimension, watch.target.location);
+        if (reclaimCursor(session.viewer, targetContainer, watch.target.dimension, watch.target.location)) {
+            invalidatePlayerInventoryById(watch.target.id);
+        }
         watch.markDirty();
         return;
     }

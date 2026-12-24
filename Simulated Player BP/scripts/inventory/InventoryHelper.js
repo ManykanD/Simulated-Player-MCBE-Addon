@@ -2,6 +2,7 @@ import { Entity, EquipmentSlot } from "@minecraft/server";
 import { InventoryData } from "../data/InventoryData.js";
 import VirtualInventoryComponent from "./VirtualInventoryComponent.js";
 import { InventoryUtil } from "../utils/InventoryUtil.js";
+import { invalidatePlayerInventory } from "./PlayerInventoryCache.js";
 class InventoryHelper {
     /**
      * Returns the native player inventory container. SimulatedPlayer is a
@@ -268,6 +269,7 @@ class InventoryHelper {
         for(let i = 0; i < inventorySnapshot.length; i++){
             inventory.setItem(i, inventorySnapshot[i]?.clone());
         }
+        invalidatePlayerInventory(entity);
     }
 }
 export { InventoryHelper as default };

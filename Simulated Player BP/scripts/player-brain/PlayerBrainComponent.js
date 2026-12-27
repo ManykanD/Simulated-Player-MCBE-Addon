@@ -54,6 +54,7 @@ export class PlayerBrainComponent extends StateComponent {
         this._swimming = false;
         this._outOfWaterTime = 0;
         this._pathingInWaterTime = 0;
+        this._lastSwimTick = 0;
         this._hasMalfunctioned = false;
 
         // Match AI Players' BigBrainComponent event listener contract.
@@ -201,9 +202,22 @@ export class PlayerBrainComponent extends StateComponent {
         if (!entity?.isValid) return;
         const controller = this.controller?.entity === entity ? this.controller : entity;
         let inWater = false;
-        try { inWater = entity.isInWater === true; } catch { inWater = false; }
+        try { inWater = entity.isInWater === true || entity.isSwimming === true; } catch { inWater = false; }
+        let submerged = false;
+        try {
+            const head = typeof entity.getHeadLocation === 'function'
+                ? entity.getHeadLocation()
+                : { x: entity.location.x, y: entity.location.y + 1.62, z: entity.location.z };
+            const block = entity.dimension?.getBlock({
+                x: Math.floor(head.x),
+                y: Math.floor(head.y),
+                z: Math.floor(head.z)
+            });
+            submerged = block?.isLiquid === true;
+        } catch { submerged = false; }
+        const wet = inWater || submerged;
 
-        if (inWater) {
+        if (wet) {
             if (this._isInPathingStep()) this._pathingInWaterTime++;
             this._outOfWaterTime = 0;
             if (!this._hasMalfunctioned && this._pathingInWaterTime > SPBData.InWaterTimeout) {
@@ -215,17 +229,28 @@ export class PlayerBrainComponent extends StateComponent {
             this._pathingInWaterTime = 0;
         }
 
-        const keepSwimming = inWater || (this._swimming && this._outOfWaterTime <= SPBData.OutOfWaterTimeout);
+        const keepSwimming = wet || (this._swimming && this._outOfWaterTime <= SPBData.OutOfWaterTimeout);
         if (keepSwimming) {
-            if (this._swimming) return;
-            this._pathingInWaterTime = 0;
-            this._hasMalfunctioned = false;
-            try { controller?.swim?.(); this._swimming = true; } catch {}
+            const now = system.currentTick;
+            // A real player must hold sprint to swim under water. Call swim() again
+            // if the game drops the swimming pose after a move order or a dive.
+            if (this._swimming && entity.isSwimming === true) return;
+            if (this._swimming && now - (this._lastSwimTick ?? 0) < 20) return;
+            if (!this._swimming) {
+                this._pathingInWaterTime = 0;
+                this._hasMalfunctioned = false;
+            }
+            try {
+                controller?.swim?.();
+                this._swimming = true;
+                this._lastSwimTick = now;
+            } catch {}
         } else if (this._swimming || entity.isSwimming === true) {
             try { controller?.stopSwimming?.(); } catch {}
             this._swimming = false;
             this._outOfWaterTime = 0;
             this._pathingInWaterTime = 0;
+            this._lastSwimTick = 0;
             this._hasMalfunctioned = false;
         }
     }

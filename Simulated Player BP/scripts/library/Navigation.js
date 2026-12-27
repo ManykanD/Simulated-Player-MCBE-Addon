@@ -106,21 +106,51 @@ export class Navigation {
         const entity = this.entity;
         if (!entity?.isValid) return false;
         // The GameTest navigation call needs a grounded body unless swimming.
-        if (entity.isOnGround === false && entity.isInWater !== true) return false;
+        if (entity.isOnGround === false && entity.isInWater !== true && entity.isSwimming !== true) return false;
         const controller = this.movementController();
         const move = typeof controller?.navigateToLocation === "function"
             ? controller.navigateToLocation.bind(controller)
             : (typeof entity.navigateToLocation === "function" ? entity.navigateToLocation.bind(entity) : null);
-        if (!move) return false;
+        const straight = typeof controller?.moveToLocation === "function"
+            ? controller.moveToLocation.bind(controller)
+            : (typeof entity.moveToLocation === "function" ? entity.moveToLocation.bind(entity) : null);
+        // SimulatedPlayer navigation can refuse in deep water. Straight-line
+        // movement works there, so use it for wet waypoints.
+        if (straight && this.isWetMove(point) && this.tryStraightMove(straight, point)) return true;
+        if (move) {
+            try {
+                const result = move({ x: point.x, y: point.y, z: point.z }, this.speed);
+                let ok = true;
+                if (result === false) ok = false;
+                else if (typeof result === "number" && result !== 0) ok = false;
+                else if (result?.isFullPath === false) {
+                    try { ok = (result.getPath?.() ?? []).length > 0; }
+                    catch { ok = false; }
+                }
+                if (ok) return true;
+            } catch { /* try the straight move below */ }
+        }
+        return straight ? this.tryStraightMove(straight, point) : false;
+    }
+
+    isWetMove(point) {
+        const entity = this.entity;
         try {
-            const result = move({ x: point.x, y: point.y, z: point.z }, this.speed);
-            if (result === false) return false;
-            if (typeof result === "number" && result !== 0) return false;
-            if (result?.isFullPath === false) {
-                try {
-                    if ((result.getPath?.() ?? []).length === 0) return false;
-                } catch { return false; }
-            }
+            if (entity.isInWater === true || entity.isSwimming === true) return true;
+            const block = entity.dimension?.getBlock({
+                x: Math.floor(point.x),
+                y: Math.floor(point.y),
+                z: Math.floor(point.z)
+            });
+            return block?.isLiquid === true;
+        } catch {
+            return false;
+        }
+    }
+
+    tryStraightMove(straight, point) {
+        try {
+            straight({ x: point.x, y: point.y, z: point.z }, { faceTarget: false, speed: this.speed });
             return true;
         } catch {
             return false;

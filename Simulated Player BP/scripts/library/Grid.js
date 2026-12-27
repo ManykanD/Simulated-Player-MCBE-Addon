@@ -118,6 +118,17 @@ export default class Grid {
     moves({ x, y, z }) {
         const out = [];
         const canJump = Grid.isPassable(this.blockAt(x, y + 2, z));
+        // Under water the bot can swim up and down. Without these moves a path
+        // to an underwater target stayed on the surface at the start depth.
+        if (this.blockAt(x, y, z)?.isLiquid === true) {
+            for (const dy of [1, -1]) {
+                const ny = y + dy;
+                if (this.blockAt(x, ny, z)?.isLiquid !== true) continue;
+                if (this.canStandAt(x, ny, z)) {
+                    out.push({ cell: { x, y: ny, z }, cost: 2, action: 'swim' });
+                }
+            }
+        }
         for (const [dx, dz] of SIDES) {
             const nx = x + dx, nz = z + dz;
             const feet = this.blockAt(nx, y, nz);

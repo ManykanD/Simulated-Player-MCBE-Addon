@@ -53,9 +53,6 @@ export class PickupRoutine extends Routine {
     onEnter() {
         this.startPickup();
     }
-    onActiveTick() {
-        if (!this.currentSubstate) this.startPickup();
-    }
     startPickup() {
         const tryPickupItems = this.getSubstate(TryPickupItemsProcedure);
         if (!tryPickupItems) return;

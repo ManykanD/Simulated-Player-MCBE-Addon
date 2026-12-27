@@ -31,9 +31,36 @@ const percent = (value) => (typeof value === 'number' ? `${Math.round(value * 10
 export async function showBrainMenu(p, bot, back) {
     if (!alive(p, bot)) return;
 
+    // Brain Config must not silently start a puppet-mode bot. Only an existing
+    // brain can be configured; Autonomy is the ON/OFF switch for the brain.
+    if (!bot.hasBrain) {
+        await UI.action(
+            p,
+            `${bot.name} — Brain`,
+            '§eThis simulated player has no brain right now (puppet mode).\n§7Autonomy turns the brain ON or OFF. Brain Config only chooses which routines an ON brain may use.',
+            [
+                {
+                    text: 'Turn Autonomy ON (start brain)',
+                    callback: async (p) => {
+                        try {
+                            bot.attachBrain({ owner: p });
+                            bot.brain.setAutonomous(true);
+                            p.sendMessage(`§a${bot.name} is thinking now.`);
+                            await showBrainMenu(p, bot, back);
+                        } catch (e) {
+                            p.sendMessage(`§cCould not start the brain: ${e?.message ?? e}`);
+                        }
+                    },
+                },
+                { text: 'Back', callback: back },
+            ],
+        );
+        return;
+    }
+
     let brain;
     try {
-        brain = bot.brain; // created on first use
+        brain = bot.brain;
     } catch (e) {
         p.sendMessage(`§cCould not start the brain: ${e.message}`);
         return;
@@ -66,10 +93,11 @@ export async function showBrainMenu(p, bot, back) {
             },
         },
         {
-            text: brain.isPaused ? 'Resume' : 'Pause',
+            text: `Autonomy (brain): ${brain.isAutonomous ? '§aON' : '§cOFF'}`,
             callback: async (p) => {
-                const paused = brain.togglePause();
-                p.sendMessage(paused ? `§e${bot.name} is paused.` : `§a${bot.name} is thinking again.`);
+                const nowOn = !brain.isAutonomous;
+                brain.setAutonomous(nowOn);
+                p.sendMessage(nowOn ? `§a${bot.name} is thinking again.` : `§e${bot.name} brain paused (puppet mode).`);
                 await showBrainMenu(p, bot, back);
             },
         },
@@ -103,7 +131,7 @@ export async function showBrainMenu(p, bot, back) {
     await UI.action(
         p,
         `${bot.name} — Brain`,
-        `§7Routine: ${brain.getStatusLine()}\n§7Health: ${percent(brain.needs.health)} §7· Hunger: ${percent(brain.needs.hunger)} §7· Threats: ${brain.needs.threats}`,
+        `§7Routine switches below turn jobs ON/OFF for the brain.\n§7Autonomy turns the whole brain ON/OFF.\n§7Routine: ${brain.getStatusLine()}\n§7Health: ${percent(brain.needs.health)} §7· Hunger: ${percent(brain.needs.hunger)} §7· Threats: ${brain.needs.threats}`,
         buttons,
     );
 }

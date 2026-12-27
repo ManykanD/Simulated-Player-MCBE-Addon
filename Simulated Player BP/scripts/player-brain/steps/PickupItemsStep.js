@@ -7,6 +7,11 @@ import Navigation from "../../library/Navigation.js";
 
 const DROP_SEARCH_RADIUS = 16;
 const IGNORED_ITEM_TAGS = ["spui:thrown", "spui:clutter"];
+/** Do not retry a drop that could not be reached for this many ticks. */
+const DROP_RETRY_DELAY = 20 * 20;
+/** In water the body always bobs a little, so use separate still limits. */
+const WATER_STILL_HORIZONTAL_SPEED = 0.03;
+const WATER_STILL_VERTICAL_SPEED = 0.3;
 /** Re-issue navigation at the path procedure's cadence. */
 const NAV_REFRESH_INTERVAL = 10;
 /** How often to check that the bot actually moves toward the drop. */
@@ -20,11 +25,19 @@ export class PickupItemsStep extends Step {
     }
 
     onEnter() {
-        this.timeoutDuration = this.distanceType === "far"
+        this.maxTicks = this.distanceType === "far"
             ? PickupItemsStepData.FarTimeoutDuration
             : PickupItemsStepData.NearTimeoutDuration;
+        // An unreachable drop is normal. Handle the timeout here so the pickup
+        // routine completes instead of failing and logging every 20 seconds.
+        this.timeoutDuration = 0;
         this.stillTicks = 0;
-        this.failedDropIds = new Set();
+        const now = this.now;
+        for (const [id, expiry] of this.failedDrops) {
+            if (expiry <= now) this.failedDrops.delete(id);
+        }
+        this.failedDropIds = new Set(this.failedDrops.keys());
+        this.reachedDropIds = new Set();
         this.targetDrop = null;
         this.nextNavTick = 0;
         this.nextStuckSampleTick = 0;
@@ -33,8 +46,26 @@ export class PickupItemsStep extends Step {
     }
 
     onActiveTick() {
+        if (this.activeTicks > this.maxTicks) {
+            this.handleTimeout();
+            return;
+        }
         if (this.distanceType === "far") this.updateFarPickup();
         else this.checkStill();
+    }
+
+    handleTimeout() {
+        if (this.targetDrop?.isValid) this.markDropFailed(this.targetDrop);
+        this.clearTarget();
+        this.stopNavigation();
+        if (this.distanceType === "far" && this.acquireAndNavigate()) return;
+        this.complete();
+    }
+
+    markDropFailed(drop) {
+        if (!drop?.id) return;
+        this.failedDrops.set(drop.id, this.now + DROP_RETRY_DELAY);
+        this.failedDropIds?.add(drop.id);
     }
 
     updateFarPickup() {
@@ -47,6 +78,7 @@ export class PickupItemsStep extends Step {
                 this.stopNavigation();
             } else if (PlayerActions.distanceTo(this.context, this.targetDrop) <= TryPickupItemsProcedureData.PickupDistance) {
                 // Inside native player pickup range: stop and let the game collect it.
+                this.reachedDropIds?.add(this.targetDrop.id);
                 this.stopNavigation();
                 this.clearTarget();
             }
@@ -96,6 +128,7 @@ export class PickupItemsStep extends Step {
         for (const drop of drops) {
             if (!drop?.isValid) continue;
             if (this.failedDropIds?.has(drop.id)) continue;
+            if (this.reachedDropIds?.has(drop.id)) continue;
             const dx = drop.location.x - entity.location.x;
             const dy = drop.location.y - entity.location.y;
             const dz = drop.location.z - entity.location.z;
@@ -150,7 +183,7 @@ export class PickupItemsStep extends Step {
         if (Math.sqrt(dx * dx + dy * dy + dz * dz) >= STUCK_MOVE_THRESHOLD) return;
 
         // Give up on this drop and try the next nearest one.
-        if (this.targetDrop?.isValid) this.failedDropIds?.add(this.targetDrop.id);
+        if (this.targetDrop?.isValid) this.markDropFailed(this.targetDrop);
         this.clearTarget();
         this.stopNavigation();
         this.acquireAndNavigate();
@@ -163,9 +196,23 @@ export class PickupItemsStep extends Step {
 
     checkStill() {
         let velocity;
-        try { velocity = new V3(this.entity.getVelocity()); }
-        catch { velocity = new V3(0, 0, 0); }
-        if (velocity.length() < PickupItemsStepData.StillSpeedThreshold) this.stillTicks++;
+        try { velocity = this.entity.getVelocity() ?? { x: 0, y: 0, z: 0 }; }
+        catch { velocity = { x: 0, y: 0, z: 0 }; }
+        const vx = Number(velocity.x) || 0;
+        const vy = Number(velocity.y) || 0;
+        const vz = Number(velocity.z) || 0;
+        const speed = Math.sqrt(vx * vx + vy * vy + vz * vz);
+        let still = speed < PickupItemsStepData.StillSpeedThreshold;
+        if (!still) {
+            let inWater = false;
+            try { inWater = this.entity.isInWater === true || this.entity.isSwimming === true; } catch {}
+            // Bobbing in water keeps a tiny vertical speed, so ignore it.
+            if (inWater) {
+                still = Math.hypot(vx, vz) <= WATER_STILL_HORIZONTAL_SPEED
+                    && Math.abs(vy) <= WATER_STILL_VERTICAL_SPEED;
+            }
+        }
+        if (still) this.stillTicks++;
         else this.stillTicks = 0;
         if (this.stillTicks >= PickupItemsStepData.StillTicksThreshold) {
             this.complete();
@@ -173,6 +220,7 @@ export class PickupItemsStep extends Step {
     }
 
     onExit() {
+        if (this.timeoutTriggered && this.targetDrop?.isValid) this.markDropFailed(this.targetDrop);
         this.stillTicks = 0;
         this.targetDrop = null;
         this.lastSamplePosition = null;
@@ -184,6 +232,9 @@ export class PickupItemsStep extends Step {
         this.stillTicks = 0;
         this.distanceType = "near";
         this.failedDropIds = new Set();
+        this.failedDrops = new Map();
+        this.reachedDropIds = new Set();
+        this.maxTicks = 0;
         this.targetDrop = null;
         this.nextNavTick = 0;
         this.nextStuckSampleTick = 0;

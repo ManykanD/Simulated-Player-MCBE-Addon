@@ -27,6 +27,7 @@ const DEFAULTS = {
     replanInterval: 20,
     requestInterval: 15,
     maxSegment: 32,
+    goalJumpDistance: 8,
 };
 
 function dimensionId(dimension) {
@@ -137,11 +138,15 @@ export class Navigation {
         if (withinRadius !== null && Number.isFinite(withinRadius)) this.withinRadius = withinRadius;
         if (speed !== null && Number.isFinite(speed)) this.speed = Math.max(0, Math.min(1, speed));
         const changedDimension = nextDimension && nextDimension !== this.goalDimensionId;
-        const moved = !this.goal || distance(this.goal, next) > DEFAULTS.goalReplanDistance;
+        const previous = this.goal;
+        // A walking target changes its location every tick. Replanning for each
+        // small move was the main pathfinding cost, so only a big jump resets
+        // the plan now; small moves wait for the normal replan interval.
+        const jumped = !previous || distance(previous, next) > DEFAULTS.goalJumpDistance;
         this.goal = next;
         if (nextDimension) this.goalDimensionId = nextDimension;
         this.active = true;
-        if (force || changedDimension || moved) {
+        if (force || changedDimension || jumped) {
             this.waypoints = [];
             this.waypointIndex = 0;
             this.lastPlanTick = -Infinity;

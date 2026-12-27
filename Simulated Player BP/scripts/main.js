@@ -192,7 +192,7 @@ async function manageBotOptions(p, bot) {
     )
 }
 
-const SIMULATION_DISTANCE_DESCRIPTION = 'The game loads and applies changes within a range of 64x64 blocks from the player.';
+const SIMULATION_DISTANCE_DESCRIPTION = 'How far Simulated Players look for path steps: 4, 6, or 8 chunks in each direction (1 chunk = 16 blocks). Larger values search more blocks and can cost more tick time. This does not change the world simulation distance.';
 
 /**
 * @param {import('@minecraft/server').Player} p

@@ -146,7 +146,9 @@ export default class Grid {
      * returned so callers can still move toward a distant goal.
      */
     search(start, accept, {
-        maxNodes = 225 * Grid.simulationDistanceChunks,
+        // Enough nodes for a normal path, but a failed search does not flood the
+        // whole simulation distance every replan.
+        maxNodes = 100 * Grid.simulationDistanceChunks,
         radius = Grid.simulationDistanceBlocks,
         closestTo = null,
     } = {}) {
@@ -162,14 +164,45 @@ export default class Grid {
             return Math.sqrt(hx * hx + hy * hy + hz * hz);
         } : null;
         const priority = (node) => heuristic ? node.cost + heuristic(node.cell) : node.cost;
-        const open = [this.addNode(origin)];
+        // Binary heap for the open list. A linear scan was too slow when a
+        // failed search explored hundreds of nodes each replan.
+        const open = [];
+        const push = (node) => {
+            const item = { node, priority: priority(node) };
+            let i = open.length;
+            open.push(item);
+            while (i > 0) {
+                const parent = (i - 1) >> 1;
+                if (open[parent].priority <= item.priority) break;
+                open[i] = open[parent];
+                i = parent;
+            }
+            open[i] = item;
+        };
+        const pop = () => {
+            const top = open[0];
+            const last = open.pop();
+            if (open.length > 0) {
+                const length = open.length;
+                let i = 0;
+                while (true) {
+                    let child = i * 2 + 1;
+                    if (child >= length) break;
+                    if (child + 1 < length && open[child + 1].priority < open[child].priority) child++;
+                    if (open[child].priority >= last.priority) break;
+                    open[i] = open[child];
+                    i = child;
+                }
+                open[i] = last;
+            }
+            return top;
+        };
+        push(this.addNode(origin));
         const closed = new Set();
         let closest = null;
         let closestDistance = Infinity;
         while (open.length && closed.size < maxNodes) {
-            let best = 0;
-            for (let i = 1; i < open.length; i++) if (priority(open[i]) < priority(open[best])) best = i;
-            const node = open.splice(best, 1)[0];
+            const node = pop().node;
             if (closed.has(node.id)) continue;
             closed.add(node.id);
             if (accept?.(node.cell)) return node;
@@ -190,10 +223,11 @@ export default class Grid {
                 let next = this.nodes.get(key);
                 if (!next) {
                     next = this.addNode(move.cell, cost, node.id);
-                    open.push(next);
+                    push(next);
                 } else if (!closed.has(key) && cost < next.cost) {
                     next.cost = cost;
                     next.parent = node.id;
+                    push(next);
                 }
                 this.connectNodes(node.id, next.id, move.cost, move.action);
             }

@@ -333,7 +333,16 @@ export class ArtificialPlayer {
                     const sp = ArtificialPlayer.from(victim);
                     if (!sp) return;
                     try {
-                        if (ArtificialPlayer.isValidHitSource(attacker)) {
+                        if (attacker.typeId === 'minecraft:player') {
+                            // A real player's hit dejects the bot (like AI Players):
+                            // it stops its task, stares at the nearest player, then wanders.
+                            let isBot = false;
+                            try { isBot = attacker.hasTag?.('spui:player') === true; } catch { /* gone */ }
+                            if (!isBot) {
+                                MobComponentManager.get(victim, 'DejectionComponent')
+                                    ?.onHitByPlayer?.({ hitEntity: victim, damagingEntity: attacker });
+                            }
+                        } else if (ArtificialPlayer.isValidHitSource(attacker)) {
                             // Register the hit source as an enemy, like AI Players.
                             try { attacker.addTag(EnemyData.EnemyTag); } catch { /* gone */ }
                             sp.#brain?.context?.remember('attacker', attacker);

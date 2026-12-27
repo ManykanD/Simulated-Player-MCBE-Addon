@@ -100,7 +100,10 @@ class DejectionComponent extends AbstractMobComponent {
     }
 }
 DejectionComponent.EntityTypes = [
-    "simulated:aip"
+    "spui:aip",
+    // Simulated players are real minecraft:player entities, so they need the
+    // component too: a player hit makes them stare, then wander (as in AIP).
+    "minecraft:player"
 ];
 export { DejectionComponent as default };
 

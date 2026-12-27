@@ -233,10 +233,10 @@ async function simulationDistanceFlow(p) {
 const TELEPORT_ENTITY_RANGE = 48;
 const TELEPORT_IGNORED_ENTITIES = new Set(['minecraft:item', 'minecraft:xp_orb']);
 
-async function teleportTargetFlow(p, bot) {
+async function teleportTargetFlow(p, bot, back = publicFeaturesFlow) {
     if (!bot?.isValid) {
         p.sendMessage('§cThis simulated player is no longer available.');
-        await publicFeaturesFlow(p);
+        await back(p);
         return;
     }
     await UI.action(p, `Teleport ${bot.name}`, 'Choose where to send this simulated player:', [
@@ -249,7 +249,7 @@ async function teleportTargetFlow(p, bot) {
                 } catch (e) {
                     player.sendMessage(`§cTeleport failed: ${e?.message ?? e}`);
                 }
-                await publicFeaturesFlow(player);
+                await back(player);
             }
         },
         {
@@ -273,7 +273,7 @@ async function teleportTargetFlow(p, bot) {
                 } catch { list = []; }
                 if (list.length === 0) {
                     player.sendMessage(`§cNo entities within ${TELEPORT_ENTITY_RANGE} blocks.`);
-                    await teleportTargetFlow(player, bot);
+                    await teleportTargetFlow(player, bot, back);
                     return;
                 }
                 const values = await UI.modal(player, `Teleport ${bot.name} to an entity`, [
@@ -286,13 +286,13 @@ async function teleportTargetFlow(p, bot) {
                     }
                 ]);
                 if (!values) {
-                    await teleportTargetFlow(player, bot);
+                    await teleportTargetFlow(player, bot, back);
                     return;
                 }
                 const target = list[values[0]]?.e;
                 if (!target?.isValid) {
                     player.sendMessage('§cThat entity is no longer there.');
-                    await publicFeaturesFlow(player);
+                    await back(player);
                     return;
                 }
                 try {
@@ -309,7 +309,7 @@ async function teleportTargetFlow(p, bot) {
                 } catch (e) {
                     player.sendMessage(`§cTeleport failed: ${e?.message ?? e}`);
                 }
-                await publicFeaturesFlow(player);
+                await back(player);
             }
         },
         {
@@ -322,13 +322,13 @@ async function teleportTargetFlow(p, bot) {
                     { type: 'textField', label: 'Z', placeholder: 'Z', defaultValue: String(Math.round(loc.z * 10) / 10) }
                 ]);
                 if (!values) {
-                    await teleportTargetFlow(player, bot);
+                    await teleportTargetFlow(player, bot, back);
                     return;
                 }
                 const [x, y, z] = values.map((v) => Number(String(v).trim()));
                 if (![x, y, z].every(Number.isFinite)) {
                     player.sendMessage('§cUse numbers for X, Y and Z.');
-                    await teleportTargetFlow(player, bot);
+                    await teleportTargetFlow(player, bot, back);
                     return;
                 }
                 try {
@@ -340,24 +340,24 @@ async function teleportTargetFlow(p, bot) {
                 } catch (e) {
                     player.sendMessage(`§cTeleport failed: ${e?.message ?? e}`);
                 }
-                await publicFeaturesFlow(player);
+                await back(player);
             }
         },
-        { text: 'Back', callback: teleportFlow }
+        { text: 'Back', callback: (player) => teleportFlow(player, back) }
     ]);
 }
 
-async function teleportFlow(p) {
+async function teleportFlow(p, back = publicFeaturesFlow) {
     const bots = liveBots();
     if (bots.length === 0) {
         p.sendMessage('§cThere are no active simulated players right now.');
-        await publicFeaturesFlow(p);
+        await back(p);
         return;
     }
     await UI.action(p, 'Teleport Simulated Players', 'Choose a simulated player, or send every bot to you:', [
         ...bots.map((bot) => ({
             text: `${bot.name} (${bot.dimension.id.split(':')[1]})`,
-            callback: (player) => teleportTargetFlow(player, bot)
+            callback: (player) => teleportTargetFlow(player, bot, back)
         })),
         {
             text: 'Teleport all to me',
@@ -370,11 +370,83 @@ async function teleportFlow(p) {
                     } catch { /* skip a bot that is gone */ }
                 }
                 player.sendMessage(`§aTeleported ${moved} simulated player(s) to you.`);
-                await publicFeaturesFlow(player);
+                await back(player);
             }
         },
-        { text: 'Back', callback: publicFeaturesFlow }
+        { text: 'Back', callback: back }
     ]);
+}
+
+async function publicExtraFlow(p) {
+    await UI.action(
+        p,
+        "Simulated Player's Extra",
+        "Actions for every simulated player:",
+        [
+            {
+                text: 'Reroll all simulated players',
+                callback: async (player) => {
+                    const bots = liveBots();
+                    if (bots.length === 0) {
+                        player.sendMessage('§cThere are no active simulated players right now.');
+                        await publicExtraFlow(player);
+                        return;
+                    }
+                    let rolled = 0;
+                    for (const bot of bots) {
+                        try { if (bot.randomizeSkin()) rolled++; } catch { /* next bot */ }
+                    }
+                    player.sendMessage(`§aRerolled ${rolled}/${bots.length} simulated player skin(s).`);
+                    await publicExtraFlow(player);
+                },
+            },
+            {
+                text: 'Teleport simulated players',
+                callback: (player) => teleportFlow(player, publicExtraFlow),
+            },
+            {
+                text: 'Brain configuration',
+                callback: (player) => brainOverviewFlow(player, publicExtraFlow),
+            },
+            { text: 'Back', callback: publicFeaturesFlow },
+        ],
+    );
+}
+
+async function viewerBlockFlow(p) {
+    const bots = liveBots();
+    if (bots.length === 0) {
+        p.sendMessage('§cThere are no active simulated players right now.');
+        return;
+    }
+    const sorted = bots.slice().sort((a, b) => {
+        try {
+            return distanceSq(p.location, a.location) - distanceSq(p.location, b.location);
+        } catch { return 0; }
+    });
+    if (sorted.length === 1) {
+        if (!openBotInventory(p, sorted[0])) {
+            p.sendMessage('§cCouldn\'t open the chest view. Check the content log.');
+        }
+        return;
+    }
+    await UI.action(p, 'Inventory Viewer', 'Choose a simulated player to view:', [
+        ...sorted.map((bot) => ({
+            text: `${bot.name} (${bot.dimension.id.split(':')[1]})`,
+            callback: (player) => {
+                if (!openBotInventory(player, bot)) {
+                    player.sendMessage('§cCouldn\'t open the chest view. Check the content log.');
+                }
+            },
+        })),
+    ]);
+}
+
+function distanceSq(a, b) {
+    const dx = (a?.x ?? 0) - (b?.x ?? 0);
+    const dy = (a?.y ?? 0) - (b?.y ?? 0);
+    const dz = (a?.z ?? 0) - (b?.z ?? 0);
+    return dx * dx + dy * dy + dz * dz;
 }
 
 async function publicFeaturesFlow(p) {
@@ -410,29 +482,8 @@ async function publicFeaturesFlow(p) {
                 },
             },
             {
-                text: 'Reroll all simulated players',
-                callback: async (player) => {
-                    const bots = liveBots();
-                    if (bots.length === 0) {
-                        player.sendMessage('§cThere are no active simulated players right now.');
-                        await show(player);
-                        return;
-                    }
-                    let rolled = 0;
-                    for (const bot of bots) {
-                        try { if (bot.randomizeSkin()) rolled++; } catch { /* next bot */ }
-                    }
-                    player.sendMessage(`§aRerolled ${rolled}/${bots.length} simulated player skin(s).`);
-                    await show(player);
-                },
-            },
-            {
-                text: 'Teleport simulated players',
-                callback: teleportFlow,
-            },
-            {
-                text: 'Brain configuration',
-                callback: brainOverviewFlow,
+                text: "Simulated Player's Extra §7(Reroll all, Teleport all, Brain config)",
+                callback: publicExtraFlow,
             },
             {
                 text: `Simulation distance: §f${Grid.simulationDistanceChunks} chunks §7(${Grid.simulationDistanceChunks * 16} blocks)`,
@@ -568,7 +619,15 @@ function findHomeMarkerAtBed(dimension, headBlock) {
 world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
     const player = event.player;
     const block = event.block;
-    if (!player?.isValid || !BedHelper.isBedType(block?.typeId)) return;
+    if (!player?.isValid) return;
+    if (block?.typeId === 'spui:inventory_viewer') {
+        event.cancel = true;
+        system.run(() => {
+            if (player.isValid) void viewerBlockFlow(player);
+        });
+        return;
+    }
+    if (!BedHelper.isBedType(block?.typeId)) return;
 
     const isHoldingAdminTool = event.itemStack?.typeId === ADMIN_TOOL;
     const headBlock = BedHelper.getBedHeadBlock(block);
@@ -620,15 +679,57 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
     });
 });
 
+const botInteractionHintDone = new Set();
+
+function isLookingAtBot(player, bot) {
+    try {
+        if (player.dimension?.id !== bot.dimension?.id) return false;
+        const eye = player.getHeadLocation();
+        const view = player.getViewDirection();
+        const target = bot.getHeadLocation ? bot.getHeadLocation() : bot.location;
+        const dx = target.x - eye.x;
+        const dy = target.y - eye.y;
+        const dz = target.z - eye.z;
+        const length = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (length <= 0.01 || length > 8) return false;
+        return (dx * view.x + dy * view.y + dz * view.z) / length >= 0.94;
+    } catch {
+        return false;
+    }
+}
+
+// Same hint AI Players shows: look at a simulated player and use it to open its inventory.
+system.runInterval(() => {
+    for (const player of world.getAllPlayers()) {
+        if (!player?.isValid || botInteractionHintDone.has(player.id)) continue;
+        try { if (player.hasTag?.('spui:player')) continue; } catch { continue; }
+        const bot = liveBots().find((candidate) => candidate?.isValid && isLookingAtBot(player, candidate));
+        if (!bot) continue;
+        try { player.onScreenDisplay.setActionBar(`§eInteract§r to open §f${bot.name}§r's inventory.`); } catch { /* player left */ }
+    }
+}, 10);
+
 world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
     const player = event.player;
-    if (!player?.isValid || event.itemStack?.typeId !== ADMIN_TOOL) return;
+    if (!player?.isValid) return;
     const bot = ArtificialPlayer.from(event.target);
     if (!bot?.isValid) return;
 
-    lastAdminToolInteraction.set(player.id, system.currentTick);
+    if (event.itemStack?.typeId === ADMIN_TOOL) {
+        lastAdminToolInteraction.set(player.id, system.currentTick);
+        system.run(() => {
+            if (player.isValid && bot.isValid) void manageBotOptions(player, bot);
+        });
+        return;
+    }
+    try { if (player.hasTag?.('spui:player')) return; } catch { return; }
+
+    botInteractionHintDone.add(player.id);
     system.run(() => {
-        if (player.isValid && bot.isValid) void manageBotOptions(player, bot);
+        if (!player.isValid || !bot.isValid) return;
+        if (!openBotInventory(player, bot)) {
+            player.sendMessage('§cCouldn\'t open the chest view. Check the content log.');
+        }
     });
 });
 
@@ -646,11 +747,11 @@ world.afterEvents.itemUse.subscribe(async (event) => {
  * One screen showing what every bot is thinking right now.
  * @param {import('@minecraft/server').Player} p
  */
-async function brainSelectFlow(p) {
+async function brainSelectFlow(p, back = panelFlow) {
     const bots = liveBots();
     if (bots.length === 0) {
         p.sendMessage('§cThere are no active simulated players right now.');
-        await brainOverviewFlow(p);
+        await brainOverviewFlow(p, back);
         return;
     }
     await UI.action(
@@ -663,15 +764,15 @@ async function brainSelectFlow(p) {
                 if (bot.hasBrain) status = bot.brain.isPaused ? '§cpaused' : '§arunning';
                 return {
                     text: `${bot.name}: ${status}`,
-                    callback: (player) => showBrainMenu(player, bot, (next) => brainOverviewFlow(next))
+                    callback: (player) => showBrainMenu(player, bot, (next) => brainOverviewFlow(next, back))
                 };
             }),
-            { text: '§7Back', callback: brainOverviewFlow }
+            { text: '§7Back', callback: (player) => brainOverviewFlow(player, back) }
         ]
     );
 }
 
-async function brainOverviewFlow(p) {
+async function brainOverviewFlow(p, back = panelFlow) {
     const bots = liveBots();
     if (bots.length === 0) {
         p.sendMessage('§cThere are no active simulated players right now.');
@@ -690,20 +791,20 @@ async function brainOverviewFlow(p) {
         'Simulated Player Brains',
         header + lines.join('\n'),
         [
-            { text: 'Refresh', callback: (p) => brainOverviewFlow(p) },
-            { text: 'Configure one bot...', callback: brainSelectFlow },
+            { text: 'Refresh', callback: (player) => brainOverviewFlow(player, back) },
+            { text: 'Configure one bot...', callback: (player) => brainSelectFlow(player, back) },
             {
                 text: 'Autonomy ON/OFF for all brains',
-                callback: async (p) => {
+                callback: async (player) => {
                     for (const bot of liveBots()) {
                         if (!bot.hasBrain) continue;
                         bot.brain.togglePause();
                     }
-                    p.sendMessage('§7Toggled autonomy for every brain.');
-                    await brainOverviewFlow(p);
+                    player.sendMessage('§7Toggled autonomy for every brain.');
+                    await brainOverviewFlow(player, back);
                 }
             },
-            { text: '§7Back', callback: panelFlow }
+            { text: '§7Back', callback: back }
         ]
     );
 }

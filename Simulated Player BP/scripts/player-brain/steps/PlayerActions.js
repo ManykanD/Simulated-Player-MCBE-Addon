@@ -225,6 +225,27 @@ export class PlayerActions {
         return { x: loc.x, y: loc.y, z: loc.z };
     }
 
+    /**
+     * Play the pack's own one-shot player arm-swing animation after a block is
+     * placed. The vanilla attack animation reads variable.attack_time, which
+     * the engine owns and script Molang cannot drive, so that gave no visible
+     * swing. This animation uses query.anim_time instead.
+     * @returns {boolean} Whether the animation request was accepted.
+     */
+    static playBlockPlacementAnimation(context) {
+        const entity = this.entity(context);
+        if (!entity?.isValid || typeof entity.playAnimation !== "function") return false;
+        try {
+            entity.playAnimation("animation.spui.player.place_swing", {
+                blendOutTime: 0.05,
+                stopExpression: "query.anim_time >= 0.3"
+            });
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
     static setSneaking(context, value) {
         try {
             const bot = this.bot(context);

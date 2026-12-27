@@ -41,6 +41,26 @@
 					]
 				}
 			}
+		},
+		"animation.spui.player.place_swing": {
+			"loop": false,
+			"animation_length": 0.3,
+			"bones": {
+				"rightarm": {
+					"rotation": [
+						"-(math.sin((1 - math.pow((1 - math.clamp(query.anim_time / 0.3, 0.0, 1.0)), 4)) * 180) * 1.2 + math.sin(math.clamp(query.anim_time / 0.3, 0.0, 1.0) * 180)) * 30.0",
+						"-(math.sin((1 - math.pow((1 - math.clamp(query.anim_time / 0.3, 0.0, 1.0)), 4)) * 180) ? (-90.0 * math.sin((1 - math.pow((1 - math.clamp(query.anim_time / 0.3, 0.0, 1.0)), 4)) * 180)) + 30.0 : 0.0)",
+						0.0
+					]
+				},
+				"leftarm": {
+					"rotation": [
+						"-(math.sin((1 - math.pow((1 - math.clamp(query.anim_time / 0.3, 0.0, 1.0)), 4)) * 180) * 1.2 + math.sin(math.clamp(query.anim_time / 0.3, 0.0, 1.0) * 180)) * 10.0",
+						0.0,
+						0.0
+					]
+				}
+			}
 		}
 	}
 }

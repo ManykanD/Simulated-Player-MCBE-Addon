@@ -1,4 +1,4 @@
-import { EquipmentSlot } from "@minecraft/server";
+import { EquipmentSlot, system } from "@minecraft/server";
 import { SwapToItemProcedure } from "../../procedures/SwapToItemProcedure.js";
 import { EquipItemStep } from "../../steps/EquipItemStep.js";
 import EquipArmorRoutineData from "../../../data/player-brain/routines/EquipArmorRoutineData.js";
@@ -6,15 +6,14 @@ import { InventoryData } from "../../../data/InventoryData.js";
 import InventoryHelper from "../../../inventory/InventoryHelper.js";
 import VirtualEquipmentComponent from "../../../inventory/VirtualEquipmentComponent.js";
 import { Routine } from "../../Routine.js";
-import { CustomEvents } from "../../../utils/CustomEvents.js";
 const registry = [
     SwapToItemProcedure,
     EquipItemStep
 ];
 export class EquipArmorRoutine extends Routine {
-    onInventoryChanged(entity) {
-        if (entity.id !== this.context.entity.id) return;
+    invalidateCache() {
         this.cachedUpgrades = null;
+        this.cachedUpgradesTick = -1;
     }
     computeScore() {
         const upgrades = this.getCachedArmorUpgrades();
@@ -43,7 +42,7 @@ export class EquipArmorRoutine extends Routine {
         this.setSubstate(equipItemStep);
     }
     swapToNext() {
-        this.cachedUpgrades = null;
+        this.invalidateCache();
         if (this.upgradeQueue.length === 0) {
             this.setSubstate(null);
             this.broadcastSignal("onComplete");
@@ -56,7 +55,13 @@ export class EquipArmorRoutine extends Routine {
         this.setSubstate(swapToItem);
     }
     getCachedArmorUpgrades() {
-        if (this.cachedUpgrades === null) this.cachedUpgrades = this.getArmorUpgrades();
+        // Only reuse a scan within the same game tick, so a new armor piece
+        // picked up or taken from a chest is seen on the next tick.
+        const tick = system.currentTick;
+        if (this.cachedUpgrades === null || this.cachedUpgradesTick !== tick) {
+            this.cachedUpgrades = this.getArmorUpgrades();
+            this.cachedUpgradesTick = tick;
+        }
         return this.cachedUpgrades;
     }
     getArmorUpgrades() {
@@ -75,7 +80,7 @@ export class EquipArmorRoutine extends Routine {
         super(context, parentAddress);
         this.upgradeQueue = [];
         this.cachedUpgrades = null;
-        CustomEvents.subscribe("AIPInventoryChanged", this.onInventoryChanged.bind(this));
+        this.cachedUpgradesTick = -1;
     }
 }
 EquipArmorRoutine.definition = {

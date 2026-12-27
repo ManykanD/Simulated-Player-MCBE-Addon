@@ -201,21 +201,29 @@ export class PlayerBrainComponent extends StateComponent {
         const entity = this.entity;
         if (!entity?.isValid) return;
         const controller = this.controller?.entity === entity ? this.controller : entity;
+        // Do not trust entity.isSwimming here: the pose can stick on land.
+        // Wet means the body is in water or its feet/head are inside a liquid.
         let inWater = false;
-        try { inWater = entity.isInWater === true || entity.isSwimming === true; } catch { inWater = false; }
-        let submerged = false;
+        try { inWater = entity.isInWater === true; } catch { inWater = false; }
+        let liquidAtBody = false;
         try {
             const head = typeof entity.getHeadLocation === 'function'
                 ? entity.getHeadLocation()
                 : { x: entity.location.x, y: entity.location.y + 1.62, z: entity.location.z };
-            const block = entity.dimension?.getBlock({
+            const feet = entity.location;
+            const headBlock = entity.dimension?.getBlock({
                 x: Math.floor(head.x),
                 y: Math.floor(head.y),
                 z: Math.floor(head.z)
             });
-            submerged = block?.isLiquid === true;
-        } catch { submerged = false; }
-        const wet = inWater || submerged;
+            const feetBlock = entity.dimension?.getBlock({
+                x: Math.floor(feet.x),
+                y: Math.floor(feet.y + 0.1),
+                z: Math.floor(feet.z)
+            });
+            liquidAtBody = headBlock?.isLiquid === true || feetBlock?.isLiquid === true;
+        } catch { liquidAtBody = false; }
+        const wet = inWater || liquidAtBody;
 
         if (wet) {
             if (this._isInPathingStep()) this._pathingInWaterTime++;
@@ -229,7 +237,9 @@ export class PlayerBrainComponent extends StateComponent {
             this._pathingInWaterTime = 0;
         }
 
-        const keepSwimming = wet || (this._swimming && this._outOfWaterTime <= SPBData.OutOfWaterTimeout);
+        let onDryLand = false;
+        try { onDryLand = !wet && entity.isOnGround === true; } catch { onDryLand = false; }
+        const keepSwimming = !onDryLand && (wet || (this._swimming && this._outOfWaterTime <= SPBData.OutOfWaterTimeout));
         if (keepSwimming) {
             const now = system.currentTick;
             // A real player must hold sprint to swim under water. Call swim() again

@@ -34,10 +34,11 @@ const ADMIN_TOOL = 'spui:admin_tool';
 
 const POLL_PERIOD = 10;         // ticks between full re-reads of the bot while nobody looks
 const VIEWER_PUSH_PERIOD = 2;   // ticks between follower reads while a player has the screen open
+const FOLLOW_CHECK_PERIOD = 4;  // ticks between follow/teleport checks per bot
 const HEARTBEAT_PERIOD = 40;    // ticks between abandoned-viewer checks
-const ORPHAN_SWEEP_PERIOD = 100;// ticks between orphan entity sweeps
+const ORPHAN_SWEEP_PERIOD = 200;// ticks between orphan entity sweeps
 const SPAWN_RETRY_DELAY = 100;  // ticks to wait after a failed follower spawn
-const FOLLOW_DISTANCE = 0.35;   // teleport the follower only when it lags this far behind
+const FOLLOW_DISTANCE = 2.0;    // teleport the follower only when it lags this far behind
 
 /* ---------------------------------------------------------------------- *
  *  Slot layout (matches the UI: 0-26 main, 27-35 hotbar, 45-49 equipment)
@@ -106,6 +107,20 @@ function validBot(bot) {
     }
 }
 
+/** Safe entity id read: removed entities throw on property access. */
+function safeId(entity) {
+    if (!entity) return undefined;
+    try { return entity.id; } catch { return undefined; }
+}
+
+/** Stable per-bot phase so polls and follow checks do not bunch on one tick. */
+function phaseOf(id, mod) {
+    const text = String(id ?? '');
+    let hash = 0;
+    for (let i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) | 0;
+    return Math.abs(hash) % mod;
+}
+
 /** String that changes whenever anything visible about a stack changes. */
 function fingerprint(item) {
     if (!item) return '';
@@ -126,6 +141,17 @@ function anyPlayerHoldingCursor() {
         if (isHolding(player)) return true;
     }
     return false;
+}
+
+// Only scanned when a player actually has a follower chest open.
+let cursorCheckTick = -1;
+let anyoneHoldingCursor = false;
+function isAnyoneHoldingCursor(tick) {
+    if (cursorCheckTick !== tick) {
+        cursorCheckTick = tick;
+        anyoneHoldingCursor = anyPlayerHoldingCursor();
+    }
+    return anyoneHoldingCursor;
 }
 
 /* ---------------------------------------------------------------------- *
@@ -274,6 +300,9 @@ class TargetWatch {
         this.mirror = new Array(MIRROR_SIZE).fill('');
         this.dirty = true;
         this._nextSpawnAttempt = 0;
+        this.phase = phaseOf(this.targetId, POLL_PERIOD);
+        this.followPhase = phaseOf(this.targetId, FOLLOW_CHECK_PERIOD);
+        this.lastForwardWarn = -Infinity;
     }
 
     get targetId() {
@@ -346,19 +375,18 @@ class TargetWatch {
     }
 
     /** A stack on any cursor is in no container; committing during that window turns a drag into a deletion. */
-    isTransactionPending() {
-        const viewer = this.follower?.viewers;
-        if (viewer?.size) {
-            for (const player of viewer) {
-                if (isHolding(player)) return true;
-            }
+    isTransactionPending(tick) {
+        const viewers = this.follower?.viewers;
+        if (!viewers?.size) return false;
+        for (const player of viewers) {
+            if (isHolding(player)) return true;
         }
-        return anyoneHoldingCursor;
+        return isAnyoneHoldingCursor(tick);
     }
 
     tick(tick) {
         if (!validBot(this.target)) return;
-        if (this.isTransactionPending()) return;
+        if (this.isTransactionPending(tick)) return;
 
         if (this.dirty) {
             this.dirty = false;
@@ -372,8 +400,8 @@ class TargetWatch {
                 this.push(follower);
                 if (tick % 20 === 0) follower.reclaimUnmappedSlots();
             }
-        } else if (tick % POLL_PERIOD === 0) {
-            follower.reclaimUnmappedSlots();
+        } else if ((tick + this.phase) % POLL_PERIOD === 0) {
+            this.pull();
         }
     }
 
@@ -493,8 +521,6 @@ class TargetWatch {
 
 const watches = new Map();            // bot wrapper -> TargetWatch
 const followerByEntityId = new Map(); // follower entity id -> FollowerView
-
-let anyoneHoldingCursor = false;
 
 function getWatch(bot) {
     let watch = watches.get(bot);
@@ -643,7 +669,6 @@ let tickCount = 0;
 system.runInterval(() => {
     tickCount++;
     const tick = system.currentTick ?? tickCount;
-    anyoneHoldingCursor = watches.size > 0 ? anyPlayerHoldingCursor() : false;
 
     const liveBots = new Set();
     for (const bot of ArtificialPlayer.getAll()) {
@@ -651,10 +676,10 @@ system.runInterval(() => {
         liveBots.add(bot);
 
         const watch = getWatch(bot);
-        watch.ensureFollower();
-        watch.followBot();
-
-        if (tickCount % POLL_PERIOD === 0) watch.markDirty();
+        if ((tickCount + watch.followPhase) % FOLLOW_CHECK_PERIOD === 0) {
+            watch.ensureFollower();
+            watch.followBot();
+        }
         watch.tick(tickCount);
     }
 
@@ -741,12 +766,38 @@ world.afterEvents.playerDimensionChange.subscribe((event) => {
 // can land on the follower. Forward that damage to the real Simulated Player so
 // health, armor, death messages, retaliation and the hit reaction still work.
 // The follower has high health and is healed after every hit; it is only a view.
+//
+// Arrows are destroyed on impact, so the projectile entity is often already gone
+// when the hurt event runs. Never pass damagingProjectile to applyDamage: record
+// the shooter at projectile hit time and apply the damage through the shooter.
 const FORWARDED_CAUSES = new Set(['entityAttack', 'projectile', 'entityExplosion']);
+const PROJECTILE_MEMORY_TICKS = 200;
+const projectileShooters = new Map(); // projectile id -> { shooterId, tick }
+
+function rememberProjectileShooter(projectile, shooter) {
+    const projectileId = safeId(projectile);
+    const shooterId = safeId(shooter);
+    if (!projectileId || !shooterId) return;
+    const now = system.currentTick ?? 0;
+    projectileShooters.set(projectileId, { shooterId, tick: now });
+    if (projectileShooters.size > 64) {
+        for (const [id, info] of projectileShooters) {
+            if (now - info.tick > PROJECTILE_MEMORY_TICKS) projectileShooters.delete(id);
+        }
+    }
+}
+
+world.afterEvents.projectileHitEntity.subscribe((event) => {
+    try {
+        if (event.source) rememberProjectileShooter(event.projectile, event.source);
+    } catch { /* projectile gone */ }
+});
 
 world.afterEvents.entityHurt.subscribe((event) => {
     const hurt = event.hurtEntity;
-    if (!hurt) return;
-    const view = followerByEntityId.get(hurt.id);
+    const hurtId = safeId(hurt);
+    if (!hurtId) return;
+    const view = followerByEntityId.get(hurtId);
     if (!view) return;
 
     try {
@@ -761,27 +812,61 @@ world.afterEvents.entityHurt.subscribe((event) => {
     const source = event.damageSource;
     if (!source || !FORWARDED_CAUSES.has(source.cause)) return;
 
-    const attacker = source.damagingEntity;
-    const projectile = source.damagingProjectile;
-    if (!attacker && !projectile) return;
-    try {
-        // Do not hurt the bot with its own arrow or its own hit.
-        if (attacker?.id === bot.id || projectile?.id === bot.id) return;
-    } catch { return; }
+    let attacker;
+    let projectile;
+    try { attacker = source.damagingEntity; } catch { attacker = undefined; }
+    try { projectile = source.damagingProjectile; } catch { projectile = undefined; }
+
+    const attackerId = safeId(attacker);
+    const projectileId = safeId(projectile);
+    const botId = safeId(bot.id);
+
+    // Find the real shooter. The recorded shooter survives the arrow's removal.
+    let shooter;
+    let shooterId;
+    if (projectileId) {
+        const remembered = projectileShooters.get(projectileId);
+        if (remembered) {
+            shooterId = remembered.shooterId;
+            projectileShooters.delete(projectileId);
+        }
+    }
+    if (attackerId && attackerId !== projectileId && attackerId !== hurtId) {
+        shooter = attacker;
+        if (!shooterId) shooterId = attackerId;
+    }
+    if (!shooter && shooterId) {
+        try { shooter = world.getEntity(shooterId); } catch { shooter = undefined; }
+    }
+
+    // Do not hurt the bot with its own arrow or its own hit.
+    if (botId && (shooterId === botId || projectileId === botId)) return;
 
     const amount = Number(event.damage);
     if (!Number.isFinite(amount) || amount <= 0) return;
 
-    const options = { cause: source.cause };
-    if (projectile) options.damagingProjectile = projectile;
-    if (attacker) options.damagingEntity = attacker;
-    try {
-        bot.applyDamage(amount, options);
-    } catch {
+    const cause = source.cause;
+    const attempts = [];
+    if (cause === 'projectile') {
+        if (shooter) attempts.push({ cause: 'projectile', damagingEntity: shooter });
+        attempts.push({ cause: 'projectile' });
+        if (shooter) attempts.push({ cause: 'entityAttack', damagingEntity: shooter });
+    } else {
+        if (shooter) attempts.push({ cause, damagingEntity: shooter });
+        attempts.push({ cause });
+        if (shooter && cause !== 'entityAttack') attempts.push({ cause: 'entityAttack', damagingEntity: shooter });
+    }
+    attempts.push(undefined);
+
+    for (const options of attempts) {
         try {
-            bot.applyDamage(amount, attacker
-                ? { cause: source.cause, damagingEntity: attacker }
-                : { cause: source.cause, damagingProjectile: projectile });
-        } catch { /* bot or attacker gone */ }
+            if (bot.applyDamage(amount, options)) return;
+        } catch { /* try the next safe option */ }
+    }
+
+    const now = system.currentTick ?? 0;
+    if (now - (view.lastForwardWarn ?? -Infinity) > 200) {
+        view.lastForwardWarn = now;
+        console.warn(`[BotInventoryViewer] Could not forward ${cause} damage (${amount}) to ${watch.target?.name ?? 'bot'}`);
     }
 });

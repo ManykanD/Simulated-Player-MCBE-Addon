@@ -36,7 +36,7 @@ import EnemyManager from "./enemy/EnemyManager.js";
 EnemyManager.init();
 
 /** Bumped with every fix so the content log shows which build is running. */
-const BUILD = '1.2.10-spui-inventory-follower';
+const BUILD = '1.2.11-spui-follower-fixes';
 system.run(() => {
     try {
         console.warn(`[Simulated Player] build ${BUILD} loaded`);
@@ -123,7 +123,7 @@ async function showExtraOptions(p, bot) {
                 text: 'Show Inventory',
                 callback: (p) => {
                     if (!openBotInventory(p, bot)) {
-                        p.sendMessage('§cCouldn\'t open the chest view. Check the content log.');
+                        p.sendMessage('§cCouldn\'t prepare the inventory follower. Check the content log.');
                     }
                 }
             },
@@ -426,7 +426,7 @@ async function viewerBlockFlow(p) {
     });
     if (sorted.length === 1) {
         if (!openBotInventory(p, sorted[0])) {
-            p.sendMessage('§cCouldn\'t open the chest view. Check the content log.');
+            p.sendMessage('§cCouldn\'t prepare the inventory follower. Check the content log.');
         }
         return;
     }
@@ -435,7 +435,7 @@ async function viewerBlockFlow(p) {
             text: `${bot.name} (${bot.dimension.id.split(':')[1]})`,
             callback: (player) => {
                 if (!openBotInventory(player, bot)) {
-                    player.sendMessage('§cCouldn\'t open the chest view. Check the content log.');
+                    player.sendMessage('§cCouldn\'t prepare the inventory follower. Check the content log.');
                 }
             },
         })),
@@ -743,14 +743,14 @@ world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
     try { if (player.hasTag?.('spui:player')) return; } catch { return; }
 
     botInteractionHintDone.add(player.id);
-    // Normally the larger follower hitbox takes the click and opens the chest
-    // screen directly. If the click somehow lands on the real player body and
-    // the follower is missing, keep the seated view as a fallback.
+    // The larger follower hitbox normally takes the click and opens the chest
+    // screen directly. If the click lands on the player body and the follower is
+    // missing, prepare the follower and tell the player to use Interact.
     if (hasInventoryFollower(bot)) return;
     system.run(() => {
         if (!player.isValid || !bot.isValid) return;
         if (!openBotInventory(player, bot)) {
-            player.sendMessage('§cCouldn\'t open the chest view. Check the content log.');
+            player.sendMessage('§cCouldn\'t prepare the inventory follower. Check the content log.');
         }
     });
 });

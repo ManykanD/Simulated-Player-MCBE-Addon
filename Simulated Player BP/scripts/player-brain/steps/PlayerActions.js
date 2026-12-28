@@ -376,8 +376,12 @@ export class PlayerActions {
         }
         if (from === -1) return false;
         const held = inventory.getItem(from);
+        if (!held) return false;
         try {
-            equipment.setEquipment(slot, { typeId: held.typeId, amount: 1 });
+            // Keep enchantments, durability, name and lore: equip the real stack, not a bare typeId copy.
+            const equipStack = held.clone ? held.clone() : { typeId: held.typeId, amount: 1 };
+            equipStack.amount = 1;
+            equipment.setEquipment(slot, equipStack);
         } catch {
             return false;
         }

@@ -34,7 +34,12 @@ export class EquipArmorRoutine extends Routine {
     }
     equipNext() {
         const upgrade = this.upgradeQueue.shift();
-        VirtualEquipmentComponent.get(this.context.entity).clearSlot(EquipmentSlot.Mainhand);
+        // A real player's mainhand is the selected hotbar slot. Clearing it would
+        // delete the armor stack that SwapToItemProcedure just selected.
+        const entity = this.context.entity;
+        if (entity?.typeId !== "minecraft:player") {
+            VirtualEquipmentComponent.get(entity).clearSlot(EquipmentSlot.Mainhand);
+        }
         const equipItemStep = this.getSubstate(EquipItemStep);
         equipItemStep.setItem(upgrade);
         equipItemStep.setSlot(InventoryHelper.getArmorSlot(upgrade));

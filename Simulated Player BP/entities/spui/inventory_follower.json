@@ -40,17 +40,9 @@
         "height": 2.0
       },
       "minecraft:health": {
-        "min": 1,
-        "max": 1,
-        "value": 1
-      },
-      "minecraft:damage_sensor": {
-        "triggers": [
-          {
-            "cause": "all",
-            "deals_damage": "no"
-          }
-        ]
+        "min": 1024,
+        "max": 1024,
+        "value": 1024
       },
       "minecraft:physics": {
         "has_collision": false,

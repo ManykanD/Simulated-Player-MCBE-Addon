@@ -84,10 +84,10 @@ export async function showInventory(p, bot, back) {
 
     await UI.action(p, `${bot.name}: Inventory`, body, [
         {
-            text: '§lChest view§r (drag & drop)',
+            text: '§lChest view§r (use Interact on the bot)',
             callback: (p) => {
                 if (!openBotInventory(p, bot)) {
-                    p.sendMessage('§cCouldn\'t open the chest view. Check the content log (is the InvSee projector entity installed?).');
+                    p.sendMessage('§cCouldn\'t prepare the inventory follower. Check the content log.');
                 }
             },
         },

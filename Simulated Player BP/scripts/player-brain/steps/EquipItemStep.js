@@ -52,8 +52,12 @@ export class EquipItemStep extends Step {
         if (slot === -1) return false;
 
         const held = inventory.getItem(slot);
+        if (!held) return false;
         try {
-            equipment.setEquipment(this.slot, new ItemStack(held.typeId, 1));
+            // Keep enchantments, durability, name and lore: equip the real stack, not a bare typeId copy.
+            const equipStack = held.clone ? held.clone() : new ItemStack(held.typeId, 1);
+            equipStack.amount = 1;
+            equipment.setEquipment(this.slot, equipStack);
         } catch (error) {
             console.warn('[Brain] equip failed: ' + error);
             return false;

@@ -114,9 +114,12 @@ export class Navigation {
         const straight = typeof controller?.moveToLocation === "function"
             ? controller.moveToLocation.bind(controller)
             : (typeof entity.moveToLocation === "function" ? entity.moveToLocation.bind(entity) : null);
+        const wet = this.isWetMove();
         // SimulatedPlayer navigation can refuse in deep water. Straight-line
-        // movement works there, so use it for wet waypoints.
-        if (straight && this.isWetMove(point) && this.tryStraightMove(straight, point)) return true;
+        // movement works there, so use it only while the body is actually wet.
+        // On land, straight-line movement ignores ledges and walks off cliffs;
+        // let navigation fail so path recovery can stop and build a bridge.
+        if (straight && wet && this.tryStraightMove(straight, point)) return true;
         if (move) {
             try {
                 const result = move({ x: point.x, y: point.y, z: point.z }, this.speed);
@@ -128,21 +131,15 @@ export class Navigation {
                     catch { ok = false; }
                 }
                 if (ok) return true;
-            } catch { /* try the straight move below */ }
+            } catch { /* navigation failed */ }
         }
-        return straight ? this.tryStraightMove(straight, point) : false;
+        return (straight && wet) ? this.tryStraightMove(straight, point) : false;
     }
 
-    isWetMove(point) {
+    isWetMove() {
         const entity = this.entity;
         try {
-            if (entity.isInWater === true || entity.isSwimming === true) return true;
-            const block = entity.dimension?.getBlock({
-                x: Math.floor(point.x),
-                y: Math.floor(point.y),
-                z: Math.floor(point.z)
-            });
-            return block?.isLiquid === true;
+            return entity.isInWater === true || entity.isSwimming === true;
         } catch {
             return false;
         }

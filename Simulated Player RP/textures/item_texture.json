@@ -1,5 +1,9 @@
 {
-  "resource_pack_name": "simulated_player",
+  "resource_pack_name": "spui",
   "texture_name": "atlas.items",
-  "texture_data": {}
+  "texture_data": {
+    "spui.admin_tool": {
+      "textures": "textures/blocks/command_block_front"
+    }
+  }
 }

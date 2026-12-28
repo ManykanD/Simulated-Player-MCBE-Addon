@@ -1,0 +1,80 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "simulated:chest_opener",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "components": {
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0,
+        "height": 0
+      },
+      "minecraft:type_family": {
+        "family": [
+          "chest_opener"
+        ]
+      },
+      "minecraft:transient": {},
+      "minecraft:custom_hit_test": {
+        "hitboxes": [
+          {
+            "width": 0,
+            "height": 0,
+            "pivot": [
+              0,
+              -999,
+              0
+            ]
+          }
+        ]
+      },
+      "minecraft:physics": {
+        "has_collision": false,
+        "has_gravity": false
+      },
+      "minecraft:movement": {
+        "value": 0
+      },
+      "minecraft:movement.basic": {
+        "max_turn": 360
+      },
+      "minecraft:navigation.walk": {},
+      "minecraft:behavior.transport_items": {
+        "priority": 0,
+        "allow_simultaneous_interaction": true,
+        "allowed_items": [],
+        "interaction_time": 9999999,
+        "source_container_types": [
+          {
+            "name": "minecraft:chest"
+          }
+        ],
+        "destination_container_types": [
+          {
+            "name": "minecraft:chest"
+          }
+        ],
+        "max_stack_size": 1,
+        "search_strategy": "nearest",
+        "search_distance": [
+          1,
+          1
+        ],
+        "max_visited_containers": 1,
+        "initial_cooldown": 0,
+        "idle_cooldown": 0
+      }
+    }
+  }
+}

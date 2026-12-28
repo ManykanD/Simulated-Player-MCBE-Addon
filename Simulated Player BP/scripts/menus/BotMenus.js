@@ -2,9 +2,9 @@
 // Every SimulatedPlayer method from the docs is listed under a category / sub-category.
 
 import { ItemStack } from '@minecraft/server';
-import UI from '../lib/UI.js';
+import UI from '../library/UI.js';
 
-/** @typedef {import('../classes/SPlayer.js').SPlayer} SPlayer */
+/** @typedef {import('../classes/ArtificialPlayer.js').ArtificialPlayer} ArtificialPlayer */
 
 const ENTITY_RANGE = 32;
 const IGNORED_TYPES = new Set(['minecraft:item', 'minecraft:xp_orb']);
@@ -464,8 +464,8 @@ const CATEGORIES = [
 
 /**
 * @param {import('@minecraft/server').Player} p
-* @param {SPlayer} bot
-* @param {{ params: any[]; label: any; run: (arg0: SPlayer, arg1: any, arg2: { p: import("@minecraft/server").Player; bot: SPlayer; cache: {}; }) => any; }} act
+* @param {ArtificialPlayer} bot
+* @param {{ params: any[]; label: any; run: (arg0: ArtificialPlayer, arg1: any, arg2: { p: import("@minecraft/server").Player; bot: ArtificialPlayer; cache: {}; }) => any; }} act
 */
 async function runAction(p, bot, act) {
     const ctx = { p, bot, cache: {} };
@@ -516,7 +516,7 @@ async function runAction(p, bot, act) {
 
 /**
  * @param {import('@minecraft/server').Player} p
- * @param {SPlayer} bot
+ * @param {ArtificialPlayer} bot
  * @param {(p: import('@minecraft/server').Player) => any} back
  */
 export async function showFunctions(p, bot, back) {
@@ -531,7 +531,7 @@ export async function showFunctions(p, bot, back) {
 
 /**
 * @param {import("@minecraft/server").Player} p
-* @param {SPlayer} bot
+* @param {ArtificialPlayer} bot
 * @param {{ name: string; subs: ({ name: string; actions: { label: string; params: { type: string; label: string; }[]; run: (b: any, [westEast, northSouth, speed]: [any, any, any]) => any; }[]; } | { name: string; actions: { label: string; params: ({ type: string; label: any; } | { type: string; })[]; run: (b: any, [loc, opts]: [any, any]) => any; }[]; } | { name: string; actions: ({ label: string; params: { type: string; label: any; }[]; run: (b: any, [loc, dur]: [any, any]) => any; } | { label: string; params: { type: string; label: string; }[]; run: (b: any, [deg]: [any]) => any; })[]; } | { name: string; actions: { label: string; run: (b: any) => any; }[]; })[]; } | { name: string; subs: ({ name: string; actions: ({ label: string; run: (b: any) => any; params?: undefined; } | { label: string; params: { type: string; label: string; }[]; run: (b: any, [entity]: [any]) => any; })[]; } | { name: string; actions: ({ label: string; params: { type: string; label: any; }[]; run: (b: any, [loc, dir]: [any, any]) => any; } | { label: string; run: (b: any) => any; params?: undefined; })[]; })[]; } | { name: string; subs: ({ name: string; actions: ({ label: string; params: { type: string; label: string; }[]; run: (b: any, [item, select]: [any, any]) => any; } | { label: string; params: { type: string; label: string; }[]; run: (b: any, [item, slot, select]: [any, any, any]) => any; } | { label: string; run: (b: any) => any; params?: undefined; })[]; } | { name: string; actions: ({ label: string; params: { type: string; label: string; }[]; run: (b: any, [item]: [any]) => any; } | { label: string; params: { type: string; label: any; }[]; run: (b: any, [item, loc, dir, face]: [any, any, any, any]) => any; } | { label: string; run: (b: any) => any; params?: undefined; })[]; })[]; } | { name: string; subs: ({ name: string; actions: { label: string; params: { type: string; label: string; placeholder: string; }[]; run: (b: any, [message]: [any]) => any; }[]; } | { name: string; actions: ({ label: string; run: (b: any) => any; ends?: undefined; } | { label: string; ends: boolean; run: (b: any) => any; })[]; })[]; }} cat
 * @param {(p: any) => Promise<void>} back
 */
@@ -547,7 +547,7 @@ async function showCategory(p, bot, cat, back) {
 
 /**
 * @param {any} p
-* @param {SPlayer} bot
+* @param {ArtificialPlayer} bot
 * @param {{ name: any; actions: any[]; }} sub
 * @param {(p: any) => Promise<void>} back
 */
@@ -590,7 +590,7 @@ const FLAGS = [
 ];
 
 /**
-* @param {SPlayer} bot
+* @param {ArtificialPlayer} bot
 * @param {string} key
 */
 function readFlag(bot, key) {
@@ -606,7 +606,7 @@ function readFlag(bot, key) {
 
 /**
  * @param {import('@minecraft/server').Player} p
- * @param {SPlayer} bot
+ * @param {ArtificialPlayer} bot
  * @param {(p: import('@minecraft/server').Player) => any} back
  */
 export async function showBooleans(p, bot, back) {

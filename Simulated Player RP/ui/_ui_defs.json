@@ -1,6 +1,6 @@
 {
 	/* Lists the custom UI files this pack adds. Without this file the engine never
-	   loads them, so every "simulated_inventory.*" reference in chest_screen.json
+	   loads them, so every "spui_inventory.*" reference in chest_screen.json
 	   silently resolves to nothing (no title label, no inventory grid). */
-	"ui_defs": ["ui/simulated_inventory.json"]
+	"ui_defs": ["ui/spui_inventory.json"]
 }

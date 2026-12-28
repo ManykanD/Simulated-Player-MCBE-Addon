@@ -1,4 +1,6 @@
+import { system } from "@minecraft/server";
 import { InventoryUtil } from "../utils/InventoryUtil.js";
+import { registerPlayerInventoryInvalidator } from "./PlayerInventoryCache.js";
 
 /**
  * The brain's inventory API, backed by a player's real container.
@@ -21,8 +23,49 @@ export class PlayerInventoryAdapter {
         return adapter;
     }
 
+    #cacheTick = -1;
+    #slots = [];
+    #typeIdToSlots = new Map();
+
     constructor(entity) {
         this.entity = entity;
+        // Direct container writes elsewhere notify this adapter by entity id.
+        this._invalidateBound = () => this.invalidate();
+        registerPlayerInventoryInvalidator(entity?.id, this._invalidateBound);
+    }
+
+    /** Drop the tick snapshot so the next read scans the real container again. */
+    invalidate() {
+        this.#cacheTick = -1;
+        this.#slots = [];
+        this.#typeIdToSlots.clear();
+    }
+
+    /** Build the slot list and type index once per game tick, or after a write. */
+    #ensureCache() {
+        const tick = system.currentTick;
+        if (this.#cacheTick === tick) return this.#typeIdToSlots;
+        this.#cacheTick = tick;
+        this.#slots = [];
+        this.#typeIdToSlots.clear();
+        const container = this.container;
+        if (!container) return this.#typeIdToSlots;
+        try {
+            const size = container.size ?? 0;
+            const slots = new Array(size);
+            for (let slot = 0; slot < size; slot++) {
+                const item = container.getItem(slot);
+                slots[slot] = item;
+                if (!item) continue;
+                const slotsOfType = this.#typeIdToSlots.get(item.typeId);
+                if (slotsOfType) slotsOfType.push(slot);
+                else this.#typeIdToSlots.set(item.typeId, [slot]);
+            }
+            this.#slots = slots;
+        } catch {
+            // The entity or container went away while reading.
+        }
+        return this.#typeIdToSlots;
     }
 
     get container() {
@@ -38,15 +81,14 @@ export class PlayerInventoryAdapter {
     }
 
     get slots() {
-        const container = this.container;
-        if (!container) return [];
-        const slots = new Array(container.size);
-        for (let slot = 0; slot < container.size; slot++) slots[slot] = container.getItem(slot);
-        return slots;
+        this.#ensureCache();
+        return this.#slots;
     }
 
     refreshSlots() {
-        // The container is the source of truth, so there is nothing to sync.
+        // The container is the source of truth. Drop the tick snapshot so the
+        // next read sees the latest slots.
+        this.invalidate();
     }
 
     // #region Reading
@@ -56,32 +98,22 @@ export class PlayerInventoryAdapter {
     }
 
     findItemType(typeId) {
-        const container = this.container;
-        if (!container) return undefined;
-        for (let slot = 0; slot < container.size; slot++) {
-            const item = container.getItem(slot);
-            if (item?.typeId === typeId) return item;
-        }
-        return undefined;
+        const slotsOfType = this.#ensureCache().get(typeId);
+        if (!slotsOfType || slotsOfType.length === 0) return undefined;
+        return this.#slots[slotsOfType[0]];
     }
 
     countItemType(typeId) {
-        const container = this.container;
-        if (!container) return 0;
+        const slotsOfType = this.#ensureCache().get(typeId);
+        if (!slotsOfType) return 0;
         let count = 0;
-        for (let slot = 0; slot < container.size; slot++) {
-            const item = container.getItem(slot);
-            if (item?.typeId === typeId) count += item.amount;
-        }
+        for (const slot of slotsOfType) count += this.#slots[slot].amount;
         return count;
     }
 
     countItemTypeOfFamily(family) {
-        const container = this.container;
-        if (!container) return 0;
         let count = 0;
-        for (let slot = 0; slot < container.size; slot++) {
-            const item = container.getItem(slot);
+        for (const item of this.slots) {
             if (item?.typeId?.includes(family)) count += item.amount;
         }
         return count;
@@ -96,12 +128,12 @@ export class PlayerInventoryAdapter {
     }
 
     hasSpaceForItemStack(itemStack) {
-        const container = this.container;
-        if (!container) return false;
+        const slots = this.slots;
+        if (slots.length === 0) return false;
         const max = itemStack?.maxAmount ?? 64;
         let remaining = itemStack?.amount ?? 1;
-        for (let slot = 0; slot < container.size; slot++) {
-            const existing = container.getItem(slot);
+        for (let slot = 0; slot < slots.length; slot++) {
+            const existing = slots[slot];
             if (!existing) return true;
             if (existing.typeId !== itemStack?.typeId) continue;
             remaining -= max - existing.amount;
@@ -119,6 +151,8 @@ export class PlayerInventoryAdapter {
             return container.addItem(itemStack);
         } catch {
             return itemStack;
+        } finally {
+            this.invalidate();
         }
     }
 
@@ -127,7 +161,11 @@ export class PlayerInventoryAdapter {
     }
 
     setSlot(slot, itemStack) {
-        this.container?.setItem(slot, itemStack);
+        try {
+            this.container?.setItem(slot, itemStack);
+        } finally {
+            this.invalidate();
+        }
     }
 
     clearSlot(slot) {
@@ -135,19 +173,35 @@ export class PlayerInventoryAdapter {
     }
 
     removeItem(itemStack) {
-        InventoryUtil.removeItem(this.entity, itemStack);
+        try {
+            InventoryUtil.removeItem(this.entity, itemStack);
+        } finally {
+            this.invalidate();
+        }
     }
 
     depositSlotToContainer(slot, container, count) {
-        return InventoryUtil.transferItemAmount(this.container, slot, container, count);
+        try {
+            return InventoryUtil.transferItemAmount(this.container, slot, container, count);
+        } finally {
+            this.invalidate();
+        }
     }
 
     depositItemStackToContainerSlot(itemStack, container, toSlot) {
-        return InventoryUtil.tryMoveItemToContainer(this.entity, itemStack, toSlot, container);
+        try {
+            return InventoryUtil.tryMoveItemToContainer(this.entity, itemStack, toSlot, container);
+        } finally {
+            this.invalidate();
+        }
     }
 
     withdrawFromContainerSlot(source, slot, count) {
-        return InventoryUtil.transferItemAmount(source, slot, this.container, count);
+        try {
+            return InventoryUtil.transferItemAmount(source, slot, this.container, count);
+        } finally {
+            this.invalidate();
+        }
     }
 
     mergeAndCompact() {

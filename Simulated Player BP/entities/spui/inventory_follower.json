@@ -1,0 +1,58 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "spui:inventory_follower",
+      "is_spawnable": false,
+      "is_summonable": true
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "simulated",
+          "inventory",
+          "inanimate"
+        ]
+      },
+      "minecraft:inventory": {
+        "container_type": "container",
+        "inventory_size": 54,
+        "private": false,
+        "can_be_siphoned_from": false,
+        "restrict_to_owner": false
+      },
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {
+              "filters": {
+                "test": "has_equipment",
+                "subject": "other",
+                "domain": "hand",
+                "value": "spui:admin_tool"
+              }
+            }
+          }
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.9,
+        "height": 2.0
+      },
+      "minecraft:health": {
+        "min": 1024,
+        "max": 1024,
+        "value": 1024
+      },
+      "minecraft:physics": {
+        "has_collision": false,
+        "has_gravity": false
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:is_hidden_when_invisible": {}
+    }
+  }
+}

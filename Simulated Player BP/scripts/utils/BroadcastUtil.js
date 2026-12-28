@@ -84,7 +84,7 @@ class _BroadcastUtil {
      * @remarks The players needs the "dev" tag to see the message.
      */ static debug(message) {
         DebugTimer.countStart("BroadcastUtil.debug");
-        this.say(`§2>§r ${message}`, world.getPlayers().filter((player)=>player.hasTag("dev")));
+        this.say(`§2>§r ${message}`, world.getPlayers().filter((player)=>player.hasTag("spui:dev")));
         DebugTimer.countEnd();
     }
     /**

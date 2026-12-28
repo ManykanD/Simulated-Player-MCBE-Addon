@@ -1,6 +1,6 @@
 import { EquipmentSlot, ItemComponentTypes } from "@minecraft/server";
 import { InventoryData } from "../data/InventoryData.js";
-import AbstractMobComponent from "../MobComponents/AbstractMobComponent.js";
+import AbstractMobComponent from "../mob-components/AbstractMobComponent.js";
 import InventoryHelper from "./InventoryHelper.js";
 import VirtualInventoryComponent from "./VirtualInventoryComponent.js";
 import { PlayerEquipmentAdapter } from "./PlayerEquipmentAdapter.js";

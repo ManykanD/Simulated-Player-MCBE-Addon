@@ -70,11 +70,46 @@ jobs:
           zip -qr "$package" "Simulated Player BP" "Simulated Player RP"
           echo "PACKAGE=$package" >> "$GITHUB_ENV"
 
-      - name: Commit version update
+      - name: Archive downloadable versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p downloads
+
+          # Backfill every existing release asset so the repository archive
+          # contains older downloadable versions as well as future releases.
+          gh release list --limit 100 --json tagName --jq '.[].tagName' |
+            while IFS= read -r tag; do
+              [ -n "$tag" ] || continue
+              gh release download "$tag" --pattern '*.mcaddon' --dir downloads --skip-existing || true
+            done
+
+          version="v${{ steps.version.outputs.version }}"
+          cp "$PACKAGE" "downloads/Simulated_Player-${version}.mcaddon"
+          cp "$PACKAGE" "downloads/Simulated_Player-latest.mcaddon"
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          downloads = Path("downloads")
+          versions = sorted(downloads.glob("Simulated_Player-v*.mcaddon"), key=lambda p: [int(x) for x in p.stem.split("-v")[-1].split(".")])
+          lines = [
+              "# Simulated Player downloads",
+              "",
+              "[Download latest](Simulated_Player-latest.mcaddon)",
+              "",
+              "## Version history",
+              "",
+          ]
+          lines.extend(f"- [{p.stem.removeprefix('Simulated_Player-')}]({p.name})" for p in reversed(versions))
+          (downloads / "README.md").write_text("\n".join(lines) + "\n")
+          PY
+
+      - name: Commit version and downloads archive
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "Simulated Player BP/manifest.json" "Simulated Player RP/manifest.json"
+          git add "Simulated Player BP/manifest.json" "Simulated Player RP/manifest.json" downloads/
           git commit -m "chore: release v${{ steps.version.outputs.version }} [skip ci]"
           git push origin HEAD:main
 

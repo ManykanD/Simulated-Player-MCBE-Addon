@@ -3,7 +3,9 @@ My very own addon that allows you to create simulated players, control them, and
 
 ## Source and releases
 
-The `Simulated Player BP` and `Simulated Player RP` directories contain the unpacked addon source. When either pack changes on `main`, GitHub Actions increments the patch version in both manifests, packages both directories into a `.mcaddon`, commits the version update, and publishes a GitHub release with the package attached.
+The `Simulated Player BP` and `Simulated Player RP` directories contain the unpacked addon source. When either pack changes on `main`, GitHub Actions increments the patch version in both manifests, packages both directories into a `.mcaddon`, archives the package in `downloads/`, updates the stable latest download, and publishes a GitHub release with the package attached. On the next release run, existing release assets are also backfilled into `downloads/`, preserving the historical downloadable versions in the repository.
+
+Download the latest build from [downloads/Simulated_Player-latest.mcaddon](downloads/Simulated_Player-latest.mcaddon), or browse the [version archive](downloads/README.md) and [GitHub Releases](https://github.com/ManykanD/Simulated-Player-MCBE-Addon/releases) for older builds.
 
 Use the **Check addon** workflow in the Actions tab to manually validate the manifests, JavaScript syntax, and package format without publishing a release. It also runs automatically for pull requests and pushes that change either pack.
 

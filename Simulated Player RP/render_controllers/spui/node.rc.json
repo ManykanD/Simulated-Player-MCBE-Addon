@@ -1,0 +1,26 @@
+{
+	"format_version": "1.26.0",
+	"render_controllers": {
+		"controller.render.spui.node": {
+			"geometry": "geometry.default",
+			"materials": [
+				{
+					"*": "material.default"
+				}
+			],
+			"arrays": {
+				"textures": {
+					"Array.t": [
+						"texture.primary",
+						"texture.secondary",
+						"texture.staircase"
+					]
+				}
+			},
+			"textures": [
+				"array.t[q.property('spui:type')]"
+			],
+			"ignore_lighting": true
+		}
+	}
+}

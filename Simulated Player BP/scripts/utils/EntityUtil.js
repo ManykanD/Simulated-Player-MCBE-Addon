@@ -1,5 +1,5 @@
 import { Direction, EntityHealthComponent, EntityTypeFamilyComponent, world } from "@minecraft/server";
-import V3 from "../helpers/Vectors/V3.js";
+import V3 from "../helpers/vectors/V3.js";
 import { DebugTimer } from "./DebugTimer.js";
 import { PlayersCache } from "./PlayersCache.js";
 class _EntityUtil {

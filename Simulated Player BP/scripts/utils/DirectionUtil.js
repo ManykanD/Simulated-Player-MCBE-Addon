@@ -1,6 +1,6 @@
 import { Direction, StructureRotation } from "@minecraft/server";
-import V2 from "../helpers/Vectors/V2.js";
-import V3 from "../helpers/Vectors/V3.js";
+import V2 from "../helpers/vectors/V2.js";
+import V3 from "../helpers/vectors/V3.js";
 class DirectionUtil {
     static getAxis(direction) {
         if (direction === Direction.North || direction === Direction.South) return "z";

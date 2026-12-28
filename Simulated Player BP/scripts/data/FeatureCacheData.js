@@ -2,7 +2,7 @@ import { TicksPerSecond } from "@minecraft/server";
 class FeatureCacheData {
 }
 /** Size of a subchunk in blocks (16x16x16). */ FeatureCacheData.SubchunkSize = 16;
-/** How often (in ticks) each player queues uncached nearby subchunks. */ FeatureCacheData.ScanInterval = 2 * TicksPerSecond;
+/** How often (in ticks) each player queues uncached nearby subchunks. */ FeatureCacheData.ScanInterval = 5 * TicksPerSecond;
 /** Subchunk radius around each player to queue subchunks for scanning. */ FeatureCacheData.ScanRadius = 4;
 /** Subchunk radius beyond which cached subchunks are purged on player subchunk change. */ FeatureCacheData.PurgeRadius = 8;
 /** The maximum y value in the world. */ FeatureCacheData.ScanMaxHeight = 255;

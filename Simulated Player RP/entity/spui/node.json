@@ -1,0 +1,22 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "spui:node",
+			"materials": {
+				"default": "entity_alphatest"
+			},
+			"textures": {
+				"primary": "textures/spui/entity/node/primary",
+				"secondary": "textures/spui/entity/node/secondary",
+				"staircase": "textures/spui/entity/node/staircase"
+			},
+			"geometry": {
+				"default": "geometry.spui.node"
+			},
+			"render_controllers": [
+				"controller.render.spui.node"
+			]
+		}
+	}
+}

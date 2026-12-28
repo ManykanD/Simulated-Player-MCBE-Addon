@@ -1,0 +1,60 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "spui:admin_tool",
+      "materials": {
+        "default": "entity_alphatest",
+        "enchanted": "entity_alphatest_glint"
+      },
+      "textures": {
+        "default": "textures/spui/entity/admin_tool/frame_0",
+        "frame_0": "textures/spui/entity/admin_tool/frame_0",
+        "frame_1": "textures/spui/entity/admin_tool/frame_1",
+        "frame_2": "textures/spui/entity/admin_tool/frame_2",
+        "frame_3": "textures/spui/entity/admin_tool/frame_3",
+        "frame_4": "textures/spui/entity/admin_tool/frame_4",
+        "frame_5": "textures/spui/entity/admin_tool/frame_5",
+        "frame_6": "textures/spui/entity/admin_tool/frame_6",
+        "frame_7": "textures/spui/entity/admin_tool/frame_7",
+        "frame_8": "textures/spui/entity/admin_tool/frame_8",
+        "frame_9": "textures/spui/entity/admin_tool/frame_9",
+        "frame_10": "textures/spui/entity/admin_tool/frame_10",
+        "frame_11": "textures/spui/entity/admin_tool/frame_11",
+        "frame_12": "textures/spui/entity/admin_tool/frame_12",
+        "frame_13": "textures/spui/entity/admin_tool/frame_13",
+        "frame_14": "textures/spui/entity/admin_tool/frame_14",
+        "frame_15": "textures/spui/entity/admin_tool/frame_15",
+        "frame_16": "textures/spui/entity/admin_tool/frame_16",
+        "frame_17": "textures/spui/entity/admin_tool/frame_17",
+        "frame_18": "textures/spui/entity/admin_tool/frame_18",
+        "frame_19": "textures/spui/entity/admin_tool/frame_19",
+        "frame_20": "textures/spui/entity/admin_tool/frame_20",
+        "frame_21": "textures/spui/entity/admin_tool/frame_21",
+        "frame_22": "textures/spui/entity/admin_tool/frame_22",
+        "frame_23": "textures/spui/entity/admin_tool/frame_23",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": {
+        "default": "geometry.spui.admin_tool"
+      },
+      "animations": {
+        "first_person_hold": "animation.spui.admin_tool.first_person_hold",
+        "third_person_hold": "animation.spui.admin_tool.third_person_hold"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "third_person_hold": "!c.is_first_person"
+          },
+          {
+            "first_person_hold": "c.is_first_person"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.spui.admin_tool"
+      ]
+    }
+  }
+}

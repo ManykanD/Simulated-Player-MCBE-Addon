@@ -1,0 +1,36 @@
+import { EntityWaypoint } from "@minecraft/server";
+import SPBData from "../../data/SPBData.js";
+import AbstractMobComponent from "../AbstractMobComponent.js";
+import { PlayersCache } from "../../utils/PlayersCache.js";
+class WaypointComponent extends AbstractMobComponent {
+    createWaypoint() {
+        const textureSelector = SPBData.WaypointTextureSelector;
+        const visibilityRules = {
+            showDead: false,
+            showInvisible: true
+        };
+        const color = {
+            red: Math.random(),
+            green: Math.random(),
+            blue: Math.random()
+        };
+        return new EntityWaypoint(this.entity, textureSelector, visibilityRules, color);
+    }
+    addWaypointToPlayer(player) {
+        try {
+            player.locatorBar.addWaypoint(this.waypoint);
+        } catch (error) {}
+    }
+    constructor(entity){
+        super(entity);
+        this.waypoint = this.createWaypoint();
+        this.onGameEvent("PlayerJoined", this.addWaypointToPlayer.bind(this));
+        for (const player of PlayersCache.getAllPlayerEntities())this.addWaypointToPlayer(player);
+    }
+}
+WaypointComponent.EntityTypes = [
+    "spui:aip"
+];
+export { WaypointComponent as default };
+
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIldheXBvaW50Q29tcG9uZW50LnRzIl0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB7IEVudGl0eSwgRW50aXR5VmlzaWJpbGl0eVJ1bGVzLCBFbnRpdHlXYXlwb2ludCwgUGxheWVyLCBSR0IsIFdheXBvaW50VGV4dHVyZVNlbGVjdG9yIH0gZnJvbSBcIkBtaW5lY3JhZnQvc2VydmVyXCI7XHJcbmltcG9ydCBBSVBEYXRhIGZyb20gXCJEYXRhL0FJUERhdGFcIjtcclxuaW1wb3J0IEFic3RyYWN0TW9iQ29tcG9uZW50IGZyb20gXCJNb2JDb21wb25lbnRzL0Fic3RyYWN0TW9iQ29tcG9uZW50XCI7XHJcblxyXG5leHBvcnQgZGVmYXVsdCBjbGFzcyBXYXlwb2ludENvbXBvbmVudCBleHRlbmRzIEFic3RyYWN0TW9iQ29tcG9uZW50IHtcclxuICAgIHB1YmxpYyBzdGF0aWMgcmVhZG9ubHkgRW50aXR5VHlwZXM6IHN0cmluZ1tdID0gW1wiZ20xX3NreTphaXBcIl07XHJcblxyXG4gICAgcHJpdmF0ZSByZWFkb25seSB3YXlwb2ludDogRW50aXR5V2F5cG9pbnQ7XHJcblxyXG4gICAgcHVibGljIGNvbnN0cnVjdG9yKGVudGl0eTogRW50aXR5KSB7XHJcbiAgICAgICAgc3VwZXIoZW50aXR5KTtcclxuXHJcbiAgICAgICAgdGhpcy53YXlwb2ludCA9IHRoaXMuY3JlYXRlV2F5cG9pbnQoKTtcclxuXHJcbiAgICAgICAgdGhpcy5vbkdhbWVFdmVudChcIlBsYXllckpvaW5lZFwiLCB0aGlzLmFkZFdheXBvaW50VG9QbGF5ZXIuYmluZCh0aGlzKSk7XHJcblxyXG4gICAgICAgIGZvciAoY29uc3QgcGxheWVyIG9mIFBsYXllcnNDYWNoZS5nZXRBbGxQbGF5ZXJFbnRpdGllcygpKSB0aGlzLmFkZFdheXBvaW50VG9QbGF5ZXIocGxheWVyKTtcclxuICAgIH1cclxuXHJcbiAgICBwcml2YXRlIGNyZWF0ZVdheXBvaW50KCk6IEVudGl0eVdheXBvaW50IHtcclxuICAgICAgICBjb25zdCB0ZXh0dXJlU2VsZWN0b3I6IFdheXBvaW50VGV4dHVyZVNlbGVjdG9yID0gQUlQRGF0YS5XYXlwb2ludFRleHR1cmVTZWxlY3RvcjtcclxuICAgICAgICBjb25zdCB2aXNpYmlsaXR5UnVsZXM6IEVudGl0eVZpc2liaWxpdHlSdWxlcyA9IHsgc2hvd0RlYWQ6IGZhbHNlLCBzaG93SW52aXNpYmxlOiB0cnVlIH07XHJcbiAgICAgICAgY29uc3QgY29sb3I6IFJHQiA9IHsgcmVkOiBNYXRoLnJhbmRvbSgpLCBncmVlbjogTWF0aC5yYW5kb20oKSwgYmx1ZTogTWF0aC5yYW5kb20oKSB9O1xyXG4gICAgICAgIHJldHVybiBuZXcgRW50aXR5V2F5cG9pbnQodGhpcy5lbnRpdHksIHRleHR1cmVTZWxlY3RvciwgdmlzaWJpbGl0eVJ1bGVzLCBjb2xvcik7XHJcbiAgICB9XHJcblxyXG4gICAgcHJpdmF0ZSBhZGRXYXlwb2ludFRvUGxheWVyKHBsYXllcjogUGxheWVyKTogdm9pZCB7XHJcbiAgICAgICAgdHJ5IHtcclxuICAgICAgICAgICAgcGxheWVyLmxvY2F0b3JCYXIuYWRkV2F5cG9pbnQodGhpcy53YXlwb2ludCk7XHJcbiAgICAgICAgfSBjYXRjaCAoZXJyb3IpIHt9XHJcbiAgICB9XHJcbn1cclxuIl0sIm5hbWVzIjpbIkVudGl0eVdheXBvaW50IiwiQUlQRGF0YSIsIkFic3RyYWN0TW9iQ29tcG9uZW50IiwiV2F5cG9pbnRDb21wb25lbnQiLCJjcmVhdGVXYXlwb2ludCIsInRleHR1cmVTZWxlY3RvciIsIldheXBvaW50VGV4dHVyZVNlbGVjdG9yIiwidmlzaWJpbGl0eVJ1bGVzIiwic2hvd0RlYWQiLCJzaG93SW52aXNpYmxlIiwiY29sb3IiLCJyZWQiLCJNYXRoIiwicmFuZG9tIiwiZ3JlZW4iLCJibHVlIiwiZW50aXR5IiwiYWRkV2F5cG9pbnRUb1BsYXllciIsInBsYXllciIsImxvY2F0b3JCYXIiLCJhZGRXYXlwb2ludCIsIndheXBvaW50IiwiZXJyb3IiLCJvbkdhbWVFdmVudCIsImJpbmQiLCJQbGF5ZXJzQ2FjaGUiLCJnZXRBbGxQbGF5ZXJFbnRpdGllcyIsIkVudGl0eVR5cGVzIl0sIm1hcHBpbmdzIjoiQUFBQSxTQUF3Q0EsY0FBYyxRQUE4QyxvQkFBb0I7QUFDeEgsT0FBT0MsYUFBYSxlQUFlO0FBQ25DLE9BQU9DLDBCQUEwQixxQ0FBcUM7QUFFdkQsTUFBTUMsMEJBQTBCRDtJQWVuQ0UsaUJBQWlDO1FBQ3JDLE1BQU1DLGtCQUEyQ0osUUFBUUssdUJBQXVCO1FBQ2hGLE1BQU1DLGtCQUF5QztZQUFFQyxVQUFVO1lBQU9DLGVBQWU7UUFBSztRQUN0RixNQUFNQyxRQUFhO1lBQUVDLEtBQUtDLEtBQUtDLE1BQU07WUFBSUMsT0FBT0YsS0FBS0MsTUFBTTtZQUFJRSxNQUFNSCxLQUFLQyxNQUFNO1FBQUc7UUFDbkYsT0FBTyxJQUFJYixlQUFlLElBQUksQ0FBQ2dCLE1BQU0sRUFBRVgsaUJBQWlCRSxpQkFBaUJHO0lBQzdFO0lBRVFPLG9CQUFvQkMsTUFBYyxFQUFRO1FBQzlDLElBQUk7WUFDQUEsT0FBT0MsVUFBVSxDQUFDQyxXQUFXLENBQUMsSUFBSSxDQUFDQyxRQUFRO1FBQy9DLEVBQUUsT0FBT0MsT0FBTyxDQUFDO0lBQ3JCO0lBckJBLFlBQW1CTixNQUFjLENBQUU7UUFDL0IsS0FBSyxDQUFDQTtRQUVOLElBQUksQ0FBQ0ssUUFBUSxHQUFHLElBQUksQ0FBQ2pCLGNBQWM7UUFFbkMsSUFBSSxDQUFDbUIsV0FBVyxDQUFDLGdCQUFnQixJQUFJLENBQUNOLG1CQUFtQixDQUFDTyxJQUFJLENBQUMsSUFBSTtRQUVuRSxLQUFLLE1BQU1OLFVBQVVPLGFBQWFDLG9CQUFvQixHQUFJLElBQUksQ0FBQ1QsbUJBQW1CLENBQUNDO0lBQ3ZGO0FBY0o7QUEzQnFCZixrQkFDTXdCLGNBQXdCO0lBQUM7Q0FBYztBQURsRSxTQUFxQnhCLCtCQTJCcEIifQ==

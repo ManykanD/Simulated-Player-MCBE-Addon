@@ -1,5 +1,5 @@
 import { system } from "@minecraft/server";
-import { Store } from "../lib/Store.js";
+import { Store } from "../library/Store.js";
 import { PersistentProperties, TemporaryProperties } from "./EntityProperties.js";
 
 /**

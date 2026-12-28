@@ -13,7 +13,7 @@ if (typeof globalThis !== "undefined" && !("overworld" in globalThis)) {
 import UI from "./library/UI.js";
 import { ArtificialPlayer } from "./classes/ArtificialPlayer.js";
 import { showBooleans, showFunctions } from "./menus/BotMenus.js";
-import { openBotInventory } from './library/BotInventoryViewer.js';
+import { openBotInventory, getFollowerBot, hasInventoryFollower } from './library/BotInventoryViewer.js';
 import { showBrainMenu } from "./menus/BrainMenu.js";
 import Grid from "./library/Grid.js";
 import { enableAutoHarvest } from "./library/PersonaAlt.js";
@@ -36,7 +36,7 @@ import EnemyManager from "./enemy/EnemyManager.js";
 EnemyManager.init();
 
 /** Bumped with every fix so the content log shows which build is running. */
-const BUILD = '1.2.9-spui-grid-navigation';
+const BUILD = '1.2.10-spui-inventory-follower';
 system.run(() => {
     try {
         console.warn(`[Simulated Player] build ${BUILD} loaded`);
@@ -712,6 +712,24 @@ system.runInterval(() => {
 world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
     const player = event.player;
     if (!player?.isValid) return;
+
+    // The follower entity mirrors a simulated player's inventory. On a normal
+    // interaction the game opens the follower's chest screen by itself; here we
+    // only handle the Admin Tool menu and the first-use hint.
+    const followerBot = getFollowerBot(event.target);
+    if (followerBot) {
+        if (event.itemStack?.typeId === ADMIN_TOOL) {
+            lastAdminToolInteraction.set(player.id, system.currentTick);
+            system.run(() => {
+                if (player.isValid && followerBot.isValid) void manageBotOptions(player, followerBot);
+            });
+            return;
+        }
+        try { if (player.hasTag?.('spui:player')) return; } catch { return; }
+        botInteractionHintDone.add(player.id);
+        return;
+    }
+
     const bot = ArtificialPlayer.from(event.target);
     if (!bot?.isValid) return;
 
@@ -725,6 +743,10 @@ world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
     try { if (player.hasTag?.('spui:player')) return; } catch { return; }
 
     botInteractionHintDone.add(player.id);
+    // Normally the larger follower hitbox takes the click and opens the chest
+    // screen directly. If the click somehow lands on the real player body and
+    // the follower is missing, keep the seated view as a fallback.
+    if (hasInventoryFollower(bot)) return;
     system.run(() => {
         if (!player.isValid || !bot.isValid) return;
         if (!openBotInventory(player, bot)) {

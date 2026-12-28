@@ -45,13 +45,15 @@ export class RecoverPathProcedure extends Procedure {
         if (BlockUtils.isLikelySolid(BlockUtils.fromV3(bodyLocation)?.permutation)) return "free";
         if (BlockUtils.isLikelySolid(BlockUtils.fromV3(feetLocation)?.permutation)) return "free";
         if (yDiff >= RecoverPathProcedureData.PillarYThreshold) return "pillar";
+        // Build across a gap first. A lower target used to pick "dig" here,
+        // which mines the ground under the bot at a cliff edge instead of bridging.
+        if (BlockUtils.isOverrideable(this.getBlockInFront(-1)?.permutation)) return "bridge";
         if (yDiff <= RecoverPathProcedureData.DigYThreshold) return "dig";
         if (this.findNearbyClosedDoor()) return "openDoor";
         for (const offset of RecoverPathProcedure.TunnelBlockOffsets){
             const blockInFront = this.getBlockInFront(offset.yOffset, offset.forwardMultiplier);
             if (blockInFront && BlockUtils.isLikelyNavigationBlocking(blockInFront.permutation)) return "tunnel";
         }
-        if (BlockUtils.isOverrideable(this.getBlockInFront(-1)?.permutation)) return "bridge";
         return null;
     }
     async runRecoveryAction(action) {
@@ -144,17 +146,30 @@ export class RecoverPathProcedure extends Procedure {
     }
     async runBridgeAction() {
         if (!this.canPlaceBlocks) return false;
-        const feetLocation = this.getFeetLocation();
-        const forward = this.getForwardDirection();
-        const bridgeLocation = feetLocation.$.add(forward).subtract(0, 1, 0);
-        const currentBlock = BlockUtils.fromV3(bridgeLocation);
-        const pathingBlock = this.getPathingBlockPermutation(true);
-        if (BlockUtils.isOverrideable(currentBlock?.permutation)) {
+        const entity = this.context.entity;
+        for (let attempt = 0; attempt < 2; attempt++) {
+            const feetLocation = this.getFeetLocation();
+            const forward = this.getForwardDirection();
+            const bridgeLocation = feetLocation.$.add(forward).subtract(0, 1, 0);
+            const currentBlock = BlockUtils.fromV3(bridgeLocation);
+            if (!BlockUtils.isOverrideable(currentBlock?.permutation)) return true;
+            const pathingBlock = this.getPathingBlockPermutation(true);
+            // Anchor the bot in the middle of its own block. A bot stopped at an
+            // edge can be off-centre or still sliding, so the support face behind
+            // the gap falls out of reach and the player placement action fails.
+            this.centerEntity();
+            await AsyncUtils.delay(1);
+            if (!entity.isValid) return false;
             const placed = await this.waitForBuildBlock(pathingBlock, bridgeLocation);
-            if (placed) this.context.getValue(PillarBlockLocationsVar).push(bridgeLocation);
-            return placed;
+            if (placed) {
+                this.context.getValue(PillarBlockLocationsVar).push(bridgeLocation);
+                return true;
+            }
+            if (!entity.isValid) return false;
+            // Try again from the block centre after a failed placement.
+            this.recoveryFailed = false;
         }
-        return true;
+        return false;
     }
     async runDigAction() {
         if (!this.canBreakBlocks) return false;

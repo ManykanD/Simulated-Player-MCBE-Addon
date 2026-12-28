@@ -5,6 +5,8 @@ PlaceBlockStepData.Priority = 0;
 PlaceBlockStepData.NonBlockingEntityTypes = [
     "minecraft:item",
     "minecraft:xp_orb",
+    "spui:inventory_follower",
+    "spui:inventory",
 ];
 export { PlaceBlockStepData as default };
 

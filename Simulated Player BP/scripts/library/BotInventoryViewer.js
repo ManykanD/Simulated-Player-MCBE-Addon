@@ -202,19 +202,30 @@ class FollowerView {
         this.shown = new Array(MIRROR_SIZE).fill('');
         /** Players that interacted with this follower, used to settle cursor stacks. */
         this.viewers = new Set();
+        /** Cached container component: getComponent was called once per slot read. */
+        this._container = undefined;
     }
 
     get targetId() { return this.watch.targetId; }
 
-    get valid() { return valid(this.entity) && validBot(this.watch.target); }
+    get valid() {
+        if (valid(this.entity) && validBot(this.watch.target)) return true;
+        this._container = undefined;
+        return false;
+    }
 
     get container() {
-        if (!valid(this.entity)) return undefined;
-        try {
-            return this.entity.getComponent(EntityComponentTypes.Inventory)?.container;
-        } catch {
+        if (!valid(this.entity)) {
+            this._container = undefined;
             return undefined;
         }
+        if (this._container) return this._container;
+        try {
+            this._container = this.entity.getComponent(EntityComponentTypes.Inventory)?.container;
+        } catch {
+            this._container = undefined;
+        }
+        return this._container;
     }
 
     hasViewer() { return this.viewers.size > 0; }
@@ -385,30 +396,37 @@ class TargetWatch {
     }
 
     tick(tick) {
+        const follower = this.follower;
+        const hasViewer = follower?.hasViewer?.() === true;
+        const pollTick = (tick + this.phase) % POLL_PERIOD === 0;
+        // Nobody is looking and this is not this bot's poll tick: do no work.
+        if (!hasViewer && !pollTick) return;
         if (!validBot(this.target)) return;
         if (this.isTransactionPending(tick)) return;
+
+        if (!hasViewer) {
+            this.dirty = false;
+            if (follower?.valid) this.pull();
+            return;
+        }
+        if (!follower?.valid) return;
 
         if (this.dirty) {
             this.dirty = false;
             this.pull();
         }
-        const follower = this.follower;
-        if (!follower?.valid) return;
-
-        if (follower.hasViewer()) {
-            if (tick % VIEWER_PUSH_PERIOD === 0) {
-                this.push(follower);
-                if (tick % 20 === 0) follower.reclaimUnmappedSlots();
-            }
-        } else if ((tick + this.phase) % POLL_PERIOD === 0) {
-            this.pull();
+        if (tick % VIEWER_PUSH_PERIOD === 0) {
+            this.push(follower);
+            if (tick % 20 === 0) follower.reclaimUnmappedSlots();
         }
     }
 
     /** The bot is authoritative: fan every changed slot out to the follower. */
     pull() {
+        const container = this.targetContainer;
+        const equippable = this.targetEquippable;
         for (let i = 0; i < MIRROR_SIZE; i++) {
-            const item = this.readTarget(i);
+            const item = this.readTarget(i, container, equippable);
             const fp = fingerprint(item);
             if (fp === this.mirror[i]) continue;
             this.mirror[i] = fp;
@@ -425,8 +443,10 @@ class TargetWatch {
 
     /** Fill the follower from the bot and reset the mirror to match. */
     primeFromTarget() {
+        const container = this.targetContainer;
+        const equippable = this.targetEquippable;
         for (let i = 0; i < MIRROR_SIZE; i++) {
-            const item = this.readTarget(i);
+            const item = this.readTarget(i, container, equippable);
             this.mirror[i] = fingerprint(item);
             const view = this.follower;
             if (view?.valid) view.writeSlot(i, item);
@@ -479,15 +499,21 @@ class TargetWatch {
         try { return this.target.inventory; } catch { return undefined; }
     }
 
-    readTarget(index) {
+    get targetEquippable() {
+        if (!validBot(this.target)) return undefined;
+        try { return this.target.equippable; } catch { return undefined; }
+    }
+
+    readTarget(index, container = undefined, equippable = undefined) {
         if (!validBot(this.target)) return undefined;
         if (index < PLAYER_SIZE) {
-            const container = this.targetContainer;
-            try { return container?.getItem(index); } catch { return undefined; }
+            const c = container ?? this.targetContainer;
+            try { return c?.getItem(index); } catch { return undefined; }
         }
         const slot = EQUIPMENT_ORDER[index - PLAYER_SIZE];
         if (!slot) return undefined;
-        try { return this.target.equippable?.getEquipment(slot); } catch { return undefined; }
+        const eq = equippable ?? this.targetEquippable;
+        try { return eq?.getEquipment(slot); } catch { return undefined; }
     }
 
     /** False when the bot refuses the stack. */
